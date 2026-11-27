@@ -40,7 +40,7 @@ public class HibernateUtil {
             properties.put(
                     Environment.URL,
                     "jdbc:sqlserver://localhost:1433;"
-                            + "databaseName=shoeShop;"
+                            + "databaseName=dang_nhap;"
                             + "encrypt=true;"
                             + "trustServerCertificate=true;"
             );

@@ -1,4 +1,3 @@
-
 package com.example.Shoe_Shop.servlet;
 
 import com.example.Shoe_Shop.entity.Account;
@@ -23,24 +22,18 @@ public class LoginServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
-        if (session != null &&
-                session.getAttribute("accountID") != null) {
-
+        if (session != null && session.getAttribute("accountID") != null) {
             String role = (String) session.getAttribute("role");
+            String targetUrl = resolveDashboardUrl(request.getContextPath(), role);
 
-            if ("QL".equals(role)) {
-                response.sendRedirect(
-                        request.getContextPath() + "/admin/dashboard");
-            } else {
-                response.sendRedirect(
-                        request.getContextPath() + "/nhan-vien/dashboard");
+            if (targetUrl != null) {
+                response.sendRedirect(targetUrl);
+                return;
             }
-            return;
         }
 
-        request.getRequestDispatcher(
-                "/WEB-INF/views/login.jsp"
-        ).forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/views/login.jsp")
+                .forward(request, response);
     }
 
     @Override
@@ -61,34 +54,61 @@ public class LoginServlet extends HttpServlet {
                     "error",
                     "Email hoặc mật khẩu không chính xác."
             );
+            request.getRequestDispatcher("/WEB-INF/views/login.jsp")
+                    .forward(request, response);
+            return;
+        }
 
-            request.getRequestDispatcher(
-                    "/WEB-INF/views/login.jsp"
-            ).forward(request, response);
+        if (account.getVaiTro() == null) {
+            request.setAttribute(
+                    "error",
+                    "Tài khoản chưa được gán vai trò hợp lệ."
+            );
+            request.getRequestDispatcher("/WEB-INF/views/login.jsp")
+                    .forward(request, response);
+            return;
+        }
 
+        String roleCode = account.getVaiTro().getMaVaiTro();
+        String targetUrl = resolveDashboardUrl(request.getContextPath(), roleCode);
+
+        if (targetUrl == null) {
+            request.setAttribute(
+                    "error",
+                    "Vai trò tài khoản (" + roleCode + ") không có quyền truy cập."
+            );
+            request.getRequestDispatcher("/WEB-INF/views/login.jsp")
+                    .forward(request, response);
             return;
         }
 
         HttpSession session = request.getSession(true);
         request.changeSessionId();
 
-        String roleCode = account.getVaiTro().getMaVaiTro();
-
         session.setAttribute("accountID", account.getTaiKhoanID());
         session.setAttribute("email", account.getEmail());
         session.setAttribute("username", account.getTenDangNhap());
         session.setAttribute("role", roleCode);
-        session.setAttribute(
-                "roleName",
-                account.getVaiTro().getTenVaiTro()
-        );
+        session.setAttribute("roleName", account.getVaiTro().getTenVaiTro());
 
-        if ("QL".equalsIgnoreCase(roleCode)) {
-            response.sendRedirect(
-                    request.getContextPath() + "/admin/dashboard");
-        } else if ("NV".equalsIgnoreCase(roleCode)) {
-            response.sendRedirect(
-                    request.getContextPath() + "/nhan-vien/dashboard");
+        response.sendRedirect(targetUrl);
+    }
+
+    private String resolveDashboardUrl(String contextPath, String roleCode) {
+        if (roleCode == null) {
+            return null;
         }
+
+        if ("QL".equalsIgnoreCase(roleCode) || "ADMIN".equalsIgnoreCase(roleCode)) {
+            return contextPath + "/admin/dashboard";
+        }
+
+        if ("NV".equalsIgnoreCase(roleCode)
+                || "STAFF".equalsIgnoreCase(roleCode)
+                || "MANAGER".equalsIgnoreCase(roleCode)) {
+            return contextPath + "/nhan-vien/dashboard";
+        }
+
+        return null;
     }
 }

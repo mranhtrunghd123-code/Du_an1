@@ -1,4 +1,3 @@
-
 package com.example.Shoe_Shop.filter;
 
 import jakarta.servlet.Filter;
@@ -30,25 +29,26 @@ public class AuthFilter implements Filter {
         HttpSession session = req.getSession(false);
 
         // 1. Kiểm tra đăng nhập
-        if (session == null ||
-                session.getAttribute("accountID") == null) {
-
+        if (session == null || session.getAttribute("accountID") == null) {
             res.sendRedirect(req.getContextPath() + "/login");
             return;
         }
 
-        // 2. Lấy vai trò người dùng
+        // 2. Lấy vai trò và đường dẫn tương đối
         String role = (String) session.getAttribute("role");
-
         String uri = req.getRequestURI();
         String contextPath = req.getContextPath();
+        String path = uri.startsWith(contextPath) ? uri.substring(contextPath.length()) : uri;
 
-        String path = uri.substring(contextPath.length());
+        boolean isAdmin = "QL".equalsIgnoreCase(role)
+                || "ADMIN".equalsIgnoreCase(role);
 
-        // 3. Nhân viên không được vào trang quản lý
-        if (path.startsWith("/admin/")
-                && !"QL".equalsIgnoreCase(role)) {
+        boolean isStaff = "NV".equalsIgnoreCase(role)
+                || "STAFF".equalsIgnoreCase(role)
+                || "MANAGER".equalsIgnoreCase(role);
 
+        // 3. Kiểm tra quyền truy cập khu vực quản lý
+        if (path.startsWith("/admin/") && !isAdmin) {
             res.sendError(
                     HttpServletResponse.SC_FORBIDDEN,
                     "Ban khong co quyen truy cap khu vuc quan ly."
@@ -56,10 +56,8 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        // 4. Quản lý không được vào khu vực nhân viên
-        if (path.startsWith("/nhan-vien/")
-                && !"NV".equalsIgnoreCase(role)) {
-
+        // 4. Kiểm tra quyền truy cập khu vực nhân viên
+        if (path.startsWith("/nhan-vien/") && !isStaff) {
             res.sendError(
                     HttpServletResponse.SC_FORBIDDEN,
                     "Ban khong co quyen truy cap khu vuc nhan vien."
