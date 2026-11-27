@@ -1,0 +1,64 @@
+
+.sidebar {
+    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.sidebar .nav-link {
+    border-radius: 7px;
+    padding: 11px 13px;
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.sidebar .nav-link:hover {
+    background-color: #343a40;
+}
+
+.sidebar .nav-link.active {
+    background-color: #0d6efd;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 22px;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 70px !important;
+        padding: 10px !important;
+    }
+
+    .sidebar .nav-link {
+        text-align: center;
+        font-size: 0;
+    }
+
+    .sidebar .nav-link i {
+        font-size: 20px;
+        margin: 0 !important;
+    }
+
+    .sidebar a span,
+    .sidebar hr,
+    .sidebar .small {
+        display: none;
+    }
+
+    .sidebar > a {
+        justify-content: center;
+    }
+}
