@@ -4,8 +4,6 @@ package com.example.Shoe_Shop.service;
 import com.example.Shoe_Shop.entity.Account;
 import com.example.Shoe_Shop.repository.UserRepository;
 
-import org.mindrot.jbcrypt.BCrypt;
-
 public class AuthService {
 
     private final UserRepository userRepository =
@@ -30,20 +28,11 @@ public class AuthService {
             return null;
         }
 
-        String hashedPassword = account.getMatKhau();
+        // Kiểm tra mật khẩu dạng văn bản thông thường
+        String savedPassword = account.getMatKhau();
 
-        if (hashedPassword == null ||
-                !(hashedPassword.startsWith("$2a$") ||
-                        hashedPassword.startsWith("$2b$") ||
-                        hashedPassword.startsWith("$2y$"))) {
-            return null;
-        }
-
-        try {
-            if (!BCrypt.checkpw(password, hashedPassword)) {
-                return null;
-            }
-        } catch (IllegalArgumentException e) {
+        if (savedPassword == null
+                || !password.equals(savedPassword)) {
             return null;
         }
 
