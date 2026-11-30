@@ -3,231 +3,212 @@
 
 <!DOCTYPE html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Đăng nhập | Shoe Shop</title>
 
+    <!-- Custom fonts for this template-->
+    <link href="${pageContext.request.contextPath}/assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <!-- Custom styles for this template-->
+    <link href="${pageContext.request.contextPath}/assets/css/sb-admin-2.min.css" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f4f6;
-            min-height: 100vh;
+        .bg-login-shoe {
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
             display: flex;
-            align-items: center;
+            flex-direction: column;
             justify-content: center;
-            padding: 20px;
-        }
-
-        .login-wrapper {
-            width: 100%;
-            max-width: 420px;
-            background: white;
-            padding: 40px;
-            border-radius: 14px;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.08);
-        }
-
-        .logo {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .logo h1 {
-            font-size: 30px;
-            letter-spacing: 3px;
-            color: #111827;
-        }
-
-        .logo p {
-            color: #9ca3af;
-            margin-top: 8px;
-            font-size: 14px;
-        }
-
-        .login-title {
-            font-size: 23px;
-            color: #111827;
-            margin-bottom: 8px;
-        }
-
-        .login-description {
-            color: #6b7280;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            font-size: 14px;
-            color: #374151;
-        }
-
-        .form-group input {
-            width: 100%;
-            height: 46px;
-            padding: 0 13px;
-            border: 1px solid #d1d5db;
-            border-radius: 7px;
-            outline: none;
-            font-size: 14px;
-        }
-
-        .form-group input:focus {
-            border-color: #111827;
-            box-shadow: 0 0 0 2px rgba(17,24,39,0.08);
-        }
-
-        .password-wrapper {
-            position: relative;
-        }
-
-        .password-wrapper input {
-            padding-right: 65px;
-        }
-
-        .toggle-password {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            border: none;
-            background: none;
-            color: #6b7280;
-            cursor: pointer;
-            font-size: 12px;
-        }
-
-        .error-message {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 12px;
-            border-radius: 7px;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
-        .login-button {
-            width: 100%;
-            height: 47px;
-            border: none;
-            border-radius: 7px;
-            background: #111827;
+            align-items: center;
             color: white;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .login-button:hover {
-            background: #374151;
-        }
-
-        .footer {
+            padding: 40px;
             text-align: center;
-            margin-top: 25px;
-            color: #9ca3af;
-            font-size: 12px;
+        }
+        .bg-login-shoe i {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #f6c23e;
+        }
+        .role-selector .btn {
+            border-radius: 6px;
+            font-size: 13px;
+            padding: 9px 12px;
+            transition: all 0.2s;
+        }
+        .role-selector .btn.active {
+            background-color: #4e73df;
+            color: #ffffff;
+            border-color: #4e73df;
+            box-shadow: 0 3px 8px rgba(78, 115, 223, 0.35);
         }
     </style>
 </head>
 
-<body>
+<body class="bg-gradient-primary">
 
-<div class="login-wrapper">
+    <div class="container">
 
-    <div class="logo">
-        <h1>SHOE SHOP</h1>
-        <p>HỆ THỐNG QUẢN LÝ CỬA HÀNG GIÀY</p>
-    </div>
+        <!-- Outer Row -->
+        <div class="row justify-content-center" style="min-height: 100vh; align-items: center;">
 
-    <h2 class="login-title">Đăng nhập</h2>
+            <div class="col-xl-10 col-lg-12 col-md-9">
 
-    <p class="login-description">
-        Vui lòng đăng nhập để sử dụng hệ thống.
-    </p>
+                <div class="card o-hidden border-0 shadow-lg my-5">
+                    <div class="card-body p-0">
+                        <!-- Nested Row within Card Body -->
+                        <div class="row">
+                            <div class="col-lg-5 d-none d-lg-block bg-login-shoe">
+                                <i class="fas fa-shoe-prints"></i>
+                                <h2 class="font-weight-bold">SHOE SHOP</h2>
+                                <p class="lead mb-4">Hệ Thống Quản Lý Cửa Hàng Giày Thể Thao Cao Cấp</p>
+                                <hr class="border-light w-50">
+                                <small class="text-white-50">Giải pháp toàn diện: Bán hàng POS, Quản lý kho, Quản lý hóa đơn & Sản phẩm</small>
+                            </div>
+                            <div class="col-lg-7">
+                                <div class="p-5">
+                                    <div class="text-center mb-4">
+                                        <h1 class="h4 text-gray-900 font-weight-bold">CHÀO MỪNG TRỞ LẠI!</h1>
+                                        <p class="text-muted small">Vui lòng chọn vai trò và nhập thông tin để đăng nhập</p>
+                                    </div>
 
-    <c:if test="${not empty error}">
-        <div class="error-message">
-            <c:out value="${error}"/>
-        </div>
-    </c:if>
+                                    <c:if test="${not empty error}">
+                                        <!-- Bootstrap Toast cho màn hình Đăng nhập -->
+                                        <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 999999;">
+                                            <div class="toast align-items-center text-white bg-danger border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+                                                <div class="d-flex">
+                                                    <div class="toast-body d-flex align-items-center py-3">
+                                                        <i class="fas fa-exclamation-triangle fa-2x mr-3 text-white"></i>
+                                                        <div>
+                                                            <div class="font-weight-bold" style="font-size: 15px;">Đăng nhập không thành công!</div>
+                                                            <div class="small">${error}</div>
+                                                        </div>
+                                                    </div>
+                                                    <button type="button" class="close text-white mr-3 m-auto" data-dismiss="toast" aria-label="Close" style="opacity: 0.9; text-shadow: none;">
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </c:if>
 
-    <form action="${pageContext.request.contextPath}/login"
-          method="post">
+                                    <form class="user" action="${pageContext.request.contextPath}/login" method="post">
+                                        
+                                        <!-- Chọn vai trò (Admin hoặc Nhân viên) -->
+                                        <div class="form-group mb-3">
+                                            <label class="small font-weight-bold text-gray-700 mb-2 d-block">
+                                                <i class="fas fa-user-check text-primary mr-1"></i> Vai trò đăng nhập:
+                                            </label>
+                                            <div class="btn-group btn-group-toggle w-100 role-selector" data-toggle="buttons">
+                                                <label class="btn btn-outline-primary ${empty selectedRole or selectedRole eq 'QL' ? 'active' : ''}" id="btnRoleAdmin" style="flex: 1;">
+                                                    <input type="radio" name="role" id="roleAdmin" value="QL" ${empty selectedRole or selectedRole eq 'QL' ? 'checked' : ''}>
+                                                    <i class="fas fa-user-shield mr-1"></i> Quản lý (Admin)
+                                                </label>
+                                                <label class="btn btn-outline-primary ${selectedRole eq 'NV' ? 'active' : ''}" id="btnRoleStaff" style="flex: 1;">
+                                                    <input type="radio" name="role" id="roleStaff" value="NV" ${selectedRole eq 'NV' ? 'checked' : ''}>
+                                                    <i class="fas fa-user-tag mr-1"></i> Nhân viên (Staff)
+                                                </label>
+                                            </div>
+                                        </div>
 
-        <div class="form-group">
-            <label for="email">Email</label>
+                                        <div class="form-group">
+                                            <label for="email" class="small font-weight-bold text-gray-700">Email đăng nhập</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-light border-0"><i class="fas fa-envelope text-primary"></i></span>
+                                                </div>
+                                                <input type="email" class="form-control"
+                                                    id="email" name="email" aria-describedby="emailHelp"
+                                                    placeholder="Nhập địa chỉ email..."
+                                                    value="<c:out value='${param.email}'/>"
+                                                    required autofocus>
+                                            </div>
+                                        </div>
 
-            <input type="email"
-                   id="email"
-                   name="email"
-                   placeholder="Nhập email của bạn"
-                   value="<c:out value='${param.email}'/>"
-                   maxlength="100"
-                   autocomplete="username"
-                   required>
-        </div>
+                                        <div class="form-group">
+                                            <label for="password" class="small font-weight-bold text-gray-700">Mật khẩu</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-light border-0"><i class="fas fa-lock text-primary"></i></span>
+                                                </div>
+                                                <input type="password" class="form-control"
+                                                    id="password" name="password" placeholder="Nhập mật khẩu..." required>
+                                                <div class="input-group-append">
+                                                    <button class="btn btn-outline-secondary border-0" type="button" onclick="togglePassword()">
+                                                        <i class="fas fa-eye" id="toggleIcon"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
 
-        <div class="form-group">
-            <label for="password">Mật khẩu</label>
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <div class="custom-control custom-checkbox small">
+                                                <input type="checkbox" class="custom-control-input" id="customCheck">
+                                                <label class="custom-control-label text-muted" for="customCheck">Ghi nhớ tài khoản</label>
+                                            </div>
+                                            <!-- Liên kết Quên mật khẩu -->
+                                            <a href="${pageContext.request.contextPath}/forgot-password" class="small text-primary font-weight-bold">
+                                                <i class="fas fa-key mr-1"></i> Quên mật khẩu?
+                                            </a>
+                                        </div>
 
-            <div class="password-wrapper">
-                <input type="password"
-                       id="password"
-                       name="password"
-                       placeholder="Nhập mật khẩu"
-                       autocomplete="current-password"
-                       required>
+                                        <button type="submit" class="btn btn-primary btn-user btn-block font-weight-bold py-2 mt-4 shadow-sm" style="font-size: 15px;">
+                                            <i class="fas fa-sign-in-alt mr-1"></i> ĐĂNG NHẬP
+                                        </button>
+                                    </form>
 
-                <button type="button"
-                        class="toggle-password"
-                        onclick="togglePassword()">
-                    Hiện
-                </button>
+                                    <hr>
+
+                                    <div class="text-center small text-muted">
+                                        <div><span class="badge badge-primary mr-1">Admin Demo:</span> admin@gmail.com (hoặc admin@shoeshop.vn) / 123456</div>
+                                        <div class="mt-1"><span class="badge badge-success mr-1">Nhân viên Demo:</span> nv01@gmail.com (hoặc nv01@shoeshop.vn) / 123456</div>
+                                    </div>
+
+                                    <div class="text-center mt-3">
+                                        <small class="text-gray-500">&copy; 2026 SHOE SHOP - SB ADMIN 2 TEMPLATE</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
+
         </div>
 
-        <button type="submit" class="login-button">
-            ĐĂNG NHẬP
-        </button>
-
-    </form>
-
-    <div class="footer">
-        © 2026 SHOE SHOP. ALL RIGHTS RESERVED.
     </div>
 
-</div>
+    <!-- Bootstrap core JavaScript-->
+    <script src="${pageContext.request.contextPath}/assets/vendor/jquery/jquery.min.js"></script>
+    <script src="${pageContext.request.contextPath}/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- Core plugin JavaScript-->
+    <script src="${pageContext.request.contextPath}/assets/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <!-- Custom scripts for all pages-->
+    <script src="${pageContext.request.contextPath}/assets/js/sb-admin-2.min.js"></script>
 
-<script>
-    function togglePassword() {
-        const password = document.getElementById("password");
-        const button = document.querySelector(".toggle-password");
+    <script>
+        $(document).ready(function() {
+            $('.toast').toast({ delay: 2000, autohide: true }).toast('show');
+        });
 
-        if (password.type === "password") {
-            password.type = "text";
-            button.textContent = "Ẩn";
-        } else {
-            password.type = "password";
-            button.textContent = "Hiện";
+        function togglePassword() {
+            var passwordField = document.getElementById("password");
+            var icon = document.getElementById("toggleIcon");
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                passwordField.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
         }
-    }
-</script>
+    </script>
 
 </body>
+
 </html>

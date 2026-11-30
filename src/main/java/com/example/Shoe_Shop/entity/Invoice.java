@@ -84,4 +84,23 @@ public class Invoice {
             fetch = FetchType.LAZY)
     @ToString.Exclude
     private List<InvoiceHistory> danhSachLichSu = new ArrayList<>();
+
+    @Transient
+    public BigDecimal getTongDaThanhToan() {
+        if (danhSachThanhToan == null || danhSachThanhToan.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        return danhSachThanhToan.stream()
+                .filter(p -> "Thành công".equalsIgnoreCase(p.getTrangThai()))
+                .map(Payment::getSoTien)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @Transient
+    public BigDecimal getSoTienConThieu() {
+        BigDecimal total = getTongTien() != null ? getTongTien() : BigDecimal.ZERO;
+        BigDecimal paid = getTongDaThanhToan();
+        BigDecimal diff = total.subtract(paid);
+        return diff.compareTo(BigDecimal.ZERO) > 0 ? diff : BigDecimal.ZERO;
+    }
 }

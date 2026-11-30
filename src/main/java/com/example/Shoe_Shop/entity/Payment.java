@@ -1,4 +1,3 @@
-
 package com.example.Shoe_Shop.entity;
 
 import jakarta.persistence.*;
@@ -23,8 +22,7 @@ public class Payment {
     @Column(name = "ThanhToanID")
     private Integer thanhToanID;
 
-    @Column(name = "SoTien",
-            precision = 18, scale = 2, nullable = false)
+    @Column(name = "SoTien", precision = 18, scale = 2, nullable = false)
     private BigDecimal soTien;
 
     @Column(name = "MaGiaoDich", length = 100)
@@ -36,6 +34,20 @@ public class Payment {
     @Nationalized
     @Column(name = "TrangThai", length = 30)
     private String trangThai;
+
+    @Column(name = "TienKhachDua", precision = 18, scale = 2)
+    private BigDecimal tienKhachDua;
+
+    @Column(name = "TienThua", precision = 18, scale = 2)
+    private BigDecimal tienThua;
+
+    @Nationalized
+    @Column(name = "GhiChu", length = 255)
+    private String ghiChu;
+
+    @Nationalized
+    @Column(name = "NhanVienThucHien", length = 100)
+    private String nhanVienThucHien;
 
     // Thanh toán thuộc một hóa đơn
     @ManyToOne(fetch = FetchType.LAZY)

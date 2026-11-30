@@ -1,64 +1,450 @@
+/* ========================================================
+   SHOE SHOP - SB ADMIN 2 INTEGRATED STYLESHEET
+   Combines StartBootstrap SB Admin 2 theme with project UX
+   ======================================================== */
+
+@import url("sb-admin-2.min.css");
+@import url("../vendor/fontawesome-free/css/all.min.css");
+@import url("https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i");
+
+:root {
+    --navbar-height: 70px;
+    --primary-blue: #4e73df;
+    --primary-dark: #224abe;
+}
+
+body {
+    font-family: Nunito, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #5a5c69;
+    background-color: #f8f9fc;
+    overflow-x: clip;
+}
+
+/* ========================================================
+   LAYOUT & WRAPPER
+   ======================================================== */
+
+#wrapper,
+.d-flex:has(.sidebar) {
+    display: flex;
+    min-height: 100vh;
+}
+
+#content-wrapper,
+.flex-grow-1:has(main),
+body > .d-flex > .flex-grow-1,
+.admin-page > .d-flex > .flex-grow-1 {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #f8f9fc;
+    width: 100%;
+    overflow-x: clip;
+}
+
+/* ========================================================
+   SB ADMIN 2 SIDEBAR OVERRIDES & ENHANCEMENTS (STICKY CỐ ĐỊNH)
+   ======================================================== */
 
 .sidebar {
-    min-height: 100vh;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
+    width: 14rem !important;
+    height: 100vh !important;
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    z-index: 1030 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    flex-shrink: 0 !important;
+    transition: width 0.15s ease-in-out;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
-.sidebar .nav-link {
-    border-radius: 7px;
-    padding: 11px 13px;
-    margin-bottom: 4px;
-    font-size: 14px;
+.sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
 }
 
-.sidebar .nav-link:hover {
-    background-color: #343a40;
-}
-
-.sidebar .nav-link.active {
-    background-color: #0d6efd;
-}
-
-.stat-icon {
-    width: 45px;
-    height: 45px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    font-size: 22px;
-}
-
-.card {
-    border-radius: 10px;
+.sidebar.toggled {
+    width: 6.5rem !important;
+    overflow: inherit !important;
 }
 
 @media (max-width: 768px) {
     .sidebar {
-        width: 70px !important;
-        padding: 10px !important;
+        width: 100% !important;
+        position: static !important;
+        height: auto !important;
+    }
+}
+
+.sidebar .sidebar-brand {
+    height: 4.375rem;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 800;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: .05rem;
+    color: #fff;
+}
+
+.sidebar .nav-item .nav-link {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.85rem 1rem;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, .8);
+    transition: all 0.2s;
+}
+
+.sidebar .nav-item .nav-link:hover {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar .nav-item.active .nav-link {
+    color: #fff;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-left: 4px solid #f6c23e;
+}
+
+.sidebar-divider {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    margin: 0 1rem 1rem;
+}
+
+.sidebar-heading {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08rem;
+    padding: 0 1rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.collapse-inner {
+    border-radius: 0.35rem;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.collapse-item {
+    padding: 0.5rem 1rem;
+    margin: 0 0.5rem;
+    display: block;
+    color: #3a3b45;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border-radius: 0.25rem;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.collapse-item:hover {
+    background-color: #eaecf4;
+    color: #224abe;
+    text-decoration: none;
+}
+
+.collapse-item.active {
+    color: #4e73df;
+    font-weight: 800;
+    background-color: #f1f3f9;
+}
+
+/* ========================================================
+   TOPBAR
+   ======================================================== */
+
+.topbar,
+nav.topbar {
+    height: 4.375rem;
+    background-color: #ffffff !important;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1) !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1020 !important;
+}
+
+.topbar-divider {
+    width: 0;
+    border-right: 1px solid #e3e6f0;
+    height: calc(4.375rem - 2rem);
+    margin: auto 1rem;
+}
+
+.img-profile {
+    height: 2rem;
+    width: 2rem;
+    object-fit: cover;
+}
+
+/* ========================================================
+   CARDS & STATS
+   ======================================================== */
+
+.card {
+    border-radius: 0.35rem;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+    border: 1px solid #e3e6f0;
+    background-color: #fff;
+}
+
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+
+.border-left-danger {
+    border-left: 0.25rem solid #e74a3b !important;
+}
+
+.border-left-dark {
+    border-left: 0.25rem solid #5a5c69 !important;
+}
+
+.card-header {
+    background-color: #f8f9fc;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+/* ========================================================
+   TABLES & BADGES
+   ======================================================== */
+
+.table thead th {
+    background-color: #f8f9fc;
+    border-bottom: 2px solid #e3e6f0;
+    color: #4e73df;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+}
+
+.table td {
+    vertical-align: middle;
+    font-size: 0.9rem;
+}
+
+.badge {
+    font-size: 80%;
+    font-weight: 700;
+    padding: 0.35em 0.65em;
+    border-radius: 0.25rem;
+}
+
+/* ========================================================
+   STICKY UTILITIES FOR POS & TABLES
+   ======================================================== */
+
+.table-sticky-head thead th {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.sticky-filter-bar {
+    position: -webkit-sticky;
+    position: sticky;
+    top: var(--navbar-height, 70px);
+    z-index: 1010;
+    background-color: #ffffff;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+    border-radius: 0.35rem;
+    box-shadow: 0 0.15rem 1rem 0 rgba(58, 59, 69, 0.08);
+}
+
+/* ========================================================
+   RESPONSIVENESS
+   ======================================================== */
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 6.5rem !important;
     }
 
-    .sidebar .nav-link {
-        text-align: center;
-        font-size: 0;
-    }
-
-    .sidebar .nav-link i {
-        font-size: 20px;
-        margin: 0 !important;
-    }
-
-    .sidebar a span,
-    .sidebar hr,
-    .sidebar .small {
+    .sidebar .sidebar-brand .sidebar-brand-text {
         display: none;
     }
 
-    .sidebar > a {
-        justify-content: center;
+    .sidebar .nav-item .nav-link {
+        text-align: center;
+        padding: 0.75rem 0.5rem;
+    }
+
+    .sidebar .nav-item .nav-link span {
+        font-size: 0.65rem;
+        display: block;
+    }
+
+    .sidebar .nav-item .nav-link i {
+        font-size: 1.1rem;
+        margin-right: 0 !important;
+        display: block;
+        margin-bottom: 0.2rem;
+    }
+
+    .sidebar-heading {
+        text-align: center;
+        font-size: 0.6rem;
     }
 }
+
+/* ========================================================
+   GLOBAL TOAST NOTIFICATIONS - GÓC DƯỚI BÊN PHẢI (2 GIÂY TỰ TẮT)
+   ======================================================== */
+.toast-container,
+.toast-container.position-fixed,
+div[class*="toast-container"] {
+    position: fixed !important;
+    bottom: 20px !important;
+    right: 20px !important;
+    top: auto !important;
+    left: auto !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 360px !important;
+    z-index: 999999 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    pointer-events: none !important;
+}
+
+.toast-container .toast,
+.toast {
+    pointer-events: auto !important;
+    border-radius: 10px !important;
+    border: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+    width: 330px !important;
+    max-width: 90vw !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+    color: #ffffff !important;
+    overflow: hidden !important;
+    animation: toastSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.toast,
+.toast * {
+    min-height: 0 !important;
+}
+
+.toast .toast-body,
+.toast [class*="toast-body"] {
+    background: transparent !important;
+    background-color: transparent !important;
+    min-height: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    color: inherit !important;
+}
+
+@keyframes toastSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* MÀU NỀN TOAST CHUẨN HIỆN ĐẠI, DỄ NHÌN */
+.toast.toast-custom-success,
+.toast.text-bg-success,
+.toast.bg-success {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+    color: #ffffff !important;
+}
+
+.toast.toast-custom-danger,
+.toast.text-bg-danger,
+.toast.bg-danger {
+    background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%) !important;
+    color: #ffffff !important;
+}
+
+.toast.toast-custom-warning,
+.toast.text-bg-warning,
+.toast.bg-warning {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+    color: #ffffff !important;
+}
+
+.toast.toast-custom-info,
+.toast.text-bg-info,
+.toast.bg-info {
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+    color: #ffffff !important;
+}
+
+.toast-icon-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: 12px;
+}
+
+/* ========================================================
+   TOAST PROGRESS COUNTDOWN BAR (2s)
+   ======================================================== */
+@keyframes toastProgressCountdown {
+    0% {
+        width: 100%;
+    }
+    100% {
+        width: 0%;
+    }
+}
+
+.toast-progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3.5px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.75);
+    animation: toastProgressCountdown 2s linear forwards;
+    border-radius: 0 0 10px 10px;
+    pointer-events: none;
+    z-index: 10;
+}
+

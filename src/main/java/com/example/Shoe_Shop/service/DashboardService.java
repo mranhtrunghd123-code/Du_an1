@@ -1,12 +1,13 @@
-
 package com.example.Shoe_Shop.service;
 
+import com.example.Shoe_Shop.dto.StatisticDTO.*;
 import com.example.Shoe_Shop.repository.DashboardRepository;
+
+import java.util.List;
 
 public class DashboardService {
 
-    private final DashboardRepository dashboardRepository =
-            new DashboardRepository();
+    private final DashboardRepository dashboardRepository = new DashboardRepository();
 
     public long getTotalProducts() {
         return dashboardRepository.countProducts();
@@ -22,5 +23,47 @@ public class DashboardService {
 
     public long getTotalEmployees() {
         return dashboardRepository.countEmployees();
+    }
+
+    public SummaryOverview getSummaryOverview() {
+        return dashboardRepository.getSummaryOverview();
+    }
+
+    public List<RevenueByTime> getRevenueByDays(int days) {
+        return dashboardRepository.getRevenueByDays(days);
+    }
+
+    public List<TopProduct> getTopSellingProducts(int limit) {
+        return dashboardRepository.getTopSellingProducts(limit);
+    }
+
+    public List<SlowProduct> getSlowSellingProducts(int limit) {
+        return dashboardRepository.getSlowSellingProducts(limit);
+    }
+
+    public List<EmployeeRevenue> getEmployeeRevenues() {
+        return dashboardRepository.getEmployeeRevenues();
+    }
+
+    public List<InventoryAlert> getInventoryAlerts(int threshold) {
+        return dashboardRepository.getInventoryAlerts(threshold);
+    }
+
+    public FullDashboardData getFullDashboardData(int days, int topLimit, int alertThreshold) {
+        SummaryOverview summary = dashboardRepository.getSummaryOverview();
+        List<RevenueByTime> revenueChartData = dashboardRepository.getRevenueByDays(days);
+        List<TopProduct> topSelling = dashboardRepository.getTopSellingProducts(topLimit);
+        List<SlowProduct> slowSelling = dashboardRepository.getSlowSellingProducts(topLimit);
+        List<EmployeeRevenue> employeeRevenues = dashboardRepository.getEmployeeRevenues();
+        List<InventoryAlert> inventoryAlerts = dashboardRepository.getInventoryAlerts(alertThreshold);
+
+        return new FullDashboardData(
+                summary,
+                revenueChartData,
+                topSelling,
+                slowSelling,
+                employeeRevenues,
+                inventoryAlerts
+        );
     }
 }

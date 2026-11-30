@@ -12,7 +12,7 @@ import org.hibernate.annotations.Nationalized;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Size {
+public class Size implements CatalogAttribute {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,4 +30,44 @@ public class Size {
 
     @Column(name = "TrangThai")
     private Boolean trangThai = true;
+
+    @Override
+    public Integer getId() {
+        return kichCoID;
+    }
+
+    @Override
+    public void setId(Integer id) {
+        this.kichCoID = id;
+    }
+
+    @Override
+    public String getCode() {
+        return maKichCo;
+    }
+
+    @Override
+    public void setCode(String code) {
+        this.maKichCo = code;
+    }
+
+    @Override
+    public String getName() {
+        return tenKichCo;
+    }
+
+    @Override
+    public void setName(String name) {
+        this.tenKichCo = name;
+    }
+
+    @Override
+    public Boolean getActive() {
+        return trangThai;
+    }
+
+    @Override
+    public void setActive(Boolean active) {
+        this.trangThai = active;
+    }
 }

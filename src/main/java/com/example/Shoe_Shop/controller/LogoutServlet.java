@@ -1,5 +1,5 @@
 
-package com.example.Shoe_Shop.servlet;
+package com.example.Shoe_Shop.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

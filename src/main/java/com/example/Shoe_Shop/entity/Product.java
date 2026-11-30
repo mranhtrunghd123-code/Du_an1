@@ -53,6 +53,57 @@ public class Product {
     // Một sản phẩm có nhiều phiên bản chi tiết
     @OneToMany(mappedBy = "sanPham",
             fetch = FetchType.LAZY)
-
     private List<ProductDetail> danhSachChiTiet = new ArrayList<>();
+
+    @Transient
+    private String hinhAnh;
+
+    public int getTongSoLuongTon() {
+        try {
+            if (danhSachChiTiet == null || danhSachChiTiet.isEmpty()) return 0;
+            int total = 0;
+            for (ProductDetail d : danhSachChiTiet) {
+                if (d != null && d.getSoLuongTon() != null) {
+                    total += d.getSoLuongTon();
+                }
+            }
+            return total;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    public java.math.BigDecimal getGiaBanThapNhat() {
+        try {
+            if (danhSachChiTiet == null || danhSachChiTiet.isEmpty()) return null;
+            java.math.BigDecimal min = null;
+            for (ProductDetail d : danhSachChiTiet) {
+                if (d != null && d.getGiaBan() != null) {
+                    if (min == null || d.getGiaBan().compareTo(min) < 0) {
+                        min = d.getGiaBan();
+                    }
+                }
+            }
+            return min;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public java.math.BigDecimal getGiaBanCaoNhat() {
+        try {
+            if (danhSachChiTiet == null || danhSachChiTiet.isEmpty()) return null;
+            java.math.BigDecimal max = null;
+            for (ProductDetail d : danhSachChiTiet) {
+                if (d != null && d.getGiaBan() != null) {
+                    if (max == null || d.getGiaBan().compareTo(max) > 0) {
+                        max = d.getGiaBan();
+                    }
+                }
+            }
+            return max;
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

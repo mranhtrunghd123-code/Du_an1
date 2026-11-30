@@ -1,0 +1,3 @@
+.attribute-title-icon, .attribute-form-icon { background: #fff3e8; color: #b76516; }
+.attribute-add-button, .attribute-form-actions .btn-primary { background: #b76516; }
+.attribute-add-button:hover, .attribute-form-actions .btn-primary:hover { background: #96500f; }

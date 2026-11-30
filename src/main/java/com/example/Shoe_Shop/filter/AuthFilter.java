@@ -44,24 +44,29 @@ public class AuthFilter implements Filter {
                 || "ADMIN".equalsIgnoreCase(role);
 
         boolean isStaff = "NV".equalsIgnoreCase(role)
-                || "STAFF".equalsIgnoreCase(role)
-                || "MANAGER".equalsIgnoreCase(role);
+                || "STAFF".equalsIgnoreCase(role);
 
-        // 3. Kiểm tra quyền truy cập khu vực quản lý
+        // 3. /admin/* → CHỈ vai trò QL được vào
         if (path.startsWith("/admin/") && !isAdmin) {
-            res.sendError(
-                    HttpServletResponse.SC_FORBIDDEN,
-                    "Ban khong co quyen truy cap khu vuc quan ly."
-            );
+            if (isStaff) {
+                // Nhân viên cố truy cập trang Admin → chuyển về trang nhân viên
+                res.sendRedirect(req.getContextPath() + "/nhan-vien/dashboard");
+            } else {
+                res.sendError(HttpServletResponse.SC_FORBIDDEN,
+                        "Bạn không có quyền truy cập khu vực Quản lý.");
+            }
             return;
         }
 
-        // 4. Kiểm tra quyền truy cập khu vực nhân viên
+        // 4. /nhan-vien/* → CHỈ vai trò NV được vào (QL KHÔNG được vào khu vực NV)
         if (path.startsWith("/nhan-vien/") && !isStaff) {
-            res.sendError(
-                    HttpServletResponse.SC_FORBIDDEN,
-                    "Ban khong co quyen truy cap khu vuc nhan vien."
-            );
+            if (isAdmin) {
+                // Quản lý cố truy cập trang Nhân viên → chuyển về trang admin
+                res.sendRedirect(req.getContextPath() + "/admin/dashboard");
+            } else {
+                res.sendError(HttpServletResponse.SC_FORBIDDEN,
+                        "Bạn không có quyền truy cập khu vực Nhân viên.");
+            }
             return;
         }
 

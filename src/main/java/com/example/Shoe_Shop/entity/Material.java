@@ -11,7 +11,7 @@ import org.hibernate.annotations.Nationalized;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Material {
+public class Material implements CatalogAttribute {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,4 +28,44 @@ public class Material {
 
     @Column(name = "TrangThai")
     private Boolean trangThai = true;
+
+    @Override
+    public Integer getId() {
+        return chatLieuID;
+    }
+
+    @Override
+    public void setId(Integer id) {
+        this.chatLieuID = id;
+    }
+
+    @Override
+    public String getCode() {
+        return maChatLieu;
+    }
+
+    @Override
+    public void setCode(String code) {
+        this.maChatLieu = code;
+    }
+
+    @Override
+    public String getName() {
+        return tenChatLieu;
+    }
+
+    @Override
+    public void setName(String name) {
+        this.tenChatLieu = name;
+    }
+
+    @Override
+    public Boolean getActive() {
+        return trangThai;
+    }
+
+    @Override
+    public void setActive(Boolean active) {
+        this.trangThai = active;
+    }
 }

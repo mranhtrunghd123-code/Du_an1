@@ -1,7 +1,8 @@
-package com.example.Shoe_Shop.servlet;
+package com.example.Shoe_Shop.controller;
 
 import com.example.Shoe_Shop.entity.Account;
 import com.example.Shoe_Shop.service.AuthService;
+import com.example.Shoe_Shop.service.AuthService.LoginResult;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -46,30 +47,22 @@ public class LoginServlet extends HttpServlet {
 
         String email = request.getParameter("email");
         String password = request.getParameter("password");
+        String selectedRole = request.getParameter("role"); // "QL" hoặc "NV"
 
-        Account account = authService.login(email, password);
+        LoginResult result = authService.authenticate(email, password, selectedRole);
 
-        if (account == null) {
-            request.setAttribute(
-                    "error",
-                    "Email hoặc mật khẩu không chính xác."
-            );
+        if (!result.isSuccess()) {
+            request.setAttribute("error", result.getErrorMessage());
+            request.setAttribute("selectedRole", selectedRole);
             request.getRequestDispatcher("/WEB-INF/views/login.jsp")
                     .forward(request, response);
             return;
         }
 
-        if (account.getVaiTro() == null) {
-            request.setAttribute(
-                    "error",
-                    "Tài khoản chưa được gán vai trò hợp lệ."
-            );
-            request.getRequestDispatcher("/WEB-INF/views/login.jsp")
-                    .forward(request, response);
-            return;
-        }
-
+        Account account = result.getAccount();
         String roleCode = account.getVaiTro().getMaVaiTro();
+
+        // Trang đích dựa trên vai trò THỰC TẾ của tài khoản (không dùng selectedRole)
         String targetUrl = resolveDashboardUrl(request.getContextPath(), roleCode);
 
         if (targetUrl == null) {
@@ -77,6 +70,7 @@ public class LoginServlet extends HttpServlet {
                     "error",
                     "Vai trò tài khoản (" + roleCode + ") không có quyền truy cập."
             );
+            request.setAttribute("selectedRole", selectedRole);
             request.getRequestDispatcher("/WEB-INF/views/login.jsp")
                     .forward(request, response);
             return;

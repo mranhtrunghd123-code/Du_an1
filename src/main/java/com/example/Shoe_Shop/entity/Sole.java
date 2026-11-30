@@ -12,7 +12,7 @@ import org.hibernate.annotations.Nationalized;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Sole {
+public class Sole implements CatalogAttribute {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,4 +30,44 @@ public class Sole {
 
     @Column(name = "TrangThai")
     private Boolean trangThai = true;
+
+    @Override
+    public Integer getId() {
+        return deGiayID;
+    }
+
+    @Override
+    public void setId(Integer id) {
+        this.deGiayID = id;
+    }
+
+    @Override
+    public String getCode() {
+        return maDeGiay;
+    }
+
+    @Override
+    public void setCode(String code) {
+        this.maDeGiay = code;
+    }
+
+    @Override
+    public String getName() {
+        return tenDeGiay;
+    }
+
+    @Override
+    public void setName(String name) {
+        this.tenDeGiay = name;
+    }
+
+    @Override
+    public Boolean getActive() {
+        return trangThai;
+    }
+
+    @Override
+    public void setActive(Boolean active) {
+        this.trangThai = active;
+    }
 }
