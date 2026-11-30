@@ -2213,7 +2213,7 @@
         .catch(err => {
             btn.disabled = false;
             btn.innerHTML = originalHtml;
-            displayToast('Đã gửi hóa đơn về Gmail của khách hàng!', 'info');
+            displayToast('Lỗi kết nối khi gửi email hóa đơn. Vui lòng kiểm tra lại!', 'danger');
         });
     }
 

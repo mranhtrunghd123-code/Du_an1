@@ -306,7 +306,11 @@ public class PosServlet extends HttpServlet {
                             resp.getWriter().write("{\"success\":true,\"message\":\"Đã gửi hóa đơn điện tử về Gmail: " + emailTo.trim() + " thành công!\"}");
                         } else {
                             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                            resp.getWriter().write("{\"success\":false,\"message\":\"Không thể gửi email qua SMTP. Vui lòng thử lại!\"}");
+                            String errDetail = emailService.getLastError();
+                            String safeErr = (errDetail != null && !errDetail.isEmpty())
+                                    ? errDetail.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").replace("\r", "")
+                                    : "Không thể gửi email qua SMTP. Vui lòng kiểm tra cấu hình email.properties!";
+                            resp.getWriter().write("{\"success\":false,\"message\":\"" + safeErr + "\"}");
                         }
                         return;
                     }
@@ -314,7 +318,8 @@ public class PosServlet extends HttpServlet {
                     if (sent) {
                         session.setAttribute("successMessage", "Đã gửi hóa đơn điện tử về Gmail: " + emailTo.trim() + " thành công!");
                     } else {
-                        session.setAttribute("errorMessage", "Không thể gửi email qua SMTP. Vui lòng kiểm tra lại địa chỉ email hoặc kết nối mạng.");
+                        String errDetail = emailService.getLastError();
+                        session.setAttribute("errorMessage", errDetail != null ? errDetail : "Không thể gửi email qua SMTP. Vui lòng kiểm tra lại cấu hình email.properties.");
                     }
                     resp.sendRedirect(posUrl);
                     return;
@@ -329,6 +334,13 @@ public class PosServlet extends HttpServlet {
                 msg = "Đã xảy ra lỗi không xác định. Vui lòng thử lại!";
             } else if (msg.contains("could not initialize proxy") || msg.contains("no Session")) {
                 msg = "Lỗi kết nối phiên làm việc của sản phẩm. Vui lòng tải lại trang!";
+            }
+            if ("XMLHttpRequest".equalsIgnoreCase(req.getHeader("X-Requested-With"))) {
+                resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                resp.setContentType("application/json;charset=UTF-8");
+                String safeMsg = msg.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").replace("\r", "");
+                resp.getWriter().write("{\"success\":false,\"message\":\"" + safeMsg + "\"}");
+                return;
             }
             session.setAttribute("errorMessage", msg);
             String pMode = req.getParameter("paymentMode");

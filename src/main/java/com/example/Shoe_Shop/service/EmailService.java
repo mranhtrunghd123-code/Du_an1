@@ -14,8 +14,18 @@ public class EmailService {
     private String username;
     private String password;
     private String fromName;
+    private String lastError;
 
     public EmailService() {
+        loadConfig();
+    }
+
+    public String getLastError() {
+        return lastError;
+    }
+
+    private void loadConfig() {
+        mailProperties.clear();
         // Load cấu hình từ email.properties trong classpath
         try (InputStream is = getClass().getClassLoader().getResourceAsStream("email.properties")) {
             if (is != null) {
@@ -38,10 +48,21 @@ public class EmailService {
         if (!mailProperties.containsKey("mail.smtp.starttls.enable")) {
             mailProperties.put("mail.smtp.starttls.enable", "true");
         }
+        if (!mailProperties.containsKey("mail.smtp.ssl.protocols")) {
+            mailProperties.put("mail.smtp.ssl.protocols", "TLSv1.2");
+        }
+        if (!mailProperties.containsKey("mail.smtp.connectiontimeout")) {
+            mailProperties.put("mail.smtp.connectiontimeout", "10000");
+        }
+        if (!mailProperties.containsKey("mail.smtp.timeout")) {
+            mailProperties.put("mail.smtp.timeout", "10000");
+        }
 
         // Lấy thông tin tài khoản (ưu tiên System Property -> Environment Variable -> file properties)
         this.username = getSetting("mail.username", "MAIL_USERNAME", "shoeshop.dev.contact@gmail.com");
-        this.password = getSetting("mail.password", "MAIL_PASSWORD", "xgpnqmrztdykabcd");
+        String rawPass = getSetting("mail.password", "MAIL_PASSWORD", "");
+        // Tự động loại bỏ khoảng trắng trong Google App Password 16 ký tự (VD: "abcd efgh ijkl mnop")
+        this.password = rawPass != null ? rawPass.replaceAll("\\s+", "") : "";
         this.fromName = getSetting("mail.from.name", "MAIL_FROM_NAME", "Shoe Shop System");
     }
 
@@ -128,7 +149,15 @@ public class EmailService {
                                     com.example.Shoe_Shop.entity.Invoice invoice,
                                     java.util.List<com.example.Shoe_Shop.entity.InvoiceDetail> details,
                                     java.util.List<com.example.Shoe_Shop.entity.Payment> payments) {
+        this.lastError = null;
+        loadConfig();
         if (toEmail == null || toEmail.trim().isEmpty() || invoice == null) {
+            this.lastError = "Thiếu địa chỉ email nhận hoặc thông tin hóa đơn.";
+            return false;
+        }
+        if (username == null || username.isEmpty() || password == null || password.isEmpty()
+                || "xgpnqmrztdykabcd".equalsIgnoreCase(password)) {
+            this.lastError = "Chưa cấu hình tài khoản Gmail / App Password thật trong email.properties.";
             return false;
         }
 
@@ -247,7 +276,13 @@ public class EmailService {
             Transport.send(message);
             System.out.println("Email hóa đơn điện tử đã gửi thành công đến: " + toEmail);
             return true;
+        } catch (AuthenticationFailedException e) {
+            this.lastError = "Xác thực Gmail thất bại (sai Gmail hoặc Mật khẩu ứng dụng 16 ký tự trong email.properties).";
+            System.err.println("Gặp sự cố xác thực SMTP Gmail: " + e.getMessage());
+            e.printStackTrace();
+            return false;
         } catch (Exception e) {
+            this.lastError = "Lỗi gửi SMTP: " + e.getMessage();
             System.err.println("Gặp sự cố khi gửi email hóa đơn: " + e.getMessage());
             e.printStackTrace();
             return false;
