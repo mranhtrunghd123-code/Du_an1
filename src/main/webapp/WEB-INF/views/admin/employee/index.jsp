@@ -14,7 +14,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6">
     <!-- Thư viện quét mã QR CCCD bằng Camera / Ảnh -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
             onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';document.head.appendChild(s);"></script>

@@ -10,7 +10,7 @@
     <title>Chi Tiết Hóa Đơn ${invoice.maHoaDon} | Shoe Shop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6">
 </head>
 <body class="bg-light">
 

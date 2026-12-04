@@ -4,6 +4,8 @@ import com.example.Shoe_Shop.entity.Invoice;
 import com.example.Shoe_Shop.entity.InvoiceDetail;
 import com.example.Shoe_Shop.entity.InvoiceHistory;
 import com.example.Shoe_Shop.entity.Payment;
+import com.example.Shoe_Shop.repository.CustomerRepository;
+import com.example.Shoe_Shop.repository.EmployeeRepository;
 import com.example.Shoe_Shop.service.InvoiceService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -25,6 +27,8 @@ import java.util.List;
 public class InvoiceManagementServlet extends HttpServlet {
 
     private final InvoiceService invoiceService = new InvoiceService();
+    private final EmployeeRepository employeeRepository = new EmployeeRepository();
+    private final CustomerRepository customerRepository = new CustomerRepository();
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
@@ -46,11 +50,28 @@ public class InvoiceManagementServlet extends HttpServlet {
             return;
         }
 
-        // Danh sách hóa đơn có bộ lọc và phân trang
+        // Danh sách hóa đơn có bộ lọc đa trường và phân trang
         String search = request.getParameter("search");
         String status = request.getParameter("status");
+        String priceRange = request.getParameter("priceRange");
         String fromDateStr = request.getParameter("fromDate");
         String toDateStr = request.getParameter("toDate");
+
+        Integer employeeId = null;
+        try {
+            String empStr = request.getParameter("employeeId");
+            if (empStr != null && !empStr.trim().isEmpty()) {
+                employeeId = Integer.parseInt(empStr.trim());
+            }
+        } catch (Exception ignored) {}
+
+        Integer customerId = null;
+        try {
+            String custStr = request.getParameter("customerId");
+            if (custStr != null && !custStr.trim().isEmpty()) {
+                customerId = Integer.parseInt(custStr.trim());
+            }
+        } catch (Exception ignored) {}
 
         LocalDate fromDate = null;
         LocalDate toDate = null;
@@ -71,17 +92,36 @@ public class InvoiceManagementServlet extends HttpServlet {
                 page = Math.max(1, Integer.parseInt(pageStr.trim()));
             }
         } catch (Exception ignored) {}
+        try {
+            String sizeStr = request.getParameter("pageSize");
+            if (sizeStr != null && !sizeStr.trim().isEmpty()) {
+                int parsedSize = Integer.parseInt(sizeStr.trim());
+                if (parsedSize == 5 || parsedSize == 10 || parsedSize == 20 || parsedSize == 50) {
+                    pageSize = parsedSize;
+                }
+            }
+        } catch (Exception ignored) {}
 
-        List<Invoice> invoiceList = invoiceService.getInvoices(search, status, fromDate, toDate, page, pageSize);
-        long totalItems = invoiceService.countInvoices(search, status, fromDate, toDate);
-        long totalPages = (totalItems + pageSize - 1) / pageSize;
+        List<Invoice> invoiceList = invoiceService.getInvoices(search, status, employeeId, customerId, priceRange, fromDate, toDate, page, pageSize);
+        long totalItems = invoiceService.countInvoices(search, status, employeeId, customerId, priceRange, fromDate, toDate);
+        long totalPages = Math.max(1, (totalItems + pageSize - 1) / pageSize);
+        if (page > totalPages) {
+            page = (int) totalPages;
+            invoiceList = invoiceService.getInvoices(search, status, employeeId, customerId, priceRange, fromDate, toDate, page, pageSize);
+        }
 
         request.setAttribute("invoiceList", invoiceList);
+        request.setAttribute("employeeList", employeeRepository.findAll());
+        request.setAttribute("customerList", customerRepository.findAll());
         request.setAttribute("currentPage", page);
+        request.setAttribute("pageSize", pageSize);
         request.setAttribute("totalPages", totalPages);
         request.setAttribute("totalItems", totalItems);
         request.setAttribute("search", search);
         request.setAttribute("status", status);
+        request.setAttribute("employeeId", employeeId);
+        request.setAttribute("customerId", customerId);
+        request.setAttribute("priceRange", priceRange);
         request.setAttribute("fromDate", fromDateStr);
         request.setAttribute("toDate", toDateStr);
 

@@ -12,7 +12,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Admin CSS -->
-    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6" rel="stylesheet">
     <style>
         .text-purple { color: #6f42c1 !important; }
         .bg-purple { background-color: #6f42c1 !important; color: #fff !important; }

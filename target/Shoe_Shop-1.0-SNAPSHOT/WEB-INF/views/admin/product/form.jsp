@@ -12,12 +12,12 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- CSS riêng -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6">
 </head>
 <body class="bg-light">
 
 <!-- TOAST NOTIFICATIONS (Bootstrap 5.2) -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 999999;">
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 999999;">
     <c:if test="${not empty param.error}">
         <div id="toastError" class="toast align-items-center text-bg-danger border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="d-flex">

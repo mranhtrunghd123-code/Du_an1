@@ -15,42 +15,23 @@ import java.util.List;
 public class InvoiceRepository {
 
     public List<Invoice> findAll(String search, String status, LocalDate fromDate, LocalDate toDate, int page, int pageSize) {
+        return findAll(search, status, null, null, null, fromDate, toDate, page, pageSize);
+    }
+
+    public List<Invoice> findAll(String search, String status, Integer employeeId, Integer customerId,
+                                 String priceRange, LocalDate fromDate, LocalDate toDate, int page, int pageSize) {
         try (Session session = HibernateUtil.getFACTORY().openSession()) {
             StringBuilder hql = new StringBuilder("SELECT DISTINCT i FROM Invoice i ")
-                    .append("LEFT JOIN FETCH i.nhanVien ")
-                    .append("LEFT JOIN FETCH i.khachHang ")
+                    .append("LEFT JOIN FETCH i.nhanVien nv ")
+                    .append("LEFT JOIN FETCH i.khachHang kh ")
                     .append("LEFT JOIN FETCH i.phieuGiamGia ")
                     .append("WHERE 1=1 ");
 
-            if (search != null && !search.trim().isEmpty()) {
-                hql.append("AND (LOWER(i.maHoaDon) LIKE :search OR LOWER(i.khachHang.hoTen) LIKE :search OR LOWER(i.khachHang.soDienThoai) LIKE :search) ");
-            }
-            if (status != null && !status.trim().isEmpty()) {
-                hql.append("AND i.trangThai = :status ");
-            }
-            if (fromDate != null) {
-                hql.append("AND i.ngayTao >= :fromDate ");
-            }
-            if (toDate != null) {
-                hql.append("AND i.ngayTao <= :toDate ");
-            }
-
+            appendFilterConditions(hql, search, status, employeeId, customerId, priceRange, fromDate, toDate);
             hql.append("ORDER BY i.ngayTao DESC");
 
             Query<Invoice> query = session.createQuery(hql.toString(), Invoice.class);
-
-            if (search != null && !search.trim().isEmpty()) {
-                query.setParameter("search", "%" + search.trim().toLowerCase() + "%");
-            }
-            if (status != null && !status.trim().isEmpty()) {
-                query.setParameter("status", status.trim());
-            }
-            if (fromDate != null) {
-                query.setParameter("fromDate", LocalDateTime.of(fromDate, LocalTime.MIN));
-            }
-            if (toDate != null) {
-                query.setParameter("toDate", LocalDateTime.of(toDate, LocalTime.MAX));
-            }
+            bindFilterParameters(query, search, status, employeeId, customerId, fromDate, toDate);
 
             query.setFirstResult((page - 1) * pageSize);
             query.setMaxResults(pageSize);
@@ -63,41 +44,96 @@ public class InvoiceRepository {
     }
 
     public long countAll(String search, String status, LocalDate fromDate, LocalDate toDate) {
-        try (Session session = HibernateUtil.getFACTORY().openSession()) {
-            StringBuilder hql = new StringBuilder("SELECT COUNT(i) FROM Invoice i WHERE 1=1 ");
+        return countAll(search, status, null, null, null, fromDate, toDate);
+    }
 
-            if (search != null && !search.trim().isEmpty()) {
-                hql.append("AND (LOWER(i.maHoaDon) LIKE :search OR LOWER(i.khachHang.hoTen) LIKE :search OR LOWER(i.khachHang.soDienThoai) LIKE :search) ");
-            }
-            if (status != null && !status.trim().isEmpty()) {
-                hql.append("AND i.trangThai = :status ");
-            }
-            if (fromDate != null) {
-                hql.append("AND i.ngayTao >= :fromDate ");
-            }
-            if (toDate != null) {
-                hql.append("AND i.ngayTao <= :toDate ");
-            }
+    public long countAll(String search, String status, Integer employeeId, Integer customerId,
+                         String priceRange, LocalDate fromDate, LocalDate toDate) {
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            StringBuilder hql = new StringBuilder("SELECT COUNT(DISTINCT i) FROM Invoice i ")
+                    .append("LEFT JOIN i.nhanVien nv ")
+                    .append("LEFT JOIN i.khachHang kh ")
+                    .append("WHERE 1=1 ");
+
+            appendFilterConditions(hql, search, status, employeeId, customerId, priceRange, fromDate, toDate);
 
             Query<Long> query = session.createQuery(hql.toString(), Long.class);
-
-            if (search != null && !search.trim().isEmpty()) {
-                query.setParameter("search", "%" + search.trim().toLowerCase() + "%");
-            }
-            if (status != null && !status.trim().isEmpty()) {
-                query.setParameter("status", status.trim());
-            }
-            if (fromDate != null) {
-                query.setParameter("fromDate", LocalDateTime.of(fromDate, LocalTime.MIN));
-            }
-            if (toDate != null) {
-                query.setParameter("toDate", LocalDateTime.of(toDate, LocalTime.MAX));
-            }
+            bindFilterParameters(query, search, status, employeeId, customerId, fromDate, toDate);
 
             return query.getSingleResult();
         } catch (Exception e) {
             e.printStackTrace();
             return 0;
+        }
+    }
+
+    private void appendFilterConditions(StringBuilder hql, String search, String status, Integer employeeId,
+                                        Integer customerId, String priceRange, LocalDate fromDate, LocalDate toDate) {
+        if (search != null && !search.trim().isEmpty()) {
+            hql.append("AND (LOWER(i.maHoaDon) LIKE :search ")
+               .append("OR LOWER(kh.hoTen) LIKE :search ")
+               .append("OR LOWER(kh.soDienThoai) LIKE :search ")
+               .append("OR LOWER(nv.hoTen) LIKE :search ")
+               .append("OR LOWER(nv.maNhanVien) LIKE :search) ");
+        }
+        if (status != null && !status.trim().isEmpty()) {
+            hql.append("AND i.trangThai = :status ");
+        }
+        if (employeeId != null) {
+            hql.append("AND nv.nhanVienID = :employeeId ");
+        }
+        if (customerId != null) {
+            if (customerId == -1) {
+                hql.append("AND i.khachHang IS NULL ");
+            } else {
+                hql.append("AND kh.khachHangID = :customerId ");
+            }
+        }
+        if (priceRange != null && !priceRange.trim().isEmpty()) {
+            switch (priceRange.trim()) {
+                case "lt500k":
+                    hql.append("AND i.tongTien < 500000 ");
+                    break;
+                case "500k_2m":
+                    hql.append("AND i.tongTien >= 500000 AND i.tongTien <= 2000000 ");
+                    break;
+                case "2m_5m":
+                    hql.append("AND i.tongTien > 2000000 AND i.tongTien <= 5000000 ");
+                    break;
+                case "gt5m":
+                    hql.append("AND i.tongTien > 5000000 ");
+                    break;
+                default:
+                    break;
+            }
+        }
+        if (fromDate != null) {
+            hql.append("AND i.ngayTao >= :fromDate ");
+        }
+        if (toDate != null) {
+            hql.append("AND i.ngayTao <= :toDate ");
+        }
+    }
+
+    private void bindFilterParameters(Query<?> query, String search, String status, Integer employeeId,
+                                      Integer customerId, LocalDate fromDate, LocalDate toDate) {
+        if (search != null && !search.trim().isEmpty()) {
+            query.setParameter("search", "%" + search.trim().toLowerCase() + "%");
+        }
+        if (status != null && !status.trim().isEmpty()) {
+            query.setParameter("status", status.trim());
+        }
+        if (employeeId != null) {
+            query.setParameter("employeeId", employeeId);
+        }
+        if (customerId != null && customerId != -1) {
+            query.setParameter("customerId", customerId);
+        }
+        if (fromDate != null) {
+            query.setParameter("fromDate", LocalDateTime.of(fromDate, LocalTime.MIN));
+        }
+        if (toDate != null) {
+            query.setParameter("toDate", LocalDateTime.of(toDate, LocalTime.MAX));
         }
     }
 

@@ -16,7 +16,7 @@
     <!-- DataTables Bootstrap 5 CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
     <!-- CSS riêng -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6">
     <style>
         .product-hero-img {
             width: 100px;
@@ -120,7 +120,7 @@
 <!-- ========================================================= -->
 <!-- TOAST NOTIFICATIONS (Bootstrap 5.2)                       -->
 <!-- ========================================================= -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 999999;">
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 999999;">
     <c:if test="${not empty param.success}">
         <div id="toastSuccess" class="toast align-items-center text-bg-success border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="d-flex">

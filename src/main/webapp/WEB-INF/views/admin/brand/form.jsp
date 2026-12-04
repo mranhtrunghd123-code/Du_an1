@@ -7,7 +7,7 @@
     <title><c:choose><c:when test="${formItem.id ne null}">Cập nhật</c:when><c:otherwise>Thêm</c:otherwise></c:choose> thương hiệu | Shoe Shop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/attributes/brand.css" rel="stylesheet">
 </head>
 <body class="admin-page"><div class="d-flex"><jsp:include page="/WEB-INF/views/admin/layout/sidebar.jsp"/>

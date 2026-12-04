@@ -4,7 +4,7 @@
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Chất liệu | Shoe Shop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5" rel="stylesheet"><link href="${pageContext.request.contextPath}/assets/css/attributes/material.css" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6" rel="stylesheet"><link href="${pageContext.request.contextPath}/assets/css/attributes/material.css" rel="stylesheet">
 </head><body class="admin-page"><div class="d-flex"><jsp:include page="/WEB-INF/views/admin/layout/sidebar.jsp"/><div class="flex-grow-1 min-vh-100"><jsp:include page="/WEB-INF/views/admin/layout/header.jsp"/><main class="container-fluid admin-content">
     <nav aria-label="breadcrumb" class="mb-3"><ol class="breadcrumb admin-breadcrumb mb-0"><li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/admin/dashboard">Tổng quan</a></li><li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/admin/materials">Chất liệu</a></li><li class="breadcrumb-item active">Biểu mẫu</li></ol></nav>
     <div class="attribute-heading attribute-heading-form"><div><span class="attribute-eyebrow">DANH MỤC SẢN PHẨM</span><h1><c:choose><c:when test="${formItem.id ne null}">Cập nhật chất liệu</c:when><c:otherwise>Thêm chất liệu mới</c:otherwise></c:choose></h1><p>Điền thông tin chất liệu bên dưới.</p></div></div>

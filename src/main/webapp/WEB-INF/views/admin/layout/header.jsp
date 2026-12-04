@@ -67,15 +67,8 @@
         </div>
     </div>
 
-    <!-- Bên phải: Quick POS pill + Dark/Light Mode + User Menu -->
+    <!-- Bên phải: Dark/Light Mode + User Menu -->
     <div class="d-flex align-items-center" style="gap: 10px;">
-        <!-- Quick POS Pill Link (giống nút Ca làm việc • trong ảnh) -->
-        <a href="${pageContext.request.contextPath}${isStaffHeader ? '/nhan-vien/pos' : '/admin/pos'}" class="dx-header-pos-btn">
-            <i class="fas fa-cash-register" style="color: var(--dx-primary);"></i>
-            <span class="d-none d-md-inline">Bán hàng POS</span>
-            <span class="dx-pos-dot"></span>
-        </a>
-
         <!-- Dark / Light Mode Toggle -->
         <button type="button" class="dx-icon-btn" onclick="dxToggleTheme()" title="Chuyển chế độ Sáng / Tối">
             <i class="fas fa-sun" id="dxThemeIcon"></i>

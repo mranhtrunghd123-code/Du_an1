@@ -23,7 +23,13 @@ public class InvoiceService {
 
     public List<Invoice> getPendingInvoices() { return invoiceRepo.findPendingInvoices(); }
     public List<Invoice> getInvoices(String kw, String status, LocalDate from, LocalDate to, int p, int size) { return invoiceRepo.findAll(kw, status, from, to, p, size); }
+    public List<Invoice> getInvoices(String kw, String status, Integer empId, Integer custId, String priceRange, LocalDate from, LocalDate to, int p, int size) {
+        return invoiceRepo.findAll(kw, status, empId, custId, priceRange, from, to, p, size);
+    }
     public long countInvoices(String kw, String status, LocalDate from, LocalDate to) { return invoiceRepo.countAll(kw, status, from, to); }
+    public long countInvoices(String kw, String status, Integer empId, Integer custId, String priceRange, LocalDate from, LocalDate to) {
+        return invoiceRepo.countAll(kw, status, empId, custId, priceRange, from, to);
+    }
     public Invoice getInvoiceById(Integer id) { return invoiceRepo.findById(id); }
     public List<InvoiceDetail> getInvoiceDetails(Integer id) { return detailRepo.findByInvoiceId(id); }
     public List<Payment> getPaymentsByInvoiceId(Integer id) { return paymentRepo.findByInvoiceId(id); }

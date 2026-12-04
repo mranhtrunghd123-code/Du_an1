@@ -17,7 +17,7 @@
 
     <!-- Custom styles for this template-->
     <link href="${pageContext.request.contextPath}/assets/css/sb-admin-2.min.css" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6" rel="stylesheet">
     <style>
         .card-stat {
             transition: transform 0.2s ease, box-shadow 0.2s ease;

@@ -97,7 +97,7 @@
                                     </div>
 
                                     <!-- BOOTSTRAP TOAST CONTAINER -->
-                                    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 999999;">
+                                    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 999999;">
                                         <!-- Báo lỗi -->
                                         <c:if test="${not empty errorMessage}">
                                             <div class="toast align-items-center text-white bg-danger border-0 shadow-lg mb-2" role="alert" aria-live="assertive" aria-atomic="true">

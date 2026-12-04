@@ -3,7 +3,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <!-- ================================================================= -->
-<!-- HỆ THỐNG TOAST GÓC DƯỚI BÊN PHẢI (2 GIÂY TỰ TẮT + THANH TIẾN TRÌNH) -->
+<!-- HỆ THỐNG TOAST GÓC TRÊN BÊN PHẢI (2 GIÂY TỰ TẮT + THANH TIẾN TRÌNH) -->
 <!-- ================================================================= -->
 <style>
 @keyframes toastProgressCountdown {
@@ -28,7 +28,7 @@
 }
 </style>
 
-<div id="appToastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 999999; width: auto; height: auto; pointer-events: none; bottom: 20px !important; right: 20px !important; top: auto !important; left: auto !important;">
+<div id="appToastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 999999; width: auto; height: auto; pointer-events: none; top: 20px !important; right: 20px !important; bottom: auto !important; left: auto !important;">
 
     <!-- 1. THÀNH CÔNG: sessionScope.successMessage (Tự nhận diện hành động XÓA để đổi nền ĐỎ) -->
     <c:if test="${not empty sessionScope.successMessage}">
@@ -189,22 +189,18 @@
             if (!container) {
                 container = document.createElement('div');
                 container.id = 'appToastContainer';
-                container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
-                container.style.cssText = 'z-index: 999999; width: auto; height: auto; pointer-events: none; bottom: 20px !important; right: 20px !important; top: auto !important; left: auto !important;';
+                container.className = 'toast-container position-fixed top-0 end-0 p-3';
+                container.style.cssText = 'z-index: 999999; width: auto; height: auto; pointer-events: none; top: 20px !important; right: 20px !important; bottom: auto !important; left: auto !important;';
                 document.body.appendChild(container);
             }
 
-            var isDel = (type === 'delete') || (typeof message === 'string' && (message.toLowerCase().includes('xóa') || message.toLowerCase().includes('xoa') || message.toLowerCase().includes('hủy') || message.toLowerCase().includes('huy')));
+            var isDel = (type === 'delete') || ((type === 'success') && typeof message === 'string' && (message.toLowerCase().includes('xóa') || message.toLowerCase().includes('xoa') || message.toLowerCase().includes('hủy') || message.toLowerCase().includes('huy')));
 
             var bgStyle = 'background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;';
             var iconClass = 'fas fa-check';
             var title = 'Thành công!';
 
-            if (isDel) {
-                bgStyle = 'background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;';
-                iconClass = 'fas fa-trash-alt';
-                title = 'Đã xóa thành công!';
-            } else if (type === 'warning') {
+            if (type === 'warning') {
                 bgStyle = 'background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;';
                 iconClass = 'fas fa-exclamation';
                 title = 'Cảnh báo!';
@@ -216,6 +212,10 @@
                 bgStyle = 'background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%) !important;';
                 iconClass = 'fas fa-exclamation-triangle';
                 title = 'Có lỗi xảy ra!';
+            } else if (isDel) {
+                bgStyle = 'background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;';
+                iconClass = 'fas fa-trash-alt';
+                title = 'Đã xóa thành công!';
             }
 
             var toastEl = document.createElement('div');

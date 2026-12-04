@@ -12,7 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6">
     <!-- Thư viện quét mã QR / Barcode bằng Camera HTML5 -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
@@ -2312,16 +2312,9 @@
             $el.select2({
                 dropdownParent: $modal,
                 width: 'style',
+                minimumResultsForSearch: Infinity,
                 language: {
                     noResults: () => 'Không tìm thấy'
-                },
-                matcher: function(params, data) {
-                    if (!params.term || params.term.trim() === '') return data;
-                    if (typeof data.text === 'undefined') return null;
-                    if (stripVietnameseAccents(data.text).indexOf(stripVietnameseAccents(params.term.trim())) > -1) {
-                        return data;
-                    }
-                    return null;
                 }
             });
         });

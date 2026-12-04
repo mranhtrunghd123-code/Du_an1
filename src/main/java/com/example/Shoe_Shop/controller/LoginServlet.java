@@ -47,13 +47,11 @@ public class LoginServlet extends HttpServlet {
 
         String email = request.getParameter("email");
         String password = request.getParameter("password");
-        String selectedRole = request.getParameter("role"); // "QL" hoặc "NV"
 
-        LoginResult result = authService.authenticate(email, password, selectedRole);
+        LoginResult result = authService.authenticate(email, password, null);
 
         if (!result.isSuccess()) {
             request.setAttribute("error", result.getErrorMessage());
-            request.setAttribute("selectedRole", selectedRole);
             request.getRequestDispatcher("/WEB-INF/views/login.jsp")
                     .forward(request, response);
             return;
@@ -70,7 +68,6 @@ public class LoginServlet extends HttpServlet {
                     "error",
                     "Vai trò tài khoản (" + roleCode + ") không có quyền truy cập."
             );
-            request.setAttribute("selectedRole", selectedRole);
             request.getRequestDispatcher("/WEB-INF/views/login.jsp")
                     .forward(request, response);
             return;
