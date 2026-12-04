@@ -8,7 +8,9 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class EmployeeRepository {
 
@@ -102,6 +104,93 @@ public class EmployeeRepository {
             e.printStackTrace();
             return Collections.emptyList();
         }
+    }
+
+    // Đếm số lượng nhân viên theo từ khóa và bộ lọc (vai trò, giới tính, trạng thái)
+    public long countSearchWithFilters(String keyword, Integer roleId, String gender, Boolean status) {
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            Map<String, Object> params = new LinkedHashMap<>();
+            String where = buildFilterWhere(keyword, roleId, gender, status, params);
+            var query = session.createQuery(
+                    "SELECT COUNT(DISTINCT e) FROM Employee e " +
+                    "LEFT JOIN e.taiKhoan a " +
+                    "LEFT JOIN a.vaiTro v " + where,
+                    Long.class
+            );
+            params.forEach(query::setParameter);
+            return query.getSingleResult();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
+    // Tìm kiếm nhân viên có bộ lọc và phân trang
+    public List<Employee> searchPaginatedWithFilters(String keyword, Integer roleId, String gender, Boolean status,
+                                                     int page, int pageSize) {
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            Map<String, Object> params = new LinkedHashMap<>();
+            String where = buildFilterWhere(keyword, roleId, gender, status, params);
+            int offset = Math.max(0, (page - 1) * pageSize);
+            var query = session.createQuery(
+                    "SELECT DISTINCT e FROM Employee e " +
+                    "LEFT JOIN FETCH e.taiKhoan a " +
+                    "LEFT JOIN FETCH a.vaiTro v " +
+                    where + " ORDER BY e.nhanVienID DESC",
+                    Employee.class
+            );
+            params.forEach(query::setParameter);
+            return query.setFirstResult(offset).setMaxResults(pageSize).getResultList();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
+
+    // Tìm kiếm toàn bộ nhân viên theo bộ lọc (dùng cho xuất Excel)
+    public List<Employee> searchWithFilters(String keyword, Integer roleId, String gender, Boolean status) {
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            Map<String, Object> params = new LinkedHashMap<>();
+            String where = buildFilterWhere(keyword, roleId, gender, status, params);
+            var query = session.createQuery(
+                    "SELECT DISTINCT e FROM Employee e " +
+                    "LEFT JOIN FETCH e.taiKhoan a " +
+                    "LEFT JOIN FETCH a.vaiTro v " +
+                    where + " ORDER BY e.nhanVienID DESC",
+                    Employee.class
+            );
+            params.forEach(query::setParameter);
+            return query.getResultList();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
+
+    private String buildFilterWhere(String keyword, Integer roleId, String gender, Boolean status,
+                                    Map<String, Object> params) {
+        StringBuilder sb = new StringBuilder("WHERE 1=1");
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            params.put("kw", "%" + keyword.trim().toLowerCase() + "%");
+            sb.append(" AND (LOWER(e.hoTen) LIKE :kw "
+                    + "OR LOWER(e.maNhanVien) LIKE :kw "
+                    + "OR LOWER(e.soDienThoai) LIKE :kw "
+                    + "OR (a IS NOT NULL AND LOWER(a.tenDangNhap) LIKE :kw) "
+                    + "OR (a IS NOT NULL AND LOWER(a.email) LIKE :kw))");
+        }
+        if (roleId != null) {
+            params.put("roleId", roleId);
+            sb.append(" AND (v IS NOT NULL AND v.vaiTroID = :roleId)");
+        }
+        if (gender != null && !gender.trim().isEmpty()) {
+            params.put("gender", gender.trim());
+            sb.append(" AND e.gioiTinh = :gender");
+        }
+        if (status != null) {
+            params.put("status", status);
+            sb.append(" AND e.trangThai = :status");
+        }
+        return sb.toString();
     }
 
     // Tìm nhân viên theo ID

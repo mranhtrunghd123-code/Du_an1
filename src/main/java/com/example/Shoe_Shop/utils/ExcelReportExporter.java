@@ -7,6 +7,7 @@ import com.example.Shoe_Shop.dto.StatisticDTO.RevenueByTime;
 import com.example.Shoe_Shop.dto.StatisticDTO.SlowProduct;
 import com.example.Shoe_Shop.dto.StatisticDTO.SummaryOverview;
 import com.example.Shoe_Shop.dto.StatisticDTO.TopProduct;
+import com.example.Shoe_Shop.entity.Employee;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -18,7 +19,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -29,19 +32,78 @@ public final class ExcelReportExporter {
 
     public static void write(HttpServletResponse response, FullDashboardData data, int days)
             throws IOException {
-        byte[] workbook = toBytes(data, days);
+        write(response, data, days, "all");
+    }
+
+    public static void write(HttpServletResponse response, FullDashboardData data, int days, String section)
+            throws IOException {
+        String normalizedSection = normalizeSection(section);
+        byte[] workbook = toBytes(data, days, normalizedSection);
+        writeWorkbookResponse(response, workbook, resolveFilename(normalizedSection, days));
+    }
+
+    public static void writeEmployees(HttpServletResponse response, List<Employee> employees)
+            throws IOException {
+        Sheet sheet = new Sheet("Danh sách nhân viên",
+                "Danh sách nhân viên Shoe Shop",
+                10, 7, 14, 24, 18, 28, 12, 16, 32, 18, 18);
+        sheet.addHeaders("STT", "Mã NV", "Họ tên", "Tên tài khoản", "Email",
+                "Giới tính", "Số điện thoại", "Địa chỉ", "Vai trò", "Trạng thái");
+        int idx = 1;
+        for (Employee emp : safe(employees)) {
+            String username = emp.getTaiKhoan() != null ? emp.getTaiKhoan().getTenDangNhap() : "";
+            String email = emp.getTaiKhoan() != null ? emp.getTaiKhoan().getEmail() : "";
+            String role = (emp.getTaiKhoan() != null && emp.getTaiKhoan().getVaiTro() != null)
+                    ? emp.getTaiKhoan().getVaiTro().getTenVaiTro() : "Nhân viên";
+            String status = Boolean.TRUE.equals(emp.getTrangThai()) ? "Hoạt động" : "Ngừng hoạt động";
+            sheet.addRow(
+                    Cell.number(idx++),
+                    Cell.text(emp.getMaNhanVien()),
+                    Cell.text(emp.getHoTen()),
+                    Cell.text(username),
+                    Cell.text(email),
+                    Cell.text(emp.getGioiTinh()),
+                    Cell.text(emp.getSoDienThoai()),
+                    Cell.text(emp.getDiaChi()),
+                    Cell.text(role),
+                    Cell.text(status)
+            );
+        }
+        sheet.addRow(
+                Cell.totalText(""),
+                Cell.totalText("TỔNG CỘNG"),
+                Cell.totalText((idx - 1) + " nhân viên"),
+                Cell.totalText(""), Cell.totalText(""), Cell.totalText(""),
+                Cell.totalText(""), Cell.totalText(""), Cell.totalText(""), Cell.totalText("")
+        );
+        byte[] workbook = buildWorkbookBytes(Collections.singletonList(sheet));
+        writeWorkbookResponse(response, workbook, "danh-sach-nhan-vien.xlsx");
+    }
+
+    private static void writeWorkbookResponse(HttpServletResponse response, byte[] workbook, String filename)
+            throws IOException {
         response.setContentType(
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setHeader("Content-Disposition",
-                "attachment; filename=\"bao-cao-thong-ke-" + days + "-ngay.xlsx\"");
+                "attachment; filename=\"" + filename + "\"");
+        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        response.setContentLength(workbook.length);
         ServletOutputStream output = response.getOutputStream();
         output.write(workbook);
         output.flush();
     }
 
     public static byte[] toBytes(FullDashboardData data, int days) throws IOException {
-        List<Sheet> sheets = createSheets(data, days);
+        return toBytes(data, days, "all");
+    }
+
+    public static byte[] toBytes(FullDashboardData data, int days, String section) throws IOException {
+        List<Sheet> sheets = createSheets(data, days, normalizeSection(section));
+        return buildWorkbookBytes(sheets);
+    }
+
+    private static byte[] buildWorkbookBytes(List<Sheet> sheets) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(output)) {
             addEntry(zip, "[Content_Types].xml", contentTypes(sheets.size()));
@@ -57,7 +119,29 @@ public final class ExcelReportExporter {
         return output.toByteArray();
     }
 
-    private static List<Sheet> createSheets(FullDashboardData data, int days) {
+    private static String normalizeSection(String section) {
+        if ("employees".equalsIgnoreCase(section)) return "employees";
+        if ("products".equalsIgnoreCase(section)) return "products";
+        return "all";
+    }
+
+    private static String resolveFilename(String section, int days) {
+        if ("employees".equals(section)) {
+            return "bao-cao-doanh-thu-nhan-vien-" + days + "-ngay.xlsx";
+        }
+        if ("products".equals(section)) {
+            return "bao-cao-tong-quan-san-pham-" + days + "-ngay.xlsx";
+        }
+        return "bao-cao-thong-ke-" + days + "-ngay.xlsx";
+    }
+
+    private static List<Sheet> createSheets(FullDashboardData data, int days, String section) {
+        if ("employees".equals(section)) {
+            return Collections.singletonList(buildEmployeeOverviewSheet(data, days));
+        }
+        if ("products".equals(section)) {
+            return Collections.singletonList(buildProductOverviewSheet(data, days));
+        }
         SummaryOverview summary = data.getSummary();
         List<Sheet> sheets = new ArrayList<>();
 
@@ -141,6 +225,98 @@ public final class ExcelReportExporter {
         return sheets;
     }
 
+    private static Sheet buildEmployeeOverviewSheet(FullDashboardData data, int days) {
+        Sheet sheet = new Sheet("Doanh thu nhân viên",
+                "Tổng quan doanh thu nhân viên (" + days + " ngày)",
+                7, 8, 18, 28, 22, 14, 16, 22);
+        sheet.addHeaders("STT", "Mã nhân viên", "Nhân viên", "Chức vụ",
+                "Đơn hàng", "Tỷ trọng (%)", "Doanh thu (VND)");
+        int index = 1;
+        long totalOrders = 0;
+        double totalShare = 0.0;
+        BigDecimal totalRevenue = BigDecimal.ZERO;
+        for (EmployeeRevenue row : safe(data.getEmployeeRevenues())) {
+            String role = row.isAdminRole() ? "Quản lý" : "Nhân viên bán hàng";
+            BigDecimal rev = row.getTongDoanhThu() != null ? row.getTongDoanhThu() : BigDecimal.ZERO;
+            totalOrders += row.getSoHoaDon();
+            totalShare += row.getTyLeDongGop();
+            totalRevenue = totalRevenue.add(rev);
+            sheet.addRow(
+                    Cell.number(index++),
+                    Cell.text(row.getMaNhanVien()),
+                    Cell.text(row.getHoTen()),
+                    Cell.text(role),
+                    Cell.number(row.getSoHoaDon()),
+                    Cell.percent(row.getTyLeDongGop()),
+                    Cell.money(rev)
+            );
+        }
+        sheet.addRow(
+                Cell.totalText(""),
+                Cell.totalText("TỔNG CỘNG"),
+                Cell.totalText((index - 1) + " nhân viên"),
+                Cell.totalText(""),
+                Cell.totalNumber(totalOrders),
+                Cell.totalPercent(totalShare),
+                Cell.totalMoney(totalRevenue)
+        );
+        return sheet;
+    }
+
+    private static Sheet buildProductOverviewSheet(FullDashboardData data, int days) {
+        Sheet sheet = new Sheet("Tổng quan sản phẩm",
+                "Tổng quan sản phẩm (" + days + " ngày)",
+                7, 8, 18, 34, 18, 16, 22, 16);
+        sheet.addHeaders("STT", "Mã sản phẩm", "Tên sản phẩm", "Thương hiệu",
+                "Đã bán (đôi)", "Doanh thu (VND)", "Tồn kho (đôi)");
+        Set<String> seenCodes = new LinkedHashSet<>();
+        int index = 1;
+        long totalSold = 0;
+        long totalStock = 0;
+        BigDecimal totalRevenue = BigDecimal.ZERO;
+
+        for (TopProduct p : safe(data.getTopSellingProducts())) {
+            if (p.getMaSP() != null && !seenCodes.add(p.getMaSP())) continue;
+            BigDecimal rev = p.getTongDoanhThu() != null ? p.getTongDoanhThu() : BigDecimal.ZERO;
+            totalSold += p.getTongDaBan();
+            totalStock += p.getTonKhoHienTai();
+            totalRevenue = totalRevenue.add(rev);
+            sheet.addRow(
+                    Cell.number(index++),
+                    Cell.text(p.getMaSP()),
+                    Cell.text(p.getTenSP()),
+                    Cell.text(p.getThuongHieu()),
+                    Cell.number(p.getTongDaBan()),
+                    Cell.money(rev),
+                    Cell.number(p.getTonKhoHienTai())
+            );
+        }
+        for (SlowProduct sp : safe(data.getSlowSellingProducts())) {
+            if (sp.getMaSP() != null && !seenCodes.add(sp.getMaSP())) continue;
+            totalSold += sp.getTongDaBan();
+            totalStock += sp.getTonKhoHienTai();
+            sheet.addRow(
+                    Cell.number(index++),
+                    Cell.text(sp.getMaSP()),
+                    Cell.text(sp.getTenSP()),
+                    Cell.text(sp.getThuongHieu()),
+                    Cell.number(sp.getTongDaBan()),
+                    Cell.money(BigDecimal.ZERO),
+                    Cell.number(sp.getTonKhoHienTai())
+            );
+        }
+        sheet.addRow(
+                Cell.totalText(""),
+                Cell.totalText("TỔNG CỘNG"),
+                Cell.totalText((index - 1) + " sản phẩm"),
+                Cell.totalText(""),
+                Cell.totalNumber(totalSold),
+                Cell.totalMoney(totalRevenue),
+                Cell.totalNumber(totalStock)
+        );
+        return sheet;
+    }
+
     private static <T> List<T> safe(List<T> values) {
         return values == null ? Collections.emptyList() : values;
     }
@@ -200,23 +376,28 @@ public final class ExcelReportExporter {
                 + "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
                 + "<numFmts count=\"2\"><numFmt numFmtId=\"164\" formatCode=\"#,##0 &quot;VND&quot;\"/>"
                 + "<numFmt numFmtId=\"165\" formatCode=\"0.00%\"/></numFmts>"
-                + "<fonts count=\"3\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font>"
-                + "<font><b/><color rgb=\"FFFFFFFF\"/><sz val=\"16\"/><name val=\"Calibri\"/></font>"
-                + "<font><b/><color rgb=\"FFFFFFFF\"/><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>"
-                + "<fills count=\"4\"><fill><patternFill patternType=\"none\"/></fill>"
+                + "<fonts count=\"4\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font>"
+                + "<font><b/><color rgb=\"FFFFFFFF\"/><sz val=\"15\"/><name val=\"Calibri\"/></font>"
+                + "<font><b/><color rgb=\"FFFFFFFF\"/><sz val=\"11\"/><name val=\"Calibri\"/></font>"
+                + "<font><b/><color rgb=\"FF991B1B\"/><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>"
+                + "<fills count=\"5\"><fill><patternFill patternType=\"none\"/></fill>"
                 + "<fill><patternFill patternType=\"gray125\"/></fill>"
-                + "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF1F4E78\"/><bgColor indexed=\"64\"/></patternFill></fill>"
-                + "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF4472C4\"/><bgColor indexed=\"64\"/></patternFill></fill></fills>"
+                + "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF991B1B\"/><bgColor indexed=\"64\"/></patternFill></fill>"
+                + "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFDC2626\"/><bgColor indexed=\"64\"/></patternFill></fill>"
+                + "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFEF2F2\"/><bgColor indexed=\"64\"/></patternFill></fill></fills>"
                 + "<borders count=\"2\"><border><left/><right/><top/><bottom/><diagonal/></border>"
-                + "<border><left style=\"thin\"><color rgb=\"FFD9E2F3\"/></left><right style=\"thin\"><color rgb=\"FFD9E2F3\"/></right>"
-                + "<top style=\"thin\"><color rgb=\"FFD9E2F3\"/></top><bottom style=\"thin\"><color rgb=\"FFD9E2F3\"/></bottom><diagonal/></border></borders>"
+                + "<border><left style=\"thin\"><color rgb=\"FFE2E8F0\"/></left><right style=\"thin\"><color rgb=\"FFE2E8F0\"/></right>"
+                + "<top style=\"thin\"><color rgb=\"FFE2E8F0\"/></top><bottom style=\"thin\"><color rgb=\"FFE2E8F0\"/></bottom><diagonal/></border></borders>"
                 + "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
-                + "<cellXfs count=\"6\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
-                + "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\"/>"
-                + "<xf numFmtId=\"0\" fontId=\"2\" fillId=\"3\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\"/>"
+                + "<cellXfs count=\"9\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
+                + "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/></xf>"
+                + "<xf numFmtId=\"0\" fontId=\"2\" fillId=\"3\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>"
                 + "<xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyBorder=\"1\"/>"
                 + "<xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyBorder=\"1\"/>"
-                + "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyBorder=\"1\"/></cellXfs>"
+                + "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyBorder=\"1\"/>"
+                + "<xf numFmtId=\"0\" fontId=\"3\" fillId=\"4\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\"/>"
+                + "<xf numFmtId=\"164\" fontId=\"3\" fillId=\"4\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\"/>"
+                + "<xf numFmtId=\"165\" fontId=\"3\" fillId=\"4\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\"/></cellXfs>"
                 + "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>"
                 + "</styleSheet>";
     }
@@ -259,6 +440,10 @@ public final class ExcelReportExporter {
             xml.append("</row>");
         }
         xml.append("</sheetData>");
+        if (sheet.columnCount > 1) {
+            xml.append("<mergeCells count=\"1\"><mergeCell ref=\"A1:")
+                    .append(columnName(sheet.columnCount)).append("1\"/></mergeCells>");
+        }
         if (rowNumber >= 2 && !sheet.headers.isEmpty()) {
             xml.append("<autoFilter ref=\"A2:")
                     .append(columnName(sheet.headers.size())).append(rowNumber).append("\"/>");
@@ -359,6 +544,26 @@ public final class ExcelReportExporter {
                     .stripTrailingZeros()
                     .toPlainString();
             return new Cell(fraction, true, 4);
+        }
+
+        private static Cell totalText(String value) {
+            return new Cell(value, false, 6);
+        }
+
+        private static Cell totalNumber(long value) {
+            return new Cell(Long.toString(value), true, 6);
+        }
+
+        private static Cell totalMoney(BigDecimal value) {
+            return new Cell(value == null ? "0" : value.toPlainString(), true, 7);
+        }
+
+        private static Cell totalPercent(double value) {
+            String fraction = BigDecimal.valueOf(value)
+                    .divide(BigDecimal.valueOf(100), 8, RoundingMode.HALF_UP)
+                    .stripTrailingZeros()
+                    .toPlainString();
+            return new Cell(fraction, true, 8);
         }
 
         private String toXml(String reference, int cellStyle) {

@@ -30,6 +30,15 @@ public class BrandRepository {
         }
     }
 
+    public List<Brand> findAllActive() {
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            return session.createQuery(
+                    "SELECT b FROM Brand b WHERE b.trangThai = true ORDER BY b.tenThuongHieu",
+                    Brand.class
+            ).getResultList();
+        }
+    }
+
     public long count(String keyword) {
         try (Session session = HibernateUtil.getFACTORY().openSession()) {
             String hql = "select count(e) from Brand e";

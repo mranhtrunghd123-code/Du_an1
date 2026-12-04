@@ -3,18 +3,25 @@ package com.example.Shoe_Shop.controller;
 import com.example.Shoe_Shop.entity.Employee;
 import com.example.Shoe_Shop.service.EmployeeService;
 import com.example.Shoe_Shop.service.EmailService;
+import com.example.Shoe_Shop.utils.ExcelReportExporter;
+import com.example.Shoe_Shop.utils.FileUploadUtil;
 
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet(name = "EmployeeServlet", urlPatterns = {"/admin/employees", "/admin/employee"})
+@MultipartConfig(fileSizeThreshold = 1024 * 1024, maxFileSize = 5 * 1024 * 1024, maxRequestSize = 10 * 1024 * 1024)
 public class EmployeeServlet extends HttpServlet {
 
     private final EmployeeService employeeService = new EmployeeService();
@@ -37,6 +44,9 @@ public class EmployeeServlet extends HttpServlet {
         switch (action) {
             case "toggle-status":
                 handleToggleStatus(request, response);
+                break;
+            case "export-excel":
+                handleExportExcel(request, response);
                 break;
             case "list":
             default:
@@ -73,14 +83,15 @@ public class EmployeeServlet extends HttpServlet {
         }
     }
 
-    // Hiển thị danh sách nhân viên có phân trang
+    // Hiển thị danh sách nhân viên có bộ lọc & phân trang
     private void handleList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        String keyword = request.getParameter("keyword");
-        if (keyword != null) {
-            keyword = keyword.trim();
-        }
+        String keyword = trimOrNull(request.getParameter("keyword"));
+        Integer roleId = parseIntegerOrNull(request.getParameter("roleId"));
+        String gender = trimOrNull(request.getParameter("gender"));
+        Boolean status = parseStatusOrNull(request.getParameter("status"));
+        int pageSize = parsePageSize(request.getParameter("pageSize"));
 
         int currentPage = 1;
         String pageStr = request.getParameter("page");
@@ -91,8 +102,8 @@ public class EmployeeServlet extends HttpServlet {
         }
 
         // Tính toán tổng số bản ghi và tổng số trang
-        long totalItems = employeeService.countSearchEmployees(keyword);
-        int totalPages = (int) Math.ceil((double) totalItems / PAGE_SIZE);
+        long totalItems = employeeService.countSearchEmployees(keyword, roleId, gender, status);
+        int totalPages = (int) Math.ceil((double) totalItems / pageSize);
         if (totalPages <= 0) {
             totalPages = 1;
         }
@@ -107,19 +118,30 @@ public class EmployeeServlet extends HttpServlet {
             startPage = Math.max(1, endPage - MAX_DISPLAY_PAGES + 1);
         }
 
-        List<Employee> employeeList = employeeService.searchEmployeesPaginated(keyword, currentPage, PAGE_SIZE);
+        List<Employee> employeeList = employeeService.searchEmployeesPaginated(
+                keyword, roleId, gender, status, currentPage, pageSize
+        );
+        Map<String, String> avatarMap = new HashMap<>();
+        for (Employee emp : employeeList) {
+            String url = FileUploadUtil.getEmployeeAvatarUrl(request, emp.getMaNhanVien());
+            if (url != null) {
+                avatarMap.put(emp.getMaNhanVien(), url);
+            }
+        }
 
         request.setAttribute("employees", employeeList);
+        request.setAttribute("avatarMap", avatarMap);
         request.setAttribute("roles", employeeService.getAllRoles());
         request.setAttribute("keyword", keyword);
+        request.setAttribute("selectedRoleId", roleId);
+        request.setAttribute("selectedGender", gender);
+        request.setAttribute("selectedStatus", status);
         request.setAttribute("currentPage", currentPage);
         request.setAttribute("totalPages", totalPages);
         request.setAttribute("totalItems", totalItems);
-        request.setAttribute("pageSize", PAGE_SIZE);
+        request.setAttribute("pageSize", pageSize);
         request.setAttribute("startPage", startPage);
         request.setAttribute("endPage", endPage);
-        request.setAttribute("nextCode", employeeService.generateNextEmployeeCode());
-
         // Lấy thông báo từ session (nếu có)
         HttpSession session = request.getSession(false);
         if (session != null) {
@@ -134,6 +156,49 @@ public class EmployeeServlet extends HttpServlet {
         }
 
         request.getRequestDispatcher("/WEB-INF/views/admin/employee/index.jsp").forward(request, response);
+    }
+
+    // Xuất Excel danh sách nhân viên theo bộ lọc hiện tại
+    private void handleExportExcel(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        String keyword = trimOrNull(request.getParameter("keyword"));
+        Integer roleId = parseIntegerOrNull(request.getParameter("roleId"));
+        String gender = trimOrNull(request.getParameter("gender"));
+        Boolean status = parseStatusOrNull(request.getParameter("status"));
+        List<Employee> employees = employeeService.searchEmployees(keyword, roleId, gender, status);
+        ExcelReportExporter.writeEmployees(response, employees);
+    }
+
+    private String trimOrNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private Integer parseIntegerOrNull(String value) {
+        if (value == null || value.trim().isEmpty()) return null;
+        try {
+            return Integer.valueOf(value.trim());
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    private Boolean parseStatusOrNull(String value) {
+        if (value == null || value.trim().isEmpty()) return null;
+        String v = value.trim().toLowerCase();
+        if ("1".equals(v) || "true".equals(v)) return Boolean.TRUE;
+        if ("0".equals(v) || "false".equals(v)) return Boolean.FALSE;
+        return null;
+    }
+
+    private int parsePageSize(String value) {
+        if (value == null || value.trim().isEmpty()) return PAGE_SIZE;
+        try {
+            int parsed = Integer.parseInt(value.trim());
+            if (parsed == 5 || parsed == 10 || parsed == 20) return parsed;
+        } catch (NumberFormatException ignored) {}
+        return PAGE_SIZE;
     }
 
     // Đổi trạng thái (bật/tắt) và đồng bộ tài khoản
@@ -165,15 +230,29 @@ public class EmployeeServlet extends HttpServlet {
 
     // Thêm nhân viên mới
     private void handleCreate(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
-        String maNV = request.getParameter("maNhanVien");
+            throws IOException, ServletException {
         String hoTen = request.getParameter("hoTen");
         String gioiTinh = request.getParameter("gioiTinh");
         String ngaySinh = request.getParameter("ngaySinh");
         String sdt = request.getParameter("soDienThoai");
-        String diaChi = request.getParameter("diaChi");
+        String diaChi = trimOrNull(request.getParameter("diaChi"));
+        if (diaChi == null) {
+            String detail = trimOrNull(request.getParameter("diaChiChiTiet"));
+            String ward = trimOrNull(request.getParameter("phuongXa"));
+            String province = trimOrNull(request.getParameter("tinhThanh"));
+            StringBuilder addr = new StringBuilder();
+            if (detail != null) addr.append(detail);
+            if (ward != null) {
+                if (addr.length() > 0) addr.append(", ");
+                addr.append(ward);
+            }
+            if (province != null) {
+                if (addr.length() > 0) addr.append(", ");
+                addr.append(province);
+            }
+            diaChi = addr.length() > 0 ? addr.toString() : null;
+        }
         String username = request.getParameter("tenDangNhap");
-        String password = request.getParameter("matKhau");
         String email = request.getParameter("email");
         String roleIdStr = request.getParameter("vaiTroID");
 
@@ -185,17 +264,25 @@ public class EmployeeServlet extends HttpServlet {
         }
 
         EmployeeService.CreateEmployeeResult result = employeeService.createEmployeeWithCredentials(
-                maNV, hoTen, gioiTinh, ngaySinh, sdt, diaChi, username, password, email, roleId
+                null, hoTen, gioiTinh, ngaySinh, sdt, diaChi, username, null, email, roleId
         );
 
         if (result.getError() == null) {
+            try {
+                Part avatarPart = request.getPart("avatarFile");
+                if (avatarPart != null && avatarPart.getSize() > 0) {
+                    String empCode = result.getUsername() != null ? result.getUsername().toUpperCase() : "NV";
+                    FileUploadUtil.saveEmployeeAvatar(request, avatarPart, empCode);
+                }
+            } catch (Exception ignored) {}
             boolean emailSent = emailService.sendEmployeeCredentialsEmail(
                     result.getEmail(), result.getEmployeeName(),
                     result.getUsername(), result.getPassword()
             );
             request.getSession().setAttribute("msgSuccess", emailSent
                     ? "Thêm nhân viên thành công! Tài khoản và mật khẩu đã được gửi về email."
-                    : "Thêm nhân viên thành công nhưng chưa gửi được email tài khoản.");
+                    : "Thêm nhân viên thành công nhưng chưa gửi được email. Mật khẩu ban đầu (chỉ hiển thị lần này): "
+                            + result.getPassword());
         } else {
             request.getSession().setAttribute("msgError", result.getError());
         }

@@ -4,12 +4,17 @@ import com.example.Shoe_Shop.entity.Account;
 import com.example.Shoe_Shop.entity.Employee;
 import com.example.Shoe_Shop.entity.Role;
 import com.example.Shoe_Shop.repository.EmployeeRepository;
+import org.mindrot.jbcrypt.BCrypt;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.util.List;
 
 public class EmployeeService {
 
+    private static final SecureRandom PASSWORD_RANDOM = new SecureRandom();
+    private static final String PASSWORD_CHARACTERS =
+            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
     private final EmployeeRepository employeeRepository = new EmployeeRepository();
 
     public static class CreateEmployeeResult {
@@ -47,6 +52,11 @@ public class EmployeeService {
         return employeeRepository.searchPaginated(keyword, page, pageSize);
     }
 
+    public List<Employee> searchEmployeesPaginated(String keyword, Integer roleId, String gender, Boolean status,
+                                                   int page, int pageSize) {
+        return employeeRepository.searchPaginatedWithFilters(keyword, roleId, gender, status, page, pageSize);
+    }
+
     public long countTotalEmployees() {
         return employeeRepository.countAll();
     }
@@ -55,8 +65,16 @@ public class EmployeeService {
         return employeeRepository.countSearch(keyword);
     }
 
+    public long countSearchEmployees(String keyword, Integer roleId, String gender, Boolean status) {
+        return employeeRepository.countSearchWithFilters(keyword, roleId, gender, status);
+    }
+
     public List<Employee> searchEmployees(String keyword) {
         return employeeRepository.search(keyword);
+    }
+
+    public List<Employee> searchEmployees(String keyword, Integer roleId, String gender, Boolean status) {
+        return employeeRepository.searchWithFilters(keyword, roleId, gender, status);
     }
 
     public Employee getEmployeeById(Integer id) {
@@ -83,7 +101,7 @@ public class EmployeeService {
         return String.format("NV%03d", max + 1);
     }
 
-    // Thêm mới nhân viên và tạo tài khoản (phối hợp TV1)
+    // Tạo nhân viên cùng tài khoản với mã và mật khẩu do hệ thống sinh.
     public String createEmployee(
             String maNV, String hoTen, String gioiTinh, String ngaySinhStr,
             String sdt, String diaChi,
@@ -104,13 +122,9 @@ public class EmployeeService {
             return new CreateEmployeeResult("Họ tên nhân viên không được để trống!", null, null, null, null);
         }
 
-        if (maNV == null || maNV.trim().isEmpty()) {
-            maNV = generateNextEmployeeCode();
-        } else {
-            maNV = maNV.trim().toUpperCase();
-            if (employeeRepository.existsByMa(maNV, null)) {
-                return new CreateEmployeeResult("Mã nhân viên '" + maNV + "' đã tồn tại!", null, null, null, null);
-            }
+        maNV = generateNextEmployeeCode();
+        if (employeeRepository.existsByMa(maNV, null)) {
+            return new CreateEmployeeResult("Không thể tạo mã nhân viên tiếp theo. Vui lòng thử lại.", null, null, null, null);
         }
 
         if (username == null || username.trim().isEmpty()) {
@@ -123,13 +137,7 @@ public class EmployeeService {
             return new CreateEmployeeResult("Tên đăng nhập '" + username + "' đã được sử dụng!", null, null, null, null);
         }
 
-        if (password == null || password.trim().isEmpty()) {
-            password = "123456"; // Mật khẩu mặc định
-        }
-        password = password.trim();
-        if (password.length() < 6) {
-            return new CreateEmployeeResult("Mật khẩu phải có ít nhất 6 ký tự!", null, null, null, null);
-        }
+        password = generateInitialPassword();
         if (email == null || email.trim().isEmpty()) {
             return new CreateEmployeeResult("Email đăng nhập là bắt buộc!", null, null, null, null);
         }
@@ -153,7 +161,7 @@ public class EmployeeService {
         // Tạo đối tượng Account
         Account account = new Account();
         account.setTenDangNhap(username);
-        account.setMatKhau(password);
+        account.setMatKhau(BCrypt.hashpw(password, BCrypt.gensalt()));
         account.setEmail(email);
         account.setVaiTro(role);
         account.setTrangThai(true);
@@ -178,6 +186,16 @@ public class EmployeeService {
             return new CreateEmployeeResult("Lỗi khi lưu nhân viên và tài khoản vào hệ thống!", null, null, null, null);
         }
         return new CreateEmployeeResult(null, username, password, email, employee.getHoTen());
+    }
+
+    private String generateInitialPassword() {
+        StringBuilder password = new StringBuilder(14);
+        for (int i = 0; i < 14; i++) {
+            password.append(PASSWORD_CHARACTERS.charAt(
+                    PASSWORD_RANDOM.nextInt(PASSWORD_CHARACTERS.length())
+            ));
+        }
+        return password.toString();
     }
 
     // Cập nhật thông tin nhân viên

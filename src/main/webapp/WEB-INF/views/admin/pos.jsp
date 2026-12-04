@@ -407,7 +407,7 @@
         /* SELECT2 CHO BỘ LỌC MODAL SẢN PHẨM (ĐỒNG NHẤT TÔNG ĐỎ CRIMSON) */
         .pos-modal-filter-row .select2-container--default .select2-selection--single {
             height: 36px !important;
-            border: 1px solid #e5e7eb !important;
+            border: 1px solid #cbd5e1 !important;
             border-radius: 10px !important;
             background-color: #ffffff !important;
             display: flex !important;
@@ -427,30 +427,42 @@
             padding-left: 11px !important;
             padding-right: 26px !important;
         }
+        .pos-modal-filter-row .select2-container--default .select2-selection--single .select2-selection__placeholder {
+            color: #4b5563 !important;
+        }
+        .pos-modal-filter-row .select2-container--default .select2-selection--single .select2-selection__clear {
+            margin-right: 18px;
+            color: #9ca3af;
+            font-size: 15px;
+        }
         .pos-modal-filter-row .select2-container--default .select2-selection--single .select2-selection__arrow {
             height: 34px !important;
             right: 6px !important;
         }
         .select2-dropdown {
-            border: 1px solid #e5e7eb !important;
+            border: 1px solid #dc2626 !important;
             border-radius: 10px !important;
             box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.16) !important;
             overflow: hidden;
             z-index: 1090 !important;
         }
+        .select2-dropdown.select2-dropdown--below {
+            margin-top: -36px !important;
+        }
         .select2-search--dropdown {
-            padding: 6px 8px !important;
-            border-bottom: 1px solid #f1f5f9;
+            padding: 0 !important;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
         }
         .select2-container--default .select2-search--dropdown .select2-search__field {
-            border: 1px solid #e5e7eb !important;
-            border-radius: 8px !important;
-            padding: 5px 9px !important;
-            font-size: 12px !important;
+            border: none !important;
+            border-radius: 0 !important;
+            height: 35px !important;
+            padding: 0 11px !important;
+            font-size: 12.5px !important;
+            color: #111827 !important;
             outline: none !important;
-        }
-        .select2-container--default .select2-search--dropdown .select2-search__field:focus {
-            border-color: #dc2626 !important;
+            box-shadow: none !important;
         }
         .select2-results__option {
             font-size: 12.5px !important;
@@ -1455,20 +1467,20 @@
                                    placeholder="Tìm kiếm mã, tên sản phẩm..."
                                    oninput="applyModalProductFilters(true)">
                         </div>
-                        <select id="modalFilterBrand" class="form-select modal-select2" style="width: 150px;" onchange="applyModalProductFilters(true)">
-                            <option value="">Tất cả thương hiệu</option>
+                        <select id="modalFilterBrand" class="form-select modal-select2" style="width: 150px;" data-placeholder="Thương hiệu" data-search-placeholder="Nhập thương hiệu..." onchange="applyModalProductFilters(true)">
+                            <option value=""></option>
                         </select>
-                        <select id="modalFilterCategory" class="form-select modal-select2" style="width: 140px;" onchange="applyModalProductFilters(true)">
-                            <option value="">Tất cả thể loại</option>
+                        <select id="modalFilterCategory" class="form-select modal-select2" style="width: 140px;" data-placeholder="Thể loại" data-search-placeholder="Nhập thể loại..." onchange="applyModalProductFilters(true)">
+                            <option value=""></option>
                         </select>
-                        <select id="modalFilterColor" class="form-select modal-select2" style="width: 120px;" onchange="applyModalProductFilters(true)">
-                            <option value="">Tất cả màu</option>
+                        <select id="modalFilterColor" class="form-select modal-select2" style="width: 120px;" data-placeholder="Màu sắc" data-search-placeholder="Nhập màu sắc..." onchange="applyModalProductFilters(true)">
+                            <option value=""></option>
                         </select>
-                        <select id="modalFilterSize" class="form-select modal-select2" style="width: 112px;" onchange="applyModalProductFilters(true)">
-                            <option value="">Tất cả size</option>
+                        <select id="modalFilterSize" class="form-select modal-select2" style="width: 112px;" data-placeholder="Kích cỡ" data-search-placeholder="Nhập size..." onchange="applyModalProductFilters(true)">
+                            <option value=""></option>
                         </select>
-                        <select id="modalFilterPrice" class="form-select modal-select2" style="width: 142px;" onchange="applyModalProductFilters(true)">
-                            <option value="">Tất cả mức giá</option>
+                        <select id="modalFilterPrice" class="form-select modal-select2" style="width: 142px;" data-placeholder="Mức giá" data-search-placeholder="Nhập mức giá..." onchange="applyModalProductFilters(true)">
+                            <option value=""></option>
                             <option value="0-1000000">Dưới 1 triệu</option>
                             <option value="1000000-2000000">1 - 2 triệu</option>
                             <option value="2000000-5000000">2 - 5 triệu</option>
@@ -2317,10 +2329,25 @@
             $el.select2({
                 dropdownParent: $modal,
                 width: 'style',
-                minimumResultsForSearch: Infinity,
+                placeholder: $el.data('placeholder') || '',
+                allowClear: true,
                 language: {
                     noResults: () => 'Không tìm thấy'
+                },
+                matcher: function(params, data) {
+                    if (!params.term || params.term.trim() === '') return data;
+                    if (typeof data.text === 'undefined' || !data.id) return null;
+                    if (stripVietnameseAccents(data.text).indexOf(stripVietnameseAccents(params.term.trim())) > -1) {
+                        return data;
+                    }
+                    return null;
                 }
+            }).on('select2:open', function() {
+                const hint = $el.data('search-placeholder') || 'Tìm kiếm...';
+                setTimeout(function() {
+                    const field = document.querySelector('.select2-container--open .select2-search__field');
+                    if (field) field.setAttribute('placeholder', hint);
+                }, 0);
             });
         });
     }

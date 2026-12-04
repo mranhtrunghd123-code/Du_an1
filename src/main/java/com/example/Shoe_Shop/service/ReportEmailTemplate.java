@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -25,6 +26,14 @@ public class ReportEmailTemplate {
     }
 
     public String render(FullDashboardData data, int days) {
+        return render(data, days + " ngày gần nhất");
+    }
+
+    public String render(FullDashboardData data, LocalDate fromDate, LocalDate toDate) {
+        return render(data, fromDate + " - " + toDate);
+    }
+
+    private String render(FullDashboardData data, String period) {
         List<RevenueByTime> revenueRows = data.getRevenueChartData() == null
                 ? Collections.emptyList() : data.getRevenueChartData();
         BigDecimal revenue = BigDecimal.ZERO;
@@ -42,7 +51,7 @@ public class ReportEmailTemplate {
 
         SummaryOverview summary = data.getSummary();
         Map<String, String> values = new HashMap<>();
-        values.put("period", days + " ngày gần nhất");
+        values.put("period", period);
         values.put("revenue", formatMoney(revenue));
         values.put("profit", formatMoney(profit));
         values.put("paidInvoices", formatNumber(invoices));

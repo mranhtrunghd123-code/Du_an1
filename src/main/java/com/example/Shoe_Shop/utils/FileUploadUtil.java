@@ -18,6 +18,7 @@ import java.util.List;
 public class FileUploadUtil {
 
     private static final String UPLOAD_SUB_DIR = "uploads" + File.separator + "products";
+    private static final String EMPLOYEE_AVATAR_SUB_DIR = "uploads" + File.separator + "employees";
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(".jpg", ".jpeg", ".png", ".webp", ".gif");
 
     /**
@@ -76,6 +77,61 @@ public class FileUploadUtil {
             File imgFile = new File(appPath + File.separator + UPLOAD_SUB_DIR + File.separator + imageName);
             if (imgFile.exists()) {
                 return request.getContextPath() + "/uploads/products/" + imageName;
+            }
+        }
+        return null;
+    }
+
+    public static String saveEmployeeAvatar(HttpServletRequest request, Part part, String employeeCode) throws IOException {
+        if (part == null || part.getSize() <= 0) {
+            return null;
+        }
+        String submittedFileName = part.getSubmittedFileName();
+        if (submittedFileName == null || submittedFileName.trim().isEmpty()) {
+            return null;
+        }
+        String ext = "";
+        int dotIndex = submittedFileName.lastIndexOf('.');
+        if (dotIndex >= 0) {
+            ext = submittedFileName.substring(dotIndex).toLowerCase();
+        }
+        if (!ALLOWED_EXTENSIONS.contains(ext)) {
+            throw new IllegalArgumentException("Định dạng ảnh không hợp lệ. Chỉ chấp nhận jpg, jpeg, png, webp, gif.");
+        }
+        String cleanCode = (employeeCode != null ? employeeCode.replaceAll("[^a-zA-Z0-9_-]", "") : "nv");
+        String appPath = request.getServletContext().getRealPath("");
+        File uploadDir = new File(appPath + File.separator + EMPLOYEE_AVATAR_SUB_DIR);
+        if (!uploadDir.exists()) {
+            uploadDir.mkdirs();
+        }
+        for (String oldExt : ALLOWED_EXTENSIONS) {
+            File oldFile = new File(uploadDir, cleanCode + oldExt);
+            if (oldFile.exists()) {
+                oldFile.delete();
+            }
+        }
+        String finalFileName = cleanCode + ext;
+        Path targetFilePath = Paths.get(uploadDir.getAbsolutePath(), finalFileName);
+        try (InputStream input = part.getInputStream()) {
+            Files.copy(input, targetFilePath, StandardCopyOption.REPLACE_EXISTING);
+        }
+        return finalFileName;
+    }
+
+    public static String getEmployeeAvatarUrl(HttpServletRequest request, String employeeCode) {
+        if (employeeCode == null || employeeCode.trim().isEmpty()) {
+            return null;
+        }
+        String cleanCode = employeeCode.replaceAll("[^a-zA-Z0-9_-]", "");
+        String appPath = request.getServletContext().getRealPath("");
+        if (appPath == null) {
+            return null;
+        }
+        File uploadDir = new File(appPath + File.separator + EMPLOYEE_AVATAR_SUB_DIR);
+        for (String ext : ALLOWED_EXTENSIONS) {
+            File imgFile = new File(uploadDir, cleanCode + ext);
+            if (imgFile.exists()) {
+                return request.getContextPath() + "/uploads/employees/" + cleanCode + ext;
             }
         }
         return null;

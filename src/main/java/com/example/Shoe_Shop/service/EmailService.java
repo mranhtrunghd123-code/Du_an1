@@ -130,11 +130,11 @@ public class EmailService {
             message.setRecipient(Message.RecipientType.TO, new InternetAddress(toEmail.trim()));
             message.setSubject("[Shoe Shop] Thông tin tài khoản nhân viên", StandardCharsets.UTF_8.name());
             String name = (fullName == null || fullName.trim().isEmpty()) ? "Nhân viên" : fullName.trim();
-            String html = "<div style='font-family:Arial,sans-serif;max-width:600px;margin:auto;border:1px solid #ddd;border-radius:8px;overflow:hidden'>"
-                    + "<div style='background:linear-gradient(135deg,#4e73df 0%,#224abe 100%);color:#fff;padding:20px;text-align:center'><h2 style='margin:0'>SHOE SHOP</h2></div>"
+            String html = "<div style='font-family:Arial,sans-serif;max-width:600px;margin:auto;border:1px solid #fecaca;border-radius:10px;overflow:hidden'>"
+                    + "<div style='background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%);color:#fff;padding:20px;text-align:center'><h2 style='margin:0'>SHOE SHOP - RUNMAX</h2></div>"
                     + "<div style='padding:24px;color:#333;line-height:1.6'><p>Xin chào <b>" + escapeHtml(name) + "</b>,</p>"
                     + "<p>Tài khoản nhân viên của bạn đã được tạo thành công.</p>"
-                    + "<div style='background:#f8f9fc;border-left:4px solid #4e73df;padding:14px 18px;border-radius:6px;margin:16px 0'>"
+                    + "<div style='background:#fef2f2;border-left:4px solid #dc2626;padding:14px 18px;border-radius:6px;margin:16px 0'>"
                     + "<p style='margin:0'><b>Tên đăng nhập:</b> " + escapeHtml(loginAccount != null ? loginAccount : toEmail.trim()) + "</p>"
                     + "<p style='margin:6px 0 0'><b>Email đăng nhập:</b> " + escapeHtml(toEmail.trim()) + "</p>"
                     + "<p style='margin:6px 0 0'><b>Mật khẩu:</b> " + escapeHtml(rawPassword) + "</p>"

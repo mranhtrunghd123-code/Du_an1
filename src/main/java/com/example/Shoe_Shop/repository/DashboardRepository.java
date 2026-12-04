@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.time.DayOfWeek;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -181,6 +183,253 @@ public class DashboardRepository {
         return summary;
     }
 
+    public SummaryOverview getSummaryOverview(LocalDate fromDate, LocalDate toDate, Integer brandId) {
+        SummaryOverview summary = new SummaryOverview();
+        String brandInvoiceFilter = brandId == null ? "" :
+                " AND EXISTS (SELECT 1 FROM HOA_DON_CHI_TIET brandCt " +
+                "JOIN SAN_PHAM_CHI_TIET brandSpct ON brandCt.SPCTID = brandSpct.SPCTID " +
+                "JOIN SAN_PHAM brandSp ON brandSpct.SanPhamID = brandSp.SanPhamID " +
+                "WHERE brandCt.HoaDonID = hd.HoaDonID AND brandSp.ThuongHieuID = :brandId) ";
+        String salesSql = "WITH Sales AS ( " +
+                "SELECT hd.HoaDonID, hd.TongTien, " +
+                "SUM(ct.SoLuong) AS SoLuongBan, " +
+                "SUM(ct.SoLuong * spct.GiaNhap) AS GiaVon " +
+                "FROM HOA_DON hd " +
+                "JOIN HOA_DON_CHI_TIET ct ON hd.HoaDonID = ct.HoaDonID " +
+                "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                "WHERE hd.TrangThai = N'Đã thanh toán' " +
+                "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + brandInvoiceFilter +
+                "GROUP BY hd.HoaDonID, hd.TongTien) " +
+                "SELECT COUNT(*) AS SoDonHang, ISNULL(SUM(TongTien), 0) AS TongDoanhThu, " +
+                "ISNULL(SUM(SoLuongBan), 0) AS SoLuongBan, " +
+                "ISNULL(SUM(GiaVon), 0) AS GiaVon FROM Sales";
+
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            var salesQuery = session.createNativeQuery(salesSql)
+                    .setParameter("fromDate", fromDate)
+                    .setParameter("toDate", toDate.plusDays(1));
+            if (brandId != null) {
+                salesQuery.setParameter("brandId", brandId);
+            }
+            Object[] sales = (Object[]) salesQuery.getSingleResult();
+            summary.setTongDonHang(((Number) sales[0]).longValue());
+            BigDecimal revenue = new BigDecimal(sales[1].toString());
+            BigDecimal cost = new BigDecimal(sales[3].toString());
+            BigDecimal profit = revenue.subtract(cost);
+            summary.setTongDoanhThu(revenue);
+            summary.setTongLoiNhuan(profit);
+            if (revenue.signum() > 0) {
+                summary.setTySuatLoiNhuan(profit.multiply(BigDecimal.valueOf(100))
+                        .divide(revenue, 2, RoundingMode.HALF_UP).doubleValue());
+            }
+            summary.setSoSanPhamDaBan(((Number) sales[2]).longValue());
+
+            String productSql = "SELECT COUNT(DISTINCT sp.SanPhamID) " +
+                    "FROM HOA_DON hd " +
+                    "JOIN HOA_DON_CHI_TIET ct ON hd.HoaDonID = ct.HoaDonID " +
+                    "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                    "JOIN SAN_PHAM sp ON spct.SanPhamID = sp.SanPhamID " +
+                    "WHERE hd.TrangThai = N'Đã thanh toán' " +
+                    "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + brandInvoiceFilter;
+            var productQuery = session.createNativeQuery(productSql)
+                    .setParameter("fromDate", fromDate)
+                    .setParameter("toDate", toDate.plusDays(1));
+            if (brandId != null) {
+                productQuery.setParameter("brandId", brandId);
+            }
+            summary.setTongSanPham(((Number) productQuery.getSingleResult()).longValue());
+
+            String stockSql = "SELECT ISNULL(SUM(spct.SoLuongTon), 0) AS TongTonKho, " +
+                    "ISNULL(SUM(CAST(spct.SoLuongTon AS DECIMAL(18,2)) * spct.GiaBan), 0) AS GiaTriTonKho " +
+                    "FROM SAN_PHAM_CHI_TIET spct " +
+                    "JOIN SAN_PHAM sp ON spct.SanPhamID = sp.SanPhamID " +
+                    (brandId == null ? "" : "WHERE sp.ThuongHieuID = :brandId");
+            var stockQuery = session.createNativeQuery(stockSql);
+            if (brandId != null) {
+                stockQuery.setParameter("brandId", brandId);
+            }
+            Object[] stock = (Object[]) stockQuery.getSingleResult();
+            summary.setTongTonKho(((Number) stock[0]).longValue());
+            summary.setGiaTriTonKho(new BigDecimal(stock[1].toString()));
+
+            String paymentBrandFilter = brandId == null ? "" :
+                    " AND EXISTS (SELECT 1 FROM HOA_DON_CHI_TIET ct " +
+                    "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                    "JOIN SAN_PHAM sp ON spct.SanPhamID = sp.SanPhamID " +
+                    "WHERE ct.HoaDonID = hd.HoaDonID AND sp.ThuongHieuID = :brandId) ";
+            String paymentSql = "SELECT " +
+                    "ISNULL(SUM(CASE WHEN UPPER(pm.MaPhuongThuc) = 'PT01' " +
+                    "OR LOWER(pm.TenPhuongThuc) LIKE N'%tiền mặt%' THEN tt.SoTien ELSE 0 END), 0) AS TienMat, " +
+                    "ISNULL(SUM(CASE WHEN UPPER(pm.MaPhuongThuc) IN ('PT02', 'QR') " +
+                    "OR LOWER(pm.TenPhuongThuc) LIKE N'%chuyển khoản%' " +
+                    "OR LOWER(pm.TenPhuongThuc) LIKE N'%qr%' THEN tt.SoTien ELSE 0 END), 0) AS ChuyenKhoan " +
+                    "FROM THANH_TOAN tt " +
+                    "JOIN PHUONG_THUC_THANH_TOAN pm ON tt.PhuongThucID = pm.PhuongThucID " +
+                    "JOIN HOA_DON hd ON tt.HoaDonID = hd.HoaDonID " +
+                    "WHERE tt.TrangThai = N'Thành công' AND hd.TrangThai = N'Đã thanh toán' " +
+                    "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + paymentBrandFilter;
+            var paymentQuery = session.createNativeQuery(paymentSql)
+                    .setParameter("fromDate", fromDate)
+                    .setParameter("toDate", toDate.plusDays(1));
+            if (brandId != null) {
+                paymentQuery.setParameter("brandId", brandId);
+            }
+            Object[] payments = (Object[]) paymentQuery.getSingleResult();
+            summary.setDoanhThuTienMat(new BigDecimal(payments[0].toString()));
+            summary.setDoanhThuChuyenKhoan(new BigDecimal(payments[1].toString()));
+
+            String customerBrandFilter = brandId == null ? "" :
+                    " AND EXISTS (SELECT 1 FROM HOA_DON hd " +
+                    "JOIN HOA_DON_CHI_TIET ct ON hd.HoaDonID = ct.HoaDonID " +
+                    "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                    "JOIN SAN_PHAM sp ON spct.SanPhamID = sp.SanPhamID " +
+                    "WHERE hd.KhachHangID = kh.KhachHangID " +
+                    "AND hd.TrangThai = N'Đã thanh toán' " +
+                    "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " +
+                    "AND sp.ThuongHieuID = :brandId) ";
+            String customerSql = "SELECT COUNT(*) FROM KHACH_HANG kh " +
+                    "WHERE kh.NgayTao >= :fromDate AND kh.NgayTao < :toDate " + customerBrandFilter;
+            var customerQuery = session.createNativeQuery(customerSql)
+                    .setParameter("fromDate", fromDate)
+                    .setParameter("toDate", toDate.plusDays(1));
+            if (brandId != null) {
+                customerQuery.setParameter("brandId", brandId);
+            }
+            long newCustomers = ((Number) customerQuery.getSingleResult()).longValue();
+            summary.setKhachHangMoi(newCustomers);
+            summary.setTongKhachHang(newCustomers);
+
+            LocalDate today = LocalDate.now();
+            summary.setDoanhThuHomNay(getRevenueForPeriod(session, today, today, brandId));
+            summary.setDoanhThuTuanNay(getRevenueForPeriod(
+                    session, today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)), today, brandId));
+            summary.setDoanhThuThangNay(getRevenueForPeriod(
+                    session, today.withDayOfMonth(1), today, brandId));
+            summary.setDoanhThuNamNay(getRevenueForPeriod(
+                    session, today.withDayOfYear(1), today, brandId));
+        }
+        return summary;
+    }
+
+    private BigDecimal getRevenueForPeriod(
+            Session session, LocalDate fromDate, LocalDate toDate, Integer brandId
+    ) {
+        String brandFilter = brandId == null ? "" :
+                " AND EXISTS (SELECT 1 FROM HOA_DON_CHI_TIET brandCt " +
+                "JOIN SAN_PHAM_CHI_TIET brandSpct ON brandCt.SPCTID = brandSpct.SPCTID " +
+                "JOIN SAN_PHAM brandSp ON brandSpct.SanPhamID = brandSp.SanPhamID " +
+                "WHERE brandCt.HoaDonID = hd.HoaDonID AND brandSp.ThuongHieuID = :brandId) ";
+        String sql = "SELECT ISNULL(SUM(hd.TongTien), 0) AS TongDoanhThu " +
+                "FROM HOA_DON hd WHERE hd.TrangThai = N'Đã thanh toán' " +
+                "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + brandFilter;
+        var query = session.createNativeQuery(sql)
+                .setParameter("fromDate", fromDate)
+                .setParameter("toDate", toDate.plusDays(1));
+        if (brandId != null) {
+            query.setParameter("brandId", brandId);
+        }
+        Object revenue = query.getSingleResult();
+        return revenue == null ? BigDecimal.ZERO : new BigDecimal(revenue.toString());
+    }
+
+    public List<RevenueByTime> getMonthlyRevenueByYear(int year, Integer brandId) {
+        List<RevenueByTime> months = new ArrayList<>();
+        for (int month = 1; month <= 12; month++) {
+            months.add(new RevenueByTime(
+                    "Tháng " + month, 0, 0, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO));
+        }
+
+        String brandFilter = brandId == null ? "" :
+                " AND EXISTS (SELECT 1 FROM HOA_DON_CHI_TIET brandCt " +
+                "JOIN SAN_PHAM_CHI_TIET brandSpct ON brandCt.SPCTID = brandSpct.SPCTID " +
+                "JOIN SAN_PHAM brandSp ON brandSpct.SanPhamID = brandSp.SanPhamID " +
+                "WHERE brandCt.HoaDonID = hd.HoaDonID AND brandSp.ThuongHieuID = :brandId) ";
+        String sql = "WITH ItemAgg AS ( " +
+                "SELECT ct.HoaDonID, SUM(ct.SoLuong * spct.GiaNhap) AS GiaVon, " +
+                "SUM(ct.SoLuong) AS SoLuongBan " +
+                "FROM HOA_DON_CHI_TIET ct " +
+                "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                "GROUP BY ct.HoaDonID) " +
+                "SELECT MONTH(hd.NgayTao) AS Thang, COUNT(DISTINCT hd.HoaDonID) AS SoDonHang, " +
+                "SUM(hd.TongTien) AS DoanhThu, ISNULL(SUM(itemAgg.GiaVon), 0) AS GiaVon, " +
+                "ISNULL(SUM(itemAgg.SoLuongBan), 0) AS SoLuongBan " +
+                "FROM HOA_DON hd JOIN ItemAgg itemAgg ON hd.HoaDonID = itemAgg.HoaDonID " +
+                "WHERE hd.TrangThai = N'Đã thanh toán' " +
+                "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + brandFilter +
+                "GROUP BY MONTH(hd.NgayTao) ORDER BY Thang";
+
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            var query = session.createNativeQuery(sql)
+                    .setParameter("fromDate", LocalDate.of(year, 1, 1))
+                    .setParameter("toDate", LocalDate.of(year + 1, 1, 1));
+            if (brandId != null) {
+                query.setParameter("brandId", brandId);
+            }
+            for (Object result : query.getResultList()) {
+                Object[] row = (Object[]) result;
+                int month = ((Number) row[0]).intValue();
+                BigDecimal revenue = new BigDecimal(row[2].toString());
+                BigDecimal cost = new BigDecimal(row[3].toString());
+                months.set(month - 1, new RevenueByTime(
+                        "Tháng " + month,
+                        ((Number) row[1]).longValue(),
+                        ((Number) row[4]).longValue(),
+                        revenue,
+                        cost,
+                        revenue.subtract(cost)
+                ));
+            }
+        }
+        return months;
+    }
+
+    public List<BrandPerformance> getBrandPerformance(
+            LocalDate fromDate, LocalDate toDate, Integer brandId
+    ) {
+        List<BrandPerformance> performance = new ArrayList<>();
+        String brandFilter = brandId == null ? "" : " AND sp.ThuongHieuID = :brandId ";
+        String selectedBrandFilter = brandId == null ? "" : " AND th.ThuongHieuID = :brandId ";
+        String sql = "WITH BrandSales AS ( " +
+                "SELECT sp.ThuongHieuID, SUM(ct.ThanhTien) AS DoanhThu, " +
+                "SUM(ct.SoLuong * spct.GiaNhap) AS GiaVon, SUM(ct.SoLuong) AS SoLuongBan " +
+                "FROM HOA_DON hd " +
+                "JOIN HOA_DON_CHI_TIET ct ON hd.HoaDonID = ct.HoaDonID " +
+                "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                "JOIN SAN_PHAM sp ON spct.SanPhamID = sp.SanPhamID " +
+                "WHERE hd.TrangThai = N'Đã thanh toán' " +
+                "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + brandFilter +
+                "GROUP BY sp.ThuongHieuID) " +
+                "SELECT th.TenThuongHieu AS TenThuongHieu, " +
+                "ISNULL(BrandSales.DoanhThu, 0) AS DoanhThu, " +
+                "ISNULL(BrandSales.GiaVon, 0) AS GiaVon, " +
+                "ISNULL(BrandSales.SoLuongBan, 0) AS SoLuongBan " +
+                "FROM THUONG_HIEU th LEFT JOIN BrandSales " +
+                "ON th.ThuongHieuID = BrandSales.ThuongHieuID " +
+                "WHERE th.TrangThai = 1 AND ISNULL(BrandSales.SoLuongBan, 0) > 0 " + selectedBrandFilter +
+                "ORDER BY DoanhThu DESC, th.TenThuongHieu";
+
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            var query = session.createNativeQuery(sql)
+                    .setParameter("fromDate", fromDate)
+                    .setParameter("toDate", toDate.plusDays(1));
+            if (brandId != null) {
+                query.setParameter("brandId", brandId);
+            }
+            for (Object result : query.getResultList()) {
+                Object[] row = (Object[]) result;
+                BigDecimal revenue = new BigDecimal(row[1].toString());
+                BigDecimal cost = new BigDecimal(row[2].toString());
+                performance.add(new BrandPerformance(
+                        (String) row[0],
+                        revenue,
+                        revenue.subtract(cost),
+                        ((Number) row[3]).longValue()
+                ));
+            }
+        }
+        return performance;
+    }
+
     /**
      * 2. Doanh thu & lợi nhuận theo ngày (7 ngày gần nhất hoặc theo filter) để vẽ biểu đồ
      */
@@ -240,6 +489,68 @@ public class DashboardRepository {
         return list;
     }
 
+    public List<RevenueByTime> getRevenueByRange(LocalDate fromDate, LocalDate toDate, Integer brandId) {
+        List<RevenueByTime> list = new ArrayList<>();
+        long days = java.time.temporal.ChronoUnit.DAYS.between(fromDate, toDate) + 1;
+        String periodExpression;
+        DateTimeFormatter formatter;
+        if (days <= 14) {
+            periodExpression = "CAST(hd.NgayTao AS DATE)";
+            formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        } else if (days <= 90) {
+            periodExpression = "CAST(DATEADD(WEEK, DATEDIFF(WEEK, 0, hd.NgayTao), 0) AS DATE)";
+            formatter = DateTimeFormatter.ofPattern("'Tuần 'dd/MM");
+        } else {
+            periodExpression = "DATEFROMPARTS(YEAR(hd.NgayTao), MONTH(hd.NgayTao), 1)";
+            formatter = DateTimeFormatter.ofPattern("MM/yyyy");
+        }
+        String brandInvoiceFilter = brandId == null ? "" :
+                " AND EXISTS (SELECT 1 FROM HOA_DON_CHI_TIET brandCt " +
+                "JOIN SAN_PHAM_CHI_TIET brandSpct ON brandCt.SPCTID = brandSpct.SPCTID " +
+                "JOIN SAN_PHAM brandSp ON brandSpct.SanPhamID = brandSp.SanPhamID " +
+                "WHERE brandCt.HoaDonID = hd.HoaDonID AND brandSp.ThuongHieuID = :brandId) ";
+        String sql = "WITH ItemAgg AS ( " +
+                "SELECT ct.HoaDonID, SUM(ct.SoLuong * spct.GiaNhap) AS GiaVon, " +
+                "SUM(ct.SoLuong) AS SoLuongBan " +
+                "FROM HOA_DON_CHI_TIET ct " +
+                "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                "GROUP BY ct.HoaDonID) " +
+                "SELECT " + periodExpression + " AS Ky, " +
+                "COUNT(DISTINCT hd.HoaDonID) AS SoDonHang, " +
+                "SUM(hd.TongTien) AS DoanhThu, " +
+                "ISNULL(SUM(itemAgg.GiaVon), 0) AS GiaVon, " +
+                "ISNULL(SUM(itemAgg.SoLuongBan), 0) AS SoLuongBan " +
+                "FROM HOA_DON hd JOIN ItemAgg itemAgg ON hd.HoaDonID = itemAgg.HoaDonID " +
+                "WHERE hd.TrangThai = N'Đã thanh toán' " +
+                "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + brandInvoiceFilter +
+                "GROUP BY " + periodExpression + " ORDER BY Ky";
+
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            var query = session.createNativeQuery(sql)
+                    .setParameter("fromDate", fromDate)
+                    .setParameter("toDate", toDate.plusDays(1));
+            if (brandId != null) {
+                query.setParameter("brandId", brandId);
+            }
+            List<?> rows = query.getResultList();
+            for (Object result : rows) {
+                Object[] row = (Object[]) result;
+                LocalDate period = ((Date) row[0]).toLocalDate();
+                BigDecimal revenue = new BigDecimal(row[2].toString());
+                BigDecimal cost = new BigDecimal(row[3].toString());
+                list.add(new RevenueByTime(
+                        period.format(formatter),
+                        ((Number) row[1]).longValue(),
+                        ((Number) row[4]).longValue(),
+                        revenue,
+                        cost,
+                        revenue.subtract(cost)
+                ));
+            }
+        }
+        return list;
+    }
+
     /**
      * 3. Top sản phẩm bán chạy nhất
      */
@@ -284,6 +595,56 @@ public class DashboardRepository {
             }
         } catch (Exception e) {
             e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<TopProduct> getTopSellingProducts(
+            int limit, LocalDate fromDate, LocalDate toDate, Integer brandId
+    ) {
+        List<TopProduct> list = new ArrayList<>();
+        String brandFilter = brandId == null ? "" : " AND sp.ThuongHieuID = :brandId ";
+        String sql = "SELECT TOP " + limit + " " +
+                "sp.SanPhamID, sp.MaSP, sp.TenSP, th.TenThuongHieu, " +
+                "SUM(ct.SoLuong) AS TongDaBan, SUM(ct.ThanhTien) AS TongDoanhThu, " +
+                "AVG(spct.GiaNhap) AS GiaNhapTB, " +
+                "SUM(ct.ThanhTien) - SUM(ct.SoLuong * spct.GiaNhap) AS LoiNhuan, " +
+                "ISNULL(tonKho.TongTonKho, 0) AS TonKhoHienTai " +
+                "FROM HOA_DON_CHI_TIET ct " +
+                "JOIN HOA_DON hd ON ct.HoaDonID = hd.HoaDonID " +
+                "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                "JOIN SAN_PHAM sp ON spct.SanPhamID = sp.SanPhamID " +
+                "LEFT JOIN THUONG_HIEU th ON sp.ThuongHieuID = th.ThuongHieuID " +
+                "LEFT JOIN (SELECT SanPhamID, SUM(SoLuongTon) AS TongTonKho " +
+                "FROM SAN_PHAM_CHI_TIET GROUP BY SanPhamID) tonKho " +
+                "ON sp.SanPhamID = tonKho.SanPhamID " +
+                "WHERE hd.TrangThai = N'Đã thanh toán' " +
+                "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + brandFilter +
+                "GROUP BY sp.SanPhamID, sp.MaSP, sp.TenSP, th.TenThuongHieu, tonKho.TongTonKho " +
+                "ORDER BY TongDaBan DESC";
+
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            var query = session.createNativeQuery(sql)
+                    .setParameter("fromDate", fromDate)
+                    .setParameter("toDate", toDate.plusDays(1));
+            if (brandId != null) {
+                query.setParameter("brandId", brandId);
+            }
+            List<?> rows = query.getResultList();
+            for (Object result : rows) {
+                Object[] row = (Object[]) result;
+                list.add(new TopProduct(
+                        (Integer) row[0],
+                        (String) row[1],
+                        (String) row[2],
+                        row[3] != null ? (String) row[3] : "N/A",
+                        ((Number) row[4]).longValue(),
+                        new BigDecimal(row[5].toString()),
+                        new BigDecimal(row[6].toString()),
+                        new BigDecimal(row[7].toString()),
+                        ((Number) row[8]).longValue()
+                ));
+            }
         }
         return list;
     }
@@ -347,6 +708,61 @@ public class DashboardRepository {
         return list;
     }
 
+    public List<SlowProduct> getSlowSellingProducts(
+            int limit, LocalDate fromDate, LocalDate toDate, Integer brandId
+    ) {
+        List<SlowProduct> list = new ArrayList<>();
+        String brandFilter = brandId == null ? "" : " AND sp.ThuongHieuID = :brandId ";
+        String soldBrandFilter = brandId == null ? "" : " AND sp.ThuongHieuID = :brandId ";
+        String sql = "SELECT TOP " + limit + " " +
+                "sp.SanPhamID, sp.MaSP, sp.TenSP, th.TenThuongHieu, " +
+                "ISNULL(daBan.TongDaBan, 0) AS TongDaBan, " +
+                "ISNULL(tonKho.TongTonKho, 0) AS TonKhoHienTai, " +
+                "ISNULL(tonKho.GiaBan, 0) AS GiaBanHienTai " +
+                "FROM SAN_PHAM sp " +
+                "LEFT JOIN THUONG_HIEU th ON sp.ThuongHieuID = th.ThuongHieuID " +
+                "LEFT JOIN (SELECT spct.SanPhamID, SUM(ct.SoLuong) AS TongDaBan " +
+                "FROM HOA_DON_CHI_TIET ct " +
+                "JOIN HOA_DON hd ON ct.HoaDonID = hd.HoaDonID " +
+                "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                "JOIN SAN_PHAM sp ON spct.SanPhamID = sp.SanPhamID " +
+                "WHERE hd.TrangThai = N'Đã thanh toán' " +
+                "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + soldBrandFilter +
+                "GROUP BY spct.SanPhamID) daBan ON sp.SanPhamID = daBan.SanPhamID " +
+                "LEFT JOIN (SELECT SanPhamID, SUM(SoLuongTon) AS TongTonKho, AVG(GiaBan) AS GiaBan " +
+                "FROM SAN_PHAM_CHI_TIET GROUP BY SanPhamID) tonKho ON sp.SanPhamID = tonKho.SanPhamID " +
+                "WHERE 1 = 1 " + brandFilter +
+                "ORDER BY TongDaBan ASC, TonKhoHienTai DESC";
+
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            var query = session.createNativeQuery(sql)
+                    .setParameter("fromDate", fromDate)
+                    .setParameter("toDate", toDate.plusDays(1));
+            if (brandId != null) {
+                query.setParameter("brandId", brandId);
+            }
+            List<?> rows = query.getResultList();
+            for (Object result : rows) {
+                Object[] row = (Object[]) result;
+                long sold = ((Number) row[4]).longValue();
+                String rating = sold == 0 ? "Chưa phát sinh lượt bán nào (Cần ưu đãi)"
+                        : sold <= 5 ? "Bán chậm, tốc độ tiêu thụ thấp"
+                        : "Tồn kho tương đối cao so với sức mua";
+                list.add(new SlowProduct(
+                        (Integer) row[0],
+                        (String) row[1],
+                        (String) row[2],
+                        row[3] != null ? (String) row[3] : "N/A",
+                        sold,
+                        ((Number) row[5]).longValue(),
+                        new BigDecimal(row[6].toString()),
+                        rating
+                ));
+            }
+        }
+        return list;
+    }
+
     /**
      * 5. Doanh thu theo từng nhân viên
      */
@@ -359,6 +775,76 @@ public class DashboardRepository {
      */
     public List<EmployeeRevenue> getEmployeeRevenuesExcludingAdmin() {
         return getEmployeeRevenues(true);
+    }
+
+    public List<EmployeeRevenue> getEmployeeRevenues(
+            LocalDate fromDate, LocalDate toDate, Integer brandId
+    ) {
+        return getEmployeeRevenues(fromDate, toDate, brandId, false);
+    }
+
+    public List<EmployeeRevenue> getEmployeeRevenuesExcludingAdmin(
+            LocalDate fromDate, LocalDate toDate, Integer brandId
+    ) {
+        return getEmployeeRevenues(fromDate, toDate, brandId, true);
+    }
+
+    private List<EmployeeRevenue> getEmployeeRevenues(
+            LocalDate fromDate, LocalDate toDate, Integer brandId, boolean excludeAdmin
+    ) {
+        List<EmployeeRevenue> list = new ArrayList<>();
+        String brandFilter = brandId == null ? "" :
+                " AND EXISTS (SELECT 1 FROM HOA_DON_CHI_TIET ct " +
+                "JOIN SAN_PHAM_CHI_TIET spct ON ct.SPCTID = spct.SPCTID " +
+                "JOIN SAN_PHAM sp ON spct.SanPhamID = sp.SanPhamID " +
+                "WHERE ct.HoaDonID = hd.HoaDonID AND sp.ThuongHieuID = :brandId) ";
+        String sql = "SELECT nv.NhanVienID, nv.MaNhanVien, nv.HoTen, " +
+                "COUNT(DISTINCT hd.HoaDonID) AS SoHoaDon, " +
+                "ISNULL(SUM(hd.TongTien), 0) AS TongDoanhThu, vt.MaVaiTro " +
+                "FROM NHAN_VIEN nv " +
+                "LEFT JOIN TAI_KHOAN tk ON nv.TaiKhoanID = tk.TaiKhoanID " +
+                "LEFT JOIN VAI_TRO vt ON tk.VaiTroID = vt.VaiTroID " +
+                "LEFT JOIN HOA_DON hd ON nv.NhanVienID = hd.NhanVienID " +
+                "AND hd.TrangThai = N'Đã thanh toán' " +
+                "AND hd.NgayTao >= :fromDate AND hd.NgayTao < :toDate " + brandFilter +
+                (excludeAdmin
+                        ? "WHERE vt.MaVaiTro IS NULL OR UPPER(LTRIM(RTRIM(vt.MaVaiTro))) NOT IN ('QL', 'ADMIN') "
+                        : "") +
+                "GROUP BY nv.NhanVienID, nv.MaNhanVien, nv.HoTen, vt.MaVaiTro " +
+                "HAVING COUNT(DISTINCT hd.HoaDonID) > 0 ORDER BY TongDoanhThu DESC";
+
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            var query = session.createNativeQuery(sql)
+                    .setParameter("fromDate", fromDate)
+                    .setParameter("toDate", toDate.plusDays(1));
+            if (brandId != null) {
+                query.setParameter("brandId", brandId);
+            }
+            List<Object[]> rows = new ArrayList<>();
+            BigDecimal totalRevenue = BigDecimal.ZERO;
+            for (Object result : query.getResultList()) {
+                Object[] row = (Object[]) result;
+                rows.add(row);
+                totalRevenue = totalRevenue.add(new BigDecimal(row[4].toString()));
+            }
+            for (Object[] row : rows) {
+                BigDecimal revenue = new BigDecimal(row[4].toString());
+                double share = totalRevenue.signum() > 0
+                        ? revenue.multiply(BigDecimal.valueOf(100))
+                        .divide(totalRevenue, 2, RoundingMode.HALF_UP).doubleValue()
+                        : 0.0;
+                list.add(new EmployeeRevenue(
+                        (Integer) row[0],
+                        (String) row[1],
+                        (String) row[2],
+                        ((Number) row[3]).longValue(),
+                        revenue,
+                        share,
+                        row[5] != null ? (String) row[5] : null
+                ));
+            }
+        }
+        return list;
     }
 
     private List<EmployeeRevenue> getEmployeeRevenues(boolean excludeAdmin) {
@@ -443,6 +929,42 @@ public class DashboardRepository {
             }
         } catch (Exception e) {
             e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<InventoryAlert> getInventoryAlerts(int threshold, Integer brandId) {
+        if (brandId == null) {
+            return getInventoryAlerts(threshold);
+        }
+        List<InventoryAlert> list = new ArrayList<>();
+        String sql = "SELECT spct.SPCTID, sp.MaSP, sp.TenSP, ms.TenMau, kc.TenKichCo, " +
+                "spct.SoLuongTon, spct.GiaBan " +
+                "FROM SAN_PHAM_CHI_TIET spct " +
+                "JOIN SAN_PHAM sp ON spct.SanPhamID = sp.SanPhamID " +
+                "LEFT JOIN MAU_SAC ms ON spct.MauSacID = ms.MauSacID " +
+                "LEFT JOIN KICH_CO kc ON spct.KichCoID = kc.KichCoID " +
+                "WHERE spct.SoLuongTon <= :threshold AND sp.ThuongHieuID = :brandId " +
+                "ORDER BY spct.SoLuongTon ASC";
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            var query = session.createNativeQuery(sql)
+                    .setParameter("threshold", threshold)
+                    .setParameter("brandId", brandId);
+            List<?> rows = query.getResultList();
+            for (Object result : rows) {
+                Object[] row = (Object[]) result;
+                int quantity = ((Number) row[5]).intValue();
+                list.add(new InventoryAlert(
+                        ((Number) row[0]).intValue(),
+                        (String) row[1],
+                        (String) row[2],
+                        (String) row[3],
+                        (String) row[4],
+                        quantity,
+                        new BigDecimal(row[6].toString()),
+                        quantity <= 5 ? "Nguy cấp (Cần nhập gấp)" : "Cảnh báo (Sắp hết)"
+                ));
+            }
         }
         return list;
     }

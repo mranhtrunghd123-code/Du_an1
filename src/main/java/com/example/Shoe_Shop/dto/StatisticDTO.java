@@ -17,15 +17,20 @@ public class StatisticDTO {
     public static class SummaryOverview {
         private BigDecimal tongDoanhThu = BigDecimal.ZERO;
         private BigDecimal doanhThuHomNay = BigDecimal.ZERO;
+        private BigDecimal doanhThuTuanNay = BigDecimal.ZERO;
         private BigDecimal doanhThuThangNay = BigDecimal.ZERO;
         private BigDecimal doanhThuNamNay = BigDecimal.ZERO;
+        private BigDecimal doanhThuTienMat = BigDecimal.ZERO;
+        private BigDecimal doanhThuChuyenKhoan = BigDecimal.ZERO;
         private BigDecimal tongLoiNhuan = BigDecimal.ZERO;
         private BigDecimal loiNhuanThangNay = BigDecimal.ZERO;
         private double tySuatLoiNhuan = 0.0; // %
         private long tongDonHang = 0;
         private long donHangHomNay = 0;
         private long tongKhachHang = 0;
+        private long khachHangMoi = 0;
         private long tongSanPham = 0;
+        private long soSanPhamDaBan = 0;
         private long tongTonKho = 0;
         private BigDecimal giaTriTonKho = BigDecimal.ZERO;
         private long soDoiGiayBanHomNay = 0;
@@ -43,6 +48,17 @@ public class StatisticDTO {
         private BigDecimal doanhThu = BigDecimal.ZERO;
         private BigDecimal giaVon = BigDecimal.ZERO;
         private BigDecimal loiNhuan = BigDecimal.ZERO;
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class BrandPerformance {
+        private String thuongHieu;
+        private BigDecimal doanhThu = BigDecimal.ZERO;
+        private BigDecimal loiNhuan = BigDecimal.ZERO;
+        private long soLuongBan;
     }
 
     @Getter

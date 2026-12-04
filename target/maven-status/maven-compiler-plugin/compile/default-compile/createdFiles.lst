@@ -6,6 +6,7 @@ com\example\Shoe_Shop\repository\SoleRepository.class
 com\example\Shoe_Shop\utils\StoreConfig.class
 com\example\Shoe_Shop\service\ColorService.class
 com\example\Shoe_Shop\service\EmployeeService.class
+com\example\Shoe_Shop\dto\StatisticDTO$BrandPerformance.class
 com\example\Shoe_Shop\controller\CategoryServlet.class
 com\example\Shoe_Shop\entity\Material.class
 com\example\Shoe_Shop\controller\SizeServlet.class

@@ -13,12 +13,289 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Select2 & Flatpickr -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red6">
     <!-- Thư viện quét mã QR CCCD bằng Camera / Ảnh -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
             onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';document.head.appendChild(s);"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <style>
+        .emp-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+        .emp-search-pill {
+            display: flex;
+            align-items: center;
+            height: 38px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            padding: 0 12px;
+            transition: border-color 0.15s ease;
+        }
+        .emp-search-pill:focus-within {
+            border-color: #dc2626;
+        }
+        .emp-search-pill i {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-right: 8px;
+        }
+        .emp-search-pill input {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent;
+            width: 100%;
+            font-size: 13px;
+            color: #111827;
+        }
+        .emp-table thead th {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #64748b;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 11px 10px;
+            white-space: nowrap;
+        }
+        .emp-table tbody td {
+            padding: 11px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+        .emp-table tbody tr:hover {
+            background: #fef2f2;
+        }
+        .emp-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12.5px;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            flex-shrink: 0;
+        }
+        .emp-avatar-lg {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 28px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 2px solid #e2e8f0;
+        }
+        .emp-footer {
+            padding: 12px 18px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #ffffff;
+            border-radius: 0 0 14px 14px;
+        }
+        #empPageSize {
+            width: 74px;
+            height: 32px;
+            padding: 0 26px 0 12px !important;
+            font-size: 13px;
+            font-weight: 600;
+            color: #111827;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        #empPageSize:focus,
+        #empPageSize:focus-visible {
+            outline: none !important;
+            border-color: #94a3b8 !important;
+            box-shadow: none !important;
+        }
+        .emp-pg-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #374151;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .emp-pg-btn:hover:not(.disabled):not(.active) {
+            border-color: #dc2626;
+            color: #dc2626;
+            background: #fef2f2;
+        }
+        .emp-pg-btn.active {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+        .emp-pg-btn.disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+        /* Crimson Select2 Theme */
+        .select2-container--default .select2-selection--single {
+            height: 38px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            background: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        .select2-container--default.select2-container--open .select2-selection--single,
+        .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: #94a3b8 !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #111827 !important;
+            font-size: 13px !important;
+            padding-left: 12px !important;
+            padding-right: 28px !important;
+            line-height: 36px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 36px !important;
+            right: 8px !important;
+        }
+        .select2-dropdown {
+            border: 1px solid #dc2626 !important;
+            border-radius: 10px !important;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12), 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+            overflow: hidden;
+            z-index: 1090 !important;
+        }
+        .select2-dropdown.select2-dropdown--below {
+            margin-top: -38px !important;
+        }
+        .select2-dropdown.select2-dropdown--above {
+            margin-bottom: -38px !important;
+        }
+        /* Crimson Flatpickr + Visible Year Input */
+        .flatpickr-calendar {
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12) !important;
+        }
+        .flatpickr-months .flatpickr-month {
+            height: 38px !important;
+        }
+        .flatpickr-current-month {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            padding: 4px 0 0 0 !important;
+            font-size: 14px !important;
+        }
+        .flatpickr-current-month .flatpickr-monthDropdown-months {
+            font-weight: 700 !important;
+            color: #111827 !important;
+            background: transparent !important;
+            border-radius: 6px !important;
+            padding: 2px 4px !important;
+        }
+        .flatpickr-current-month .numInputWrapper {
+            display: inline-block !important;
+            width: 68px !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        .flatpickr-current-month input.cur-year {
+            display: inline-block !important;
+            width: 64px !important;
+            font-weight: 700 !important;
+            font-size: 14px !important;
+            color: #111827 !important;
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 6px !important;
+            padding: 1px 6px !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        .flatpickr-day.selected,
+        .flatpickr-day.selected:hover,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange {
+            background: #dc2626 !important;
+            border-color: #dc2626 !important;
+            color: #ffffff !important;
+        }
+        .flatpickr-day.today {
+            border-color: #dc2626 !important;
+            color: #dc2626 !important;
+        }
+        .flatpickr-day:hover {
+            background: #fef2f2 !important;
+            border-color: #fecaca !important;
+        }
+        .select2-search--dropdown {
+            padding: 0 !important;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: none !important;
+            border-radius: 0 !important;
+            height: 37px !important;
+            padding: 0 12px !important;
+            font-size: 13px !important;
+            color: #111827 !important;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        .select2-results__option {
+            font-size: 13px !important;
+            padding: 8px 12px !important;
+        }
+        .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+            background-color: #dc2626 !important;
+            color: #ffffff !important;
+        }
+        .select2-container--default .select2-results__option--selected {
+            background-color: #fef2f2 !important;
+            color: #dc2626 !important;
+            font-weight: 600 !important;
+        }
+    </style>
 </head>
 <body class="bg-light">
 
@@ -45,301 +322,387 @@
                 </div>
             </c:if>
 
-            <!-- TIÊU ĐỀ & NÚT THÊM -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h3 class="fw-bold mb-1">Quản lý Nhân viên</h3>
-                    <p class="text-secondary mb-0">Xem danh sách, tìm kiếm, thêm mới, cập nhật và quản lý tài khoản nhân viên</p>
-                </div>
-                <button type="button" class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalCreateEmployee">
-                    <i class="bi bi-person-plus-fill"></i>
-                    <span>Thêm nhân viên</span>
-                </button>
-            </div>
-
-            <!-- BỘ LỌC TÌM KIẾM -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body">
-                    <form action="${pageContext.request.contextPath}/admin/employees" method="get" class="row g-3 align-items-center">
-                        <div class="col-md-9 col-lg-10">
-                            <div class="input-group">
-                                <span class="input-group-text bg-white border-end-0">
-                                    <i class="bi bi-search text-secondary"></i>
-                                </span>
-                                <input type="text" name="keyword" class="form-control border-start-0" 
-                                       placeholder="Tìm kiếm theo mã, họ tên, số điện thoại hoặc tên đăng nhập..." 
-                                       value="${keyword}">
-                            </div>
+            <!-- ==================== VIEW 1: DANH SÁCH NHÂN VIÊN ==================== -->
+            <div id="empListView">
+                <!-- BỘ LỌC TÌM KIẾM -->
+                <div class="emp-card p-3 p-md-4 mb-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-filter text-danger"></i>
+                            <span class="fw-bold text-dark" style="font-size: 14.5px;">Bộ lọc</span>
                         </div>
-                        <div class="col-md-3 col-lg-2 d-flex gap-2">
-                            <button type="submit" class="btn btn-dark w-100">Tìm kiếm</button>
-                            <c:if test="${not empty keyword}">
-                                <a href="${pageContext.request.contextPath}/admin/employees" class="btn btn-outline-secondary">
-                                    <i class="bi bi-arrow-counterclockwise"></i>
+                    </div>
+                    <form id="empFilterForm" action="${pageContext.request.contextPath}/admin/employees" method="get">
+                        <input type="hidden" name="page" id="filterPageInput" value="1">
+                        <input type="hidden" name="pageSize" id="filterPageSizeInput" value="${pageSize}">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-lg-4 col-md-6">
+                                <label class="form-label small fw-semibold text-muted mb-1">Tìm kiếm nhân viên</label>
+                                <div class="emp-search-pill">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" name="keyword" id="filterKeyword"
+                                           placeholder="Tìm theo mã, họ tên, tài khoản, SĐT, email..."
+                                           value="${keyword}">
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label small fw-semibold text-muted mb-1">Vai trò</label>
+                                <select name="roleId" id="filterRoleId" class="form-select emp-select2"
+                                        data-search-placeholder="Tìm vai trò..." onchange="submitEmpFilter(1)">
+                                    <option value="">Tất cả vai trò</option>
+                                    <c:forEach var="r" items="${roles}">
+                                        <option value="${r.vaiTroID}" ${selectedRoleId == r.vaiTroID ? 'selected' : ''}>${r.tenVaiTro}</option>
+                                    </c:forEach>
+                                </select>
+                            </div>
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label small fw-semibold text-muted mb-1">Giới tính</label>
+                                <select name="gender" id="filterGender" class="form-select emp-select2"
+                                        data-search-placeholder="Chọn giới tính..." onchange="submitEmpFilter(1)">
+                                    <option value="">Tất cả giới tính</option>
+                                    <option value="Nam" ${selectedGender == 'Nam' ? 'selected' : ''}>Nam</option>
+                                    <option value="Nữ" ${selectedGender == 'Nữ' ? 'selected' : ''}>Nữ</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label small fw-semibold text-muted mb-1">Trạng thái</label>
+                                <select name="status" id="filterStatus" class="form-select emp-select2"
+                                        data-search-placeholder="Chọn trạng thái..." onchange="submitEmpFilter(1)">
+                                    <option value="">Tất cả</option>
+                                    <option value="1" ${selectedStatus != null && selectedStatus ? 'selected' : ''}>Hoạt động</option>
+                                    <option value="0" ${selectedStatus != null && !selectedStatus ? 'selected' : ''}>Ngừng hoạt động</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-2 col-md-12 d-flex gap-2 justify-content-lg-end">
+                                <button type="submit" class="btn btn-danger flex-grow-1" style="height: 38px; border-radius: 8px; font-size: 13px; font-weight: 600;">
+                                    <i class="fas fa-search me-1"></i>Lọc
+                                </button>
+                                <a href="${pageContext.request.contextPath}/admin/employees"
+                                   class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center"
+                                   style="height: 38px; border-radius: 8px; border-color: #cbd5e1; font-size: 13px;" title="Đặt lại bộ lọc">
+                                    <i class="fas fa-sync-alt"></i>
                                 </a>
-                            </c:if>
+                            </div>
                         </div>
                     </form>
                 </div>
-            </div>
 
-            <!-- BẢNG DANH SÁCH NHÂN VIÊN -->
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white py-3 border-0">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h5 class="fw-bold mb-0">Danh sách nhân viên (${employees.size()})</h5>
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="text-center" style="width: 50px;">#</th>
-                                <th>Mã NV</th>
-                                <th>Họ và tên</th>
-                                <th>Tài khoản & Email</th>
-                                <th>Số điện thoại</th>
-                                <th>Giới tính / NS</th>
-                                <th>Vai trò</th>
-                                <th>Trạng thái</th>
-                                <th class="text-center" style="width: 200px;">Hành động</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <c:forEach var="e" items="${employees}" varStatus="loop">
-                                <tr>
-                                    <td class="text-center fw-semibold text-secondary">${(currentPage - 1) * pageSize + loop.index + 1}</td>
-                                    <td>
-                                        <span class="badge bg-light text-dark border font-monospace">${e.maNhanVien}</span>
-                                    </td>
-                                    <td class="fw-semibold">${e.hoTen}</td>
-                                    <td>
-                                        <div class="fw-medium text-dark">
-                                            <i class="bi bi-person me-1"></i>${not empty e.taiKhoan ? e.taiKhoan.tenDangNhap : '<span class="text-muted">Chưa có</span>'}
-                                        </div>
-                                        <small class="text-secondary">
-                                            <i class="bi bi-envelope me-1"></i>${not empty e.taiKhoan && not empty e.taiKhoan.email ? e.taiKhoan.email : '<span class="text-muted">Chưa có email</span>'}
-                                        </small>
-                                    </td>
-                                    <td>${not empty e.soDienThoai ? e.soDienThoai : '<span class="text-muted">Chưa có</span>'}</td>
-                                    <td>
-                                        <span class="badge ${e.gioiTinh == 'Nam' ? 'bg-primary-subtle text-primary' : 'bg-warning-subtle text-dark'} me-1">
-                                            ${e.gioiTinh}
-                                        </span>
-                                        <small class="text-secondary d-block mt-1">
-                                            ${not empty e.ngaySinh ? e.ngaySinh : ''}
-                                        </small>
-                                    </td>
-                                    <td>
-                                        <c:choose>
-                                            <c:when test="${not empty e.taiKhoan && not empty e.taiKhoan.vaiTro && e.taiKhoan.vaiTro.maVaiTro == 'QL'}">
-                                                <span class="badge bg-danger text-white">Quản lý</span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge bg-secondary text-white">Nhân viên</span>
-                                            </c:otherwise>
-                                        </c:choose>
-                                    </td>
-                                    <td>
-                                        <c:choose>
-                                            <c:when test="${e.trangThai}">
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                                    <i class="bi bi-check-circle me-1"></i> Hoạt động
-                                                </span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                                                    <i class="bi bi-slash-circle me-1"></i> Bị khóa
-                                                </span>
-                                            </c:otherwise>
-                                        </c:choose>
-                                    </td>
-                                    <td class="text-center">
-                                        <div class="btn-group btn-group-sm">
-                                            <!-- Nút sửa -->
-                                            <button type="button" class="btn btn-outline-primary" 
-                                                    title="Sửa thông tin"
-                                                    onclick="openEditModal(${e.nhanVienID}, '${e.maNhanVien}', '${e.hoTen}', '${e.gioiTinh}', '${e.ngaySinh}', '${e.soDienThoai}', '${e.diaChi}', '${e.taiKhoan != null ? e.taiKhoan.email : ''}', ${e.taiKhoan != null && e.taiKhoan.vaiTro != null ? e.taiKhoan.vaiTro.vaiTroID : 2}, ${e.trangThai})">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </button>
-
-                                            <!-- Nút đổi mật khẩu -->
-                                            <button type="button" class="btn btn-outline-warning" 
-                                                    title="Đặt lại mật khẩu"
-                                                    onclick="openResetPassModal(${e.nhanVienID}, '${e.hoTen}', '${e.taiKhoan != null ? e.taiKhoan.tenDangNhap : ''}')">
-                                                <i class="bi bi-key"></i>
-                                            </button>
-
-                                            <!-- Nút khóa / mở -->
-                                            <a href="${pageContext.request.contextPath}/admin/employees?action=toggle-status&id=${e.nhanVienID}&page=${currentPage}${not empty keyword ? '&keyword='.concat(keyword) : ''}"
-                                               class="btn ${e.trangThai ? 'btn-outline-danger' : 'btn-outline-success'}"
-                                               title="${e.trangThai ? 'Khóa nhân viên & tài khoản' : 'Kích hoạt'}"
-                                               onclick="return confirm('Bạn có chắc muốn ${e.trangThai ? 'khóa' : 'kích hoạt'} nhân viên và tài khoản này?');">
-                                                <i class="bi ${e.trangThai ? 'bi-lock' : 'bi-unlock'}"></i>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </c:forEach>
-
-                            <c:if test="${empty employees}">
-                                <tr>
-                                    <td colspan="9" class="text-center py-5 text-secondary">
-                                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                                        Không tìm thấy nhân viên nào.
-                                    </td>
-                                </tr>
-                            </c:if>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- THANH PHÂN TRANG (TỐI ĐA 5 TRANG HIỂN THỊ, MỖI TRANG TỐI ĐA 5 BẢN GHI) -->
-                <c:if test="${totalItems > 0}">
-                    <div class="card-footer bg-white py-3 border-0 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-                        <small class="text-secondary">
-                            Hiển thị <strong>${(currentPage - 1) * pageSize + 1}</strong> - 
-                            <strong>${currentPage * pageSize > totalItems ? totalItems : currentPage * pageSize}</strong> 
-                            trong tổng số <strong>${totalItems}</strong> nhân viên (Trang <strong>${currentPage}</strong> / ${totalPages})
-                        </small>
-
-                        <c:if test="${totalPages > 1}">
-                            <nav aria-label="Phân trang nhân viên">
-                                <ul class="pagination pagination-sm mb-0">
-                                    <!-- Nút Về trang đầu -->
-                                    <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
-                                        <a class="page-link" href="${pageContext.request.contextPath}/admin/employees?page=1${not empty keyword ? '&keyword='.concat(keyword) : ''}" title="Trang đầu">
-                                            <i class="bi bi-chevron-double-left"></i>
-                                        </a>
-                                    </li>
-
-                                    <!-- Nút Trang trước -->
-                                    <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
-                                        <a class="page-link" href="${pageContext.request.contextPath}/admin/employees?page=${currentPage - 1}${not empty keyword ? '&keyword='.concat(keyword) : ''}" title="Trang trước">
-                                            <i class="bi bi-chevron-left"></i>
-                                        </a>
-                                    </li>
-
-                                    <!-- Các trang hiển thị (Tối đa 5 trang) -->
-                                    <c:forEach var="i" begin="${startPage}" end="${endPage}">
-                                        <li class="page-item ${currentPage == i ? 'active' : ''}">
-                                            <a class="page-link" href="${pageContext.request.contextPath}/admin/employees?page=${i}${not empty keyword ? '&keyword='.concat(keyword) : ''}">
-                                                ${i}
-                                            </a>
-                                        </li>
-                                    </c:forEach>
-
-                                    <!-- Nút Trang sau -->
-                                    <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
-                                        <a class="page-link" href="${pageContext.request.contextPath}/admin/employees?page=${currentPage + 1}${not empty keyword ? '&keyword='.concat(keyword) : ''}" title="Trang sau">
-                                            <i class="bi bi-chevron-right"></i>
-                                        </a>
-                                    </li>
-
-                                    <!-- Nút Đến trang cuối -->
-                                    <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
-                                        <a class="page-link" href="${pageContext.request.contextPath}/admin/employees?page=${totalPages}${not empty keyword ? '&keyword='.concat(keyword) : ''}" title="Trang cuối">
-                                            <i class="bi bi-chevron-double-right"></i>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </nav>
-                        </c:if>
-                    </div>
-                </c:if>
-            </div>
-
-        </main>
-    </div>
-</div>
-
-<!-- ================= MODAL THÊM NHÂN VIÊN ================= -->
-<div class="modal fade" id="modalCreateEmployee" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <form action="${pageContext.request.contextPath}/admin/employees" method="post">
-                <input type="hidden" name="action" value="create">
-
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Thêm nhân viên mới</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div id="create_cccd_feedback" class="alert alert-success py-2 px-3 small d-none mb-3" role="alert"></div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Mã nhân viên</label>
-                            <input type="text" name="maNhanVien" class="form-control" value="${nextCode}" readonly>
+                <!-- BẢNG DANH SÁCH NHÂN VIÊN -->
+                <div class="emp-card">
+                    <div class="p-3 p-md-4 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-users text-danger"></i>
+                            <span class="fw-bold text-dark" style="font-size: 15px;">Danh sách nhân viên</span>
+                            <span class="badge rounded-pill" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; font-size: 11.5px; padding: 4px 10px;">
+                                ${totalItems} nhân viên
+                            </span>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
-                            <input type="text" name="hoTen" id="create_hoten" class="form-control" placeholder="Nguyễn Văn A" required>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label fw-semibold">Giới tính</label>
-                            <select name="gioiTinh" id="create_gioitinh" class="form-select">
-                                <option value="Nam">Nam</option>
-                                <option value="Nữ">Nữ</option>
-                                <option value="Khác">Khác</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label fw-semibold">Ngày sinh</label>
-                            <input type="date" name="ngaySinh" id="create_ngaysinh" class="form-control">
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label fw-semibold">Số điện thoại</label>
-                            <input type="text" name="soDienThoai" class="form-control" placeholder="09xxxxxxxx">
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label fw-semibold mb-0">Địa chỉ</label>
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="openCccdScanner('create')">
-                                <i class="bi bi-qr-code-scan me-1"></i> Quét căn cước công dân
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" onclick="exportEmployeesExcel()"
+                               class="btn btn-sm btn-outline-danger fw-semibold d-inline-flex align-items-center gap-1"
+                               style="height: 36px; border-radius: 8px; border-color: #fecaca; padding: 0 14px;">
+                                <i class="fas fa-file-excel"></i> Xuất Excel
+                            </button>
+                            <button type="button" onclick="showCreateEmployeeView()"
+                                    class="btn btn-sm btn-danger fw-semibold d-inline-flex align-items-center gap-1"
+                                    style="height: 36px; border-radius: 8px; padding: 0 16px;">
+                                <i class="fas fa-plus"></i> Thêm nhân viên
                             </button>
                         </div>
-                        <input type="text" name="diaChi" id="create_diachi" class="form-control" placeholder="Số nhà, đường, quận/huyện, tỉnh/tp">
                     </div>
 
-                    <hr>
-                    <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-shield-lock me-1"></i>Thông tin tài khoản đăng nhập (Phối hợp TV1)</h6>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Email đăng nhập <span class="text-danger">*</span></label>
-                        <input type="email" name="email" class="form-control" placeholder="nhanvien@gmail.com" required>
+                    <div class="table-responsive">
+                        <table class="table emp-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 56px;">STT</th>
+                                    <th class="text-center" style="width: 60px;">Ảnh</th>
+                                    <th style="width: 110px;">Mã NV</th>
+                                    <th>Họ tên</th>
+                                    <th>Email &amp; Tài khoản</th>
+                                    <th class="text-center">Giới tính</th>
+                                    <th>SĐT</th>
+                                    <th>Địa chỉ</th>
+                                    <th>Vai trò</th>
+                                    <th class="text-center">Trạng thái</th>
+                                    <th class="text-center" style="width: 140px;">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <c:forEach var="e" items="${employees}" varStatus="loop">
+                                    <tr>
+                                        <td class="text-center text-muted fw-semibold">${(currentPage - 1) * pageSize + loop.index + 1}</td>
+                                        <td class="text-center">
+                                            <c:choose>
+                                                <c:when test="${not empty avatarMap[e.maNhanVien]}">
+                                                    <img src="${avatarMap[e.maNhanVien]}" alt="${e.hoTen}" class="emp-avatar" style="object-fit: cover;">
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="emp-avatar emp-initials-target" data-fullname="${e.hoTen}">NV</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border font-monospace px-2 py-1" style="border-radius: 6px;">${e.maNhanVien}</span>
+                                        </td>
+                                        <td class="fw-bold text-dark">${e.hoTen}</td>
+                                        <td>
+                                            <div class="text-dark fw-medium">${not empty e.taiKhoan && not empty e.taiKhoan.email ? e.taiKhoan.email : '—'}</div>
+                                            <small class="text-muted">@${not empty e.taiKhoan ? e.taiKhoan.tenDangNhap : 'chua-co'}</small>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge rounded-pill px-2 py-1"
+                                                  style="${e.gioiTinh == 'Nam' ? 'background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;' : 'background:#fdf2f8;color:#db2777;border:1px solid #fbcfe8;'}">
+                                                ${not empty e.gioiTinh ? e.gioiTinh : '—'}
+                                            </span>
+                                        </td>
+                                        <td class="text-nowrap">${not empty e.soDienThoai ? e.soDienThoai : '—'}</td>
+                                        <td style="max-width: 170px;">
+                                            <span class="text-muted small d-inline-block text-truncate" style="max-width: 160px;" title="${e.diaChi}">
+                                                ${not empty e.diaChi ? e.diaChi : '—'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="fw-medium text-dark">
+                                                ${e.taiKhoan != null && e.taiKhoan.vaiTro != null ? e.taiKhoan.vaiTro.tenVaiTro : 'Nhân viên'}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge rounded-pill px-2 py-1"
+                                                  style="${e.trangThai ? 'background:#ecfdf5;color:#059669;border:1px solid #a7f3d0;' : 'background:#fef2f2;color:#dc2626;border:1px solid #fecaca;'}">
+                                                ${e.trangThai ? 'Hoạt động' : 'Ngừng hoạt động'}
+                                            </span>
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            <a href="${pageContext.request.contextPath}/admin/employees?action=toggle-status&id=${e.nhanVienID}&page=${currentPage}"
+                                               class="btn btn-sm btn-outline-secondary"
+                                               style="border-radius: 7px; border-color: #e2e8f0;"
+                                               title="${e.trangThai ? 'Ngừng hoạt động' : 'Kích hoạt lại'}"
+                                               onclick="return confirm('Xác nhận thay đổi trạng thái nhân viên ${e.hoTen}?')">
+                                                <i class="fas fa-power-off ${e.trangThai ? 'text-danger' : 'text-success'}"></i>
+                                            </a>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    style="border-radius: 7px; border-color: #e2e8f0;"
+                                                    title="Chỉnh sửa thông tin"
+                                                    onclick="openEditModal(${e.nhanVienID}, '${e.maNhanVien}', '${e.hoTen}', '${e.gioiTinh}', '${e.ngaySinh}', '${e.soDienThoai}', '${e.diaChi}', '${e.taiKhoan != null ? e.taiKhoan.email : ''}', ${e.taiKhoan != null && e.taiKhoan.vaiTro != null ? e.taiKhoan.vaiTro.vaiTroID : 2}, ${e.trangThai})">
+                                                <i class="fas fa-pen text-dark"></i>
+                                            </button>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    style="border-radius: 7px; border-color: #e2e8f0;"
+                                                    title="Đặt lại mật khẩu"
+                                                    onclick="openResetPassModal(${e.nhanVienID}, '${e.hoTen}', '${e.taiKhoan != null ? e.taiKhoan.tenDangNhap : ''}')">
+                                                <i class="fas fa-key text-warning"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                                <c:if test="${empty employees}">
+                                    <tr>
+                                        <td colspan="11" class="text-center text-muted py-5">
+                                            <i class="fas fa-users-slash fa-2x mb-2 d-block text-secondary"></i>
+                                            Không tìm thấy nhân viên nào phù hợp với bộ lọc.
+                                        </td>
+                                    </tr>
+                                </c:if>
+                            </tbody>
+                        </table>
                     </div>
 
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Mật khẩu ban đầu</label>
-                            <div class="input-group">
-                                <input type="password" name="matKhau" id="create_password" class="form-control" value="123456" minlength="6" placeholder="Mặc định: 123456">
-                                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('create_password', this)" title="Hiện/ẩn mật khẩu">
-                                    <i class="bi bi-eye"></i>
+                    <!-- PHÂN TRANG -->
+                    <div class="emp-footer">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="empPageSize" class="form-select form-select-sm" onchange="changeEmpPageSize(this.value)">
+                                <option value="5" ${pageSize == 5 ? 'selected' : ''}>5</option>
+                                <option value="10" ${pageSize == 10 ? 'selected' : ''}>10</option>
+                                <option value="20" ${pageSize == 20 ? 'selected' : ''}>20</option>
+                            </select>
+                            <span class="small text-muted">
+                                <c:choose>
+                                    <c:when test="${totalItems > 0}">
+                                        Hiển thị ${(currentPage - 1) * pageSize + 1}–${(currentPage * pageSize) > totalItems ? totalItems : (currentPage * pageSize)} / ${totalItems} nhân viên
+                                    </c:when>
+                                    <c:otherwise>Hiển thị 0 / 0 nhân viên</c:otherwise>
+                                </c:choose>
+                            </span>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-1">
+                            <c:set var="empFilterQs" value="${not empty keyword ? '&keyword='.concat(keyword) : ''}${selectedRoleId != null ? '&roleId='.concat(selectedRoleId) : ''}${not empty selectedGender ? '&gender='.concat(selectedGender) : ''}${selectedStatus != null ? '&status='.concat(selectedStatus ? '1' : '0') : ''}&pageSize=${pageSize}"/>
+                            <a class="emp-pg-btn ${currentPage == 1 ? 'disabled' : ''}"
+                               href="${pageContext.request.contextPath}/admin/employees?page=1${empFilterQs}" title="Trang đầu">«</a>
+                            <a class="emp-pg-btn ${currentPage == 1 ? 'disabled' : ''}"
+                               href="${pageContext.request.contextPath}/admin/employees?page=${currentPage - 1}${empFilterQs}" title="Trang trước">‹</a>
+
+                            <c:forEach begin="${startPage}" end="${endPage}" var="p">
+                                <a class="emp-pg-btn ${p == currentPage ? 'active' : ''}"
+                                   href="${pageContext.request.contextPath}/admin/employees?page=${p}${empFilterQs}">${p}</a>
+                            </c:forEach>
+
+                            <a class="emp-pg-btn ${currentPage == totalPages ? 'disabled' : ''}"
+                               href="${pageContext.request.contextPath}/admin/employees?page=${currentPage + 1}${empFilterQs}" title="Trang sau">›</a>
+                            <a class="emp-pg-btn ${currentPage == totalPages ? 'disabled' : ''}"
+                               href="${pageContext.request.contextPath}/admin/employees?page=${totalPages}${empFilterQs}" title="Trang cuối">»</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== VIEW 2: THÊM NHÂN VIÊN MỚI ==================== -->
+            <div id="empCreateView" class="d-none">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" onclick="showEmployeeListView()"
+                                class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center"
+                                style="width: 36px; height: 36px; border-radius: 50%; border-color: #cbd5e1;" title="Quay lại danh sách">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark">Thêm nhân viên mới</h5>
+                            <small class="text-muted">Tài khoản &amp; mật khẩu đăng nhập sẽ được tự động tạo và gửi về email nhân viên</small>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="createEmployeeForm" action="${pageContext.request.contextPath}/admin/employees" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="create">
+                    <input type="hidden" name="diaChi" id="create_diachi">
+                    <div class="row g-4">
+                        <div class="col-lg-3">
+                            <div class="emp-card p-4 text-center">
+                                <div class="d-flex justify-content-center mb-3">
+                                    <div class="position-relative d-inline-block" style="cursor: pointer;"
+                                         onclick="document.getElementById('create_avatar_file').click()" title="Chọn ảnh nhân viên">
+                                        <div class="emp-avatar-lg" id="createAvatarInitials">NV</div>
+                                        <img id="createAvatarImg" src="" alt="Avatar" class="emp-avatar-lg d-none" style="object-fit: cover;">
+                                        <span class="position-absolute bottom-0 end-0 d-inline-flex align-items-center justify-content-center bg-white border rounded-circle shadow-sm"
+                                              style="width: 28px; height: 28px; border-color: #cbd5e1;">
+                                            <i class="fas fa-camera text-danger" style="font-size: 12px;"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <input type="file" name="avatarFile" id="create_avatar_file" accept="image/*" class="d-none" onchange="previewCreateAvatar(this)">
+                                <h6 class="fw-bold text-dark mb-1" id="createPreviewName">Nhân viên mới</h6>
+                                <p class="small text-muted mb-2" id="createPreviewEmail">Chưa cập nhật email</p>
+                                <button type="button" onclick="document.getElementById('create_avatar_file').click()"
+                                        class="btn btn-sm btn-outline-secondary mb-2" style="border-radius: 8px; border-color: #cbd5e1; font-size: 12px;">
+                                    <i class="fas fa-upload me-1"></i> Chọn ảnh nhân viên
+                                </button>
+                                <div>
+                                    <span class="badge rounded-pill" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; font-size: 11px;">
+                                        <i class="fas fa-envelope me-1"></i>Tự động gửi tài khoản qua Email
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-9">
+                            <div class="emp-card p-4 mb-4">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="fas fa-user text-danger"></i>
+                                            <span class="fw-bold text-dark" style="font-size: 15px;">Thông tin cơ bản</span>
+                                        </div>
+                                        <small class="text-muted">Họ tên, email, liên hệ và vai trò tài khoản.</small>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold"
+                                            style="border-radius: 8px; border-color: #fecaca;"
+                                            onclick="openCccdScanner('create')">
+                                        <i class="bi bi-qr-code-scan me-1"></i> Quét mã QR CCCD
+                                    </button>
+                                </div>
+
+                                <div id="create_cccd_feedback" class="alert alert-success py-2 px-3 small d-none mb-3" role="alert"></div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark">Họ và tên <span class="text-danger">*</span></label>
+                                        <input type="text" name="hoTen" id="create_hoten" class="form-control"
+                                               style="height: 38px; border-radius: 8px; border-color: #cbd5e1;"
+                                               placeholder="Nhập họ và tên" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark">Email <span class="text-danger">*</span></label>
+                                        <input type="email" name="email" id="create_email" class="form-control"
+                                               style="height: 38px; border-radius: 8px; border-color: #cbd5e1;"
+                                               placeholder="Nhập email nhận tài khoản & mật khẩu" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark">Số điện thoại <span class="text-danger">*</span></label>
+                                        <input type="text" name="soDienThoai" id="create_sdt" class="form-control"
+                                               style="height: 38px; border-radius: 8px; border-color: #cbd5e1;"
+                                               placeholder="Nhập số điện thoại" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark">Vai trò <span class="text-danger">*</span></label>
+                                        <select name="vaiTroID" id="create_vaitro" class="form-select emp-create-select2" data-search-placeholder="Tìm vai trò...">
+                                            <c:forEach var="r" items="${roles}">
+                                                <option value="${r.vaiTroID}" ${r.maVaiTro == 'NV' ? 'selected' : ''}>${r.tenVaiTro}</option>
+                                            </c:forEach>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark">Giới tính <span class="text-danger">*</span></label>
+                                        <select name="gioiTinh" id="create_gioitinh" class="form-select emp-create-select2" data-search-placeholder="Chọn giới tính...">
+                                            <option value="Nam" selected>Nam</option>
+                                            <option value="Nữ">Nữ</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark">Ngày sinh</label>
+                                        <input type="text" id="create_ngaysinh_display" class="form-control"
+                                               style="height: 38px; border-radius: 8px; border-color: #cbd5e1; background: #fff;"
+                                               placeholder="dd/mm/yyyy">
+                                        <input type="hidden" name="ngaySinh" id="create_ngaysinh">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="emp-card p-4 mb-4">
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <i class="fas fa-map-marker-alt text-danger"></i>
+                                    <span class="fw-bold text-dark" style="font-size: 15px;">Địa chỉ</span>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark">Tỉnh/Thành phố</label>
+                                        <select name="tinhThanh" id="create_province" class="form-select emp-create-select2" data-search-placeholder="Tìm tỉnh/thành phố...">
+                                            <option value="">Chọn tỉnh thành</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark">Xã/Phường/Thị trấn</label>
+                                        <select name="phuongXa" id="create_ward" class="form-select emp-create-select2" data-search-placeholder="Tìm xã/phường...">
+                                            <option value="">Chọn xã phường</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold text-dark">Địa chỉ cụ thể</label>
+                                        <input type="text" name="diaChiChiTiet" id="create_diachi_detail" class="form-control"
+                                               style="height: 38px; border-radius: 8px; border-color: #cbd5e1;"
+                                               placeholder="Nhập địa chỉ cụ thể (số nhà, tên đường...)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="submit" class="btn btn-danger fw-semibold px-4" style="height: 40px; border-radius: 8px;">
+                                    <i class="fas fa-user-plus me-1"></i> Tạo nhân viên &amp; Gửi Email
+                                </button>
+                                <button type="button" onclick="showEmployeeListView()"
+                                        class="btn btn-outline-secondary fw-semibold px-4"
+                                        style="height: 40px; border-radius: 8px; border-color: #cbd5e1;">
+                                    Hủy
                                 </button>
                             </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Vai trò <span class="text-danger">*</span></label>
-                            <select name="vaiTroID" class="form-select">
-                                <c:forEach var="r" items="${roles}">
-                                    <option value="${r.vaiTroID}" ${r.maVaiTro == 'NV' ? 'selected' : ''}>${r.tenVaiTro} (${r.maVaiTro})</option>
-                                </c:forEach>
-                            </select>
-                        </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Lưu nhân viên</button>
-                </div>
-            </form>
-        </div>
+                </form>
+            </div>
+
+        </main>
     </div>
 </div>
 
@@ -525,8 +888,12 @@
     </div>
 </div>
 
-<!-- Bootstrap JS -->
+<!-- jQuery, Bootstrap, Select2 & Flatpickr -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
 
 <script>
     let cccdStream = null;
@@ -912,10 +1279,27 @@
         const diaChiEl = document.getElementById(prefix + 'diachi');
         const feedbackEl = document.getElementById(prefix + 'cccd_feedback');
 
-        if (info.hoTen && hoTenEl) hoTenEl.value = info.hoTen;
-        if (info.ngaySinh && ngaySinhEl) ngaySinhEl.value = info.ngaySinh;
-        if (info.gioiTinh && gioiTinhEl) gioiTinhEl.value = info.gioiTinh;
-        if (info.diaChi && diaChiEl) diaChiEl.value = info.diaChi;
+        if (info.hoTen && hoTenEl) {
+            hoTenEl.value = info.hoTen;
+            hoTenEl.dispatchEvent(new Event('input'));
+        }
+        if (info.ngaySinh && ngaySinhEl) {
+            ngaySinhEl.value = info.ngaySinh;
+            if (prefix === 'create_' && window.createBirthPicker) {
+                window.createBirthPicker.setDate(info.ngaySinh, false, 'Y-m-d');
+            }
+        }
+        if (info.gioiTinh && gioiTinhEl) {
+            gioiTinhEl.value = info.gioiTinh;
+            if (window.jQuery && jQuery.fn.select2) {
+                jQuery(gioiTinhEl).trigger('change');
+            }
+        }
+        if (info.diaChi && diaChiEl) {
+            diaChiEl.value = info.diaChi;
+            const detailEl = document.getElementById('create_diachi_detail');
+            if (prefix === 'create_' && detailEl) detailEl.value = info.diaChi;
+        }
 
         if (feedbackEl) {
             const summary = [info.hoTen, info.ngaySinh, info.gioiTinh].filter(Boolean).join(' • ');
@@ -1069,22 +1453,60 @@
             });
             scannerModal.addEventListener('hidden.bs.modal', function() {
                 stopCccdScanner();
-                // Giữ trạng thái cuộn của modal cha nếu modal Thêm/Sửa vẫn đang mở
-                const createOpen = document.getElementById('modalCreateEmployee').classList.contains('show');
-                const editOpen = document.getElementById('modalEditEmployee').classList.contains('show');
-                if (createOpen || editOpen) {
+                // Giữ trạng thái cuộn của modal sửa nếu đang mở
+                const editModalEl = document.getElementById('modalEditEmployee');
+                const editOpen = editModalEl && editModalEl.classList.contains('show');
+                if (editOpen) {
                     document.body.classList.add('modal-open');
                 }
             });
         }
 
-        const createModal = document.getElementById('modalCreateEmployee');
-        if (createModal) {
-            createModal.addEventListener('show.bs.modal', function() {
-                const fb = document.getElementById('create_cccd_feedback');
-                if (fb) fb.classList.add('d-none');
+        // Khởi tạo avatar chữ cái đầu cho bảng danh sách
+        document.querySelectorAll('.emp-initials-target').forEach(function(el) {
+            el.textContent = computeInitials(el.getAttribute('data-fullname') || '');
+        });
+
+        // Khởi tạo Select2 cho bộ lọc danh sách & form tạo mới
+        initEmpSelect2('.emp-select2');
+        initEmpSelect2('.emp-create-select2');
+
+        // Khởi tạo Flatpickr ngày sinh (có dropdown tháng + ô nhập/chọn năm)
+        if (window.flatpickr) {
+            window.createBirthPicker = flatpickr('#create_ngaysinh_display', {
+                locale: 'vn',
+                dateFormat: 'd/m/Y',
+                monthSelectorType: 'dropdown',
+                allowInput: true,
+                maxDate: 'today',
+                onChange: function(selectedDates, dateStr) {
+                    const hidden = document.getElementById('create_ngaysinh');
+                    if (hidden) {
+                        hidden.value = selectedDates.length ? flatpickr.formatDate(selectedDates[0], 'Y-m-d') : '';
+                    }
+                }
             });
         }
+
+        // Live preview họ tên & email trên card Avatar khi tạo mới
+        const createNameInput = document.getElementById('create_hoten');
+        const createEmailInput = document.getElementById('create_email');
+        if (createNameInput) {
+            createNameInput.addEventListener('input', function() {
+                const val = (this.value || '').trim();
+                document.getElementById('createAvatarInitials').textContent = val ? computeInitials(val) : 'NV';
+                document.getElementById('createPreviewName').textContent = val || 'Nhân viên mới';
+            });
+        }
+        if (createEmailInput) {
+            createEmailInput.addEventListener('input', function() {
+                const val = (this.value || '').trim();
+                document.getElementById('createPreviewEmail').textContent = val || 'Chưa cập nhật email';
+            });
+        }
+
+        // Tải danh sách Tỉnh/Thành phố & Phường/Xã
+        loadVietnamProvinces();
 
         const cameraSelect = document.getElementById('cccdCameraSelect');
         if (cameraSelect) {
@@ -1151,6 +1573,163 @@
         document.getElementById('reset_hoten').innerText = hoTen;
         document.getElementById('reset_username').innerText = username;
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalResetPassword')).show();
+    }
+
+    function previewCreateAvatar(input) {
+        const initialsEl = document.getElementById('createAvatarInitials');
+        const imgEl = document.getElementById('createAvatarImg');
+        if (!initialsEl || !imgEl) return;
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imgEl.src = e.target.result;
+                imgEl.classList.remove('d-none');
+                initialsEl.classList.add('d-none');
+            };
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            imgEl.src = '';
+            imgEl.classList.add('d-none');
+            initialsEl.classList.remove('d-none');
+        }
+    }
+
+    function computeInitials(fullName) {
+        const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return 'NV';
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+    }
+
+    function initEmpSelect2(selector) {
+        if (!(window.jQuery && jQuery.fn.select2)) return;
+        jQuery(selector).each(function() {
+            const $el = jQuery(this);
+            if ($el.hasClass('select2-hidden-accessible')) {
+                $el.select2('destroy');
+            }
+            $el.select2({
+                width: '100%',
+                minimumResultsForSearch: 0,
+                language: {
+                    noResults: function() { return 'Không tìm thấy kết quả'; }
+                }
+            }).on('select2:open', function() {
+                const placeholder = $el.data('search-placeholder') || 'Tìm kiếm...';
+                setTimeout(function() {
+                    const searchInput = document.querySelector('.select2-container--open .select2-search__field');
+                    if (searchInput) searchInput.setAttribute('placeholder', placeholder);
+                }, 0);
+            });
+        });
+    }
+
+    function submitEmpFilter(page) {
+        const pageInput = document.getElementById('filterPageInput');
+        if (pageInput) pageInput.value = page || 1;
+        const form = document.getElementById('empFilterForm');
+        if (form) form.submit();
+    }
+
+    function exportEmployeesExcel() {
+        const params = new URLSearchParams();
+        params.set('action', 'export-excel');
+        const kw = (document.getElementById('filterKeyword') && document.getElementById('filterKeyword').value || '').trim();
+        const roleId = (document.getElementById('filterRoleId') && document.getElementById('filterRoleId').value || '').trim();
+        const gender = (document.getElementById('filterGender') && document.getElementById('filterGender').value || '').trim();
+        const status = (document.getElementById('filterStatus') && document.getElementById('filterStatus').value || '').trim();
+        if (kw) params.set('keyword', kw);
+        if (roleId) params.set('roleId', roleId);
+        if (gender) params.set('gender', gender);
+        if (status) params.set('status', status);
+        window.location.href = '${pageContext.request.contextPath}/admin/employees?' + params.toString();
+    }
+
+    function changeEmpPageSize(size) {
+        const sizeInput = document.getElementById('filterPageSizeInput');
+        if (sizeInput) sizeInput.value = size || 5;
+        submitEmpFilter(1);
+    }
+
+    function showCreateEmployeeView() {
+        document.getElementById('empListView').classList.add('d-none');
+        document.getElementById('empCreateView').classList.remove('d-none');
+        const fb = document.getElementById('create_cccd_feedback');
+        if (fb) fb.classList.add('d-none');
+        initEmpSelect2('.emp-create-select2');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showEmployeeListView() {
+        document.getElementById('empCreateView').classList.add('d-none');
+        document.getElementById('empListView').classList.remove('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function loadVietnamProvinces() {
+        const provinceSelect = document.getElementById('create_province');
+        const wardSelect = document.getElementById('create_ward');
+        if (!provinceSelect || !wardSelect) return;
+
+        const fallbackProvinces = [
+            'Thành phố Hà Nội', 'Thành phố Hồ Chí Minh', 'Thành phố Đà Nẵng',
+            'Thành phố Hải Phòng', 'Thành phố Cần Thơ', 'Tỉnh Phú Thọ',
+            'Tỉnh Bắc Ninh', 'Tỉnh Hải Dương', 'Tỉnh Hưng Yên',
+            'Tỉnh Quảng Ninh', 'Tỉnh Nghệ An', 'Tỉnh Thanh Hóa',
+            'Tỉnh Bình Dương', 'Tỉnh Đồng Nai'
+        ];
+
+        fetch('https://provinces.open-api.vn/api/p/')
+            .then(function(res) { return res.ok ? res.json() : Promise.reject(); })
+            .then(function(list) {
+                provinceSelect.innerHTML = '<option value="">Chọn tỉnh thành</option>';
+                list.forEach(function(p) {
+                    const opt = document.createElement('option');
+                    opt.value = p.name;
+                    opt.textContent = p.name;
+                    opt.setAttribute('data-code', p.code);
+                    provinceSelect.appendChild(opt);
+                });
+                initEmpSelect2('#create_province');
+            })
+            .catch(function() {
+                provinceSelect.innerHTML = '<option value="">Chọn tỉnh thành</option>';
+                fallbackProvinces.forEach(function(name) {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    provinceSelect.appendChild(opt);
+                });
+                initEmpSelect2('#create_province');
+            });
+
+        jQuery('#create_province').on('change', function() {
+            const selectedOpt = this.options[this.selectedIndex];
+            const code = selectedOpt ? selectedOpt.getAttribute('data-code') : null;
+            wardSelect.innerHTML = '<option value="">Chọn xã phường</option>';
+            if (!code) {
+                initEmpSelect2('#create_ward');
+                return;
+            }
+            fetch('https://provinces.open-api.vn/api/p/' + code + '?depth=3')
+                .then(function(res) { return res.ok ? res.json() : Promise.reject(); })
+                .then(function(data) {
+                    const districts = data && data.districts ? data.districts : [];
+                    districts.forEach(function(d) {
+                        const wards = d.wards || [];
+                        wards.forEach(function(w) {
+                            const opt = document.createElement('option');
+                            opt.value = w.name + ', ' + d.name;
+                            opt.textContent = w.name + ' (' + d.name + ')';
+                            wardSelect.appendChild(opt);
+                        });
+                    });
+                    initEmpSelect2('#create_ward');
+                })
+                .catch(function() {
+                    initEmpSelect2('#create_ward');
+                });
+        });
     }
 </script>
 </body>
