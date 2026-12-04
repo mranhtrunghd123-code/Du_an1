@@ -21,6 +21,10 @@ public class VoucherService {
         return voucherRepo.findAvailableVouchers(orderTotal);
     }
 
+    public List<DiscountVoucher> getAllActiveVouchers() {
+        return voucherRepo.findAllActiveVouchers();
+    }
+
     public DiscountVoucher getVoucherById(Integer id) {
         return voucherRepo.findById(id);
     }

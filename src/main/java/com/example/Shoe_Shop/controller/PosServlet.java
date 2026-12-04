@@ -131,6 +131,41 @@ public class PosServlet extends HttpServlet {
             req.setAttribute("bestAvailableVoucher", bestAvail);
             req.setAttribute("bestAvailableDiscount", bestDisc);
 
+            // Gợi ý mua thêm để đạt ngưỡng voucher có mức giảm nhiều hơn hiện tại
+            BigDecimal curTienHang = currentInvoice.getTienHang() != null ? currentInvoice.getTienHang() : BigDecimal.ZERO;
+            BigDecimal curDiscount = currentInvoice.getTienGiam() != null ? currentInvoice.getTienGiam() : BigDecimal.ZERO;
+            if (curTienHang.compareTo(BigDecimal.ZERO) > 0) {
+                DiscountVoucher upsellVoucher = null;
+                BigDecimal upsellMissing = null;
+                BigDecimal upsellPotentialDisc = BigDecimal.ZERO;
+                BigDecimal upsellExtra = BigDecimal.ZERO;
+
+                for (DiscountVoucher v : voucherService.getAllActiveVouchers()) {
+                    if (v.getDonToiThieu() != null && v.getDonToiThieu().compareTo(curTienHang) > 0) {
+                        BigDecimal missing = v.getDonToiThieu().subtract(curTienHang);
+                        BigDecimal potentialDisc = invoiceService.calculateDiscountForVoucher(v, v.getDonToiThieu());
+                        BigDecimal extraBenefit = potentialDisc.subtract(curDiscount);
+                        if (extraBenefit.compareTo(BigDecimal.ZERO) > 0) {
+                            boolean better = upsellVoucher == null
+                                    || extraBenefit.compareTo(upsellExtra) > 0
+                                    || (extraBenefit.compareTo(upsellExtra) == 0 && missing.compareTo(upsellMissing) < 0);
+                            if (better) {
+                                upsellVoucher = v;
+                                upsellMissing = missing;
+                                upsellPotentialDisc = potentialDisc;
+                                upsellExtra = extraBenefit;
+                            }
+                        }
+                    }
+                }
+                if (upsellVoucher != null) {
+                    req.setAttribute("upsellVoucher", upsellVoucher);
+                    req.setAttribute("upsellMissingAmount", upsellMissing);
+                    req.setAttribute("upsellPotentialDiscount", upsellPotentialDisc);
+                    req.setAttribute("upsellExtraBenefit", upsellExtra);
+                }
+            }
+
             List<Payment> currentPayments = invoiceService.getPaymentsByInvoiceId(invId);
             req.setAttribute("currentPayments", currentPayments);
 

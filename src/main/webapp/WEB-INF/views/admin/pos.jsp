@@ -615,8 +615,8 @@
             transform: scale(1.02);
         }
         .btn-quick-cash {
-            font-size: 11px;
-            padding: 3px 8px;
+            font-size: 10.5px;
+            padding: 2px 6px;
             font-weight: 600;
             border-radius: 999px;
             border: 1px solid #e5e7eb;
@@ -1149,6 +1149,16 @@
                                     </c:when>
                                 </c:choose>
 
+                                <c:if test="${not empty invoiceDetails and not empty upsellVoucher}">
+                                    <div class="mb-2 px-2 py-1" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px; font-size: 11.5px; line-height: 1.35; color: #374151;">
+                                        <i class="bi bi-lightbulb-fill text-warning me-1"></i>
+                                        Mua thêm <strong style="color: #d97706;"><fmt:formatNumber value="${upsellMissingAmount}" type="number" maxFractionDigits="0"/> ₫</strong>
+                                        để dùng mã <strong class="font-monospace" style="color: #dc2626;">${upsellVoucher.maPhieu}</strong>
+                                        (giảm <strong class="text-dark"><fmt:formatNumber value="${upsellPotentialDiscount}" type="number" maxFractionDigits="0"/> ₫</strong>)
+                                        — <strong style="color: #059669;">lợi hơn <fmt:formatNumber value="${upsellExtraBenefit}" type="number" maxFractionDigits="0"/> ₫</strong>
+                                    </div>
+                                </c:if>
+
                                 <!-- TỔNG KẾT TIỀN HÓA ĐƠN (CHỈ HIỆN KHI ĐÃ CÓ SẢN PHẨM TRONG ĐƠN) -->
                                 <c:if test="${not empty invoiceDetails}">
                                     <div class="mb-2 pb-2 border-bottom" style="font-size: 12.5px;">
@@ -1222,11 +1232,11 @@
                                 <!-- ================= 1. KHỐI TIỀN MẶT (PT01) ================= -->
                                 <div id="cashBox" class="mb-2">
                                     <label class="form-label text-muted mb-1" style="font-size: 12px;">Khách thanh toán</label>
-                                    <input type="number" id="cashInput" class="form-control fw-semibold mb-2"
-                                           style="height: 35px; border-radius: 9px; font-size: 13.5px;"
+                                    <input type="number" id="cashInput" class="form-control fw-semibold mb-1"
+                                           style="height: 34px; border-radius: 9px; font-size: 13.5px;"
                                            placeholder="Nhập số tiền khách đưa"
                                            value="${remainingAmount.longValue()}" oninput="calcChange()">
-                                    <div class="d-flex flex-wrap gap-1 mb-2">
+                                    <div class="d-flex flex-wrap gap-1 mb-1">
                                         <button type="button" class="btn-quick-cash" onclick="setExactCash()">Đúng tiền</button>
                                         <button type="button" class="btn-quick-cash" onclick="addCash(100000)">+100k</button>
                                         <button type="button" class="btn-quick-cash" onclick="addCash(200000)">+200k</button>
@@ -1742,24 +1752,19 @@
                                     </div>
                                 </div>
 
-                                <!-- GỬI HÓA ĐƠN QUA GMAIL -->
+                                <!-- XEM HÓA ĐƠN CHI TIẾT -->
                                 <div class="card border-0 shadow-sm mb-3">
                                     <div class="card-header bg-white py-2">
                                         <h6 class="mb-0 fw-bold text-primary">
-                                            <i class="bi bi-envelope-at me-1"></i> Gửi hóa đơn về Gmail
+                                            <i class="bi bi-receipt me-1"></i> Hóa đơn chi tiết
                                         </h6>
                                     </div>
                                     <div class="card-body p-3">
-                                        <p class="small text-muted mb-2">Nhập địa chỉ Gmail để gửi hóa đơn điện tử cho khách hàng:</p>
-                                        <div class="input-group mb-2">
-                                            <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
-                                            <input type="email" id="receiptEmail" class="form-control" 
-                                                   value="${lastPaidInvoice.khachHang != null ? lastPaidInvoice.khachHang.email : ''}" 
-                                                   placeholder="vidu@gmail.com">
-                                        </div>
-                                        <button type="button" class="btn btn-outline-primary w-100 fw-bold" id="btnSendEmail" onclick="sendInvoiceGmail()">
-                                            <i class="bi bi-send-fill me-1"></i> Gửi hóa đơn qua Gmail
-                                        </button>
+                                        <p class="small text-muted mb-2">Xem đầy đủ thông tin khách hàng, thanh toán và danh sách sản phẩm của hóa đơn <strong>#${lastPaidInvoice.maHoaDon}</strong>:</p>
+                                        <a href="${pageContext.request.contextPath}${(sessionScope.role == 'NV' || sessionScope.role == 'STAFF') ? '/nhan-vien/invoices' : '/admin/invoices'}?action=view&id=${lastPaidInvoice.hoaDonID}"
+                                           class="btn btn-outline-primary w-100 fw-bold py-2">
+                                            <i class="bi bi-eye-fill me-1"></i> Xem hóa đơn chi tiết
+                                        </a>
                                     </div>
                                 </div>
 

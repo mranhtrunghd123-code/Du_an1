@@ -73,6 +73,24 @@ public class DiscountVoucherRepository {
         }
     }
 
+    public List<DiscountVoucher> findAllActiveVouchers() {
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            LocalDateTime now = LocalDateTime.now();
+            String hql = "SELECT v FROM DiscountVoucher v " +
+                    "WHERE v.trangThai = true " +
+                    "AND v.soLuong > 0 " +
+                    "AND v.ngayBatDau <= :now " +
+                    "AND v.ngayKetThuc >= :now " +
+                    "ORDER BY v.donToiThieu ASC";
+            return session.createQuery(hql, DiscountVoucher.class)
+                    .setParameter("now", now)
+                    .getResultList();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
     public DiscountVoucher findById(Integer id) {
         try (Session session = HibernateUtil.getFACTORY().openSession()) {
             return session.find(DiscountVoucher.class, id);
