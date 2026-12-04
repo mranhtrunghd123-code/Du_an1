@@ -351,14 +351,29 @@ public class DashboardRepository {
      * 5. Doanh thu theo từng nhân viên
      */
     public List<EmployeeRevenue> getEmployeeRevenues() {
+        return getEmployeeRevenues(false);
+    }
+
+    /**
+     * 5b. Doanh thu theo nhân viên (không bao gồm tài khoản có vai trò Admin/QL)
+     */
+    public List<EmployeeRevenue> getEmployeeRevenuesExcludingAdmin() {
+        return getEmployeeRevenues(true);
+    }
+
+    private List<EmployeeRevenue> getEmployeeRevenues(boolean excludeAdmin) {
         List<EmployeeRevenue> list = new ArrayList<>();
         String sql = "SELECT " +
                 "nv.NhanVienID, nv.MaNhanVien, nv.HoTen, " +
                 "COUNT(hd.HoaDonID) AS SoHoaDon, " +
-                "ISNULL(SUM(hd.TongTien), 0) AS TongDoanhThu " +
+                "ISNULL(SUM(hd.TongTien), 0) AS TongDoanhThu, " +
+                "vt.MaVaiTro " +
                 "FROM NHAN_VIEN nv " +
+                "LEFT JOIN TAI_KHOAN tk ON nv.TaiKhoanID = tk.TaiKhoanID " +
+                "LEFT JOIN VAI_TRO vt ON tk.VaiTroID = vt.VaiTroID " +
                 "LEFT JOIN HOA_DON hd ON nv.NhanVienID = hd.NhanVienID AND hd.TrangThai = N'Đã thanh toán' " +
-                "GROUP BY nv.NhanVienID, nv.MaNhanVien, nv.HoTen " +
+                (excludeAdmin ? "WHERE vt.MaVaiTro IS NULL OR UPPER(LTRIM(RTRIM(vt.MaVaiTro))) NOT IN ('QL', 'ADMIN') " : "") +
+                "GROUP BY nv.NhanVienID, nv.MaNhanVien, nv.HoTen, vt.MaVaiTro " +
                 "ORDER BY TongDoanhThu DESC";
 
         try (Session session = HibernateUtil.getFACTORY().openSession()) {
@@ -382,7 +397,8 @@ public class DashboardRepository {
                         (String) r[2],
                         ((Number) r[3]).longValue(),
                         dt,
-                        tyLe
+                        tyLe,
+                        r[5] != null ? (String) r[5] : null
                 );
                 list.add(e);
             }

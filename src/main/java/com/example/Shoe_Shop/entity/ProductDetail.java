@@ -47,6 +47,9 @@ public class ProductDetail {
     @Column(name = "TrangThai")
     private Boolean trangThai = true;
 
+    @Column(name = "HinhAnh", length = 255)
+    private String hinhAnh;
+
     // Nhiều phiên bản thuộc một sản phẩm
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "SanPhamID", nullable = false)

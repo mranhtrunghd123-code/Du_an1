@@ -10,8 +10,5 @@
         <module name="Shoe_Shop" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel>
-      <module name="Shoe_Shop" target="17" />
-    </bytecodeTargetLevel>
   </component>
 </project>

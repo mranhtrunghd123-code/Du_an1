@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:20px;background:#f3f6fb;font-family:Arial,sans-serif;color:#25324a">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #e1e7f0">
+    <tr>
+        <td style="padding:24px 28px;background:#173b70;color:#ffffff">
+            <div style="font-size:12px;letter-spacing:1px;color:#c9d8f2">SHOE SHOP · BÁO CÁO QUẢN TRỊ</div>
+            <h1 style="font-size:24px;line-height:1.3;margin:10px 0 4px">Tóm tắt kinh doanh</h1>
+            <div style="font-size:14px;color:#e3ebf8">Kỳ doanh thu: {{period}}</div>
+        </td>
+    </tr>
+    <tr>
+        <td style="padding:24px 28px">
+            <h2 style="font-size:16px;margin:0 0 12px;color:#25324a">Các chỉ số chính trong kỳ</h2>
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                    <td width="50%" style="padding:6px;vertical-align:top">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e1e7f0;border-top:3px solid #2563eb">
+                            <tr><td style="padding:12px 14px"><div style="font-size:10px;font-weight:bold;letter-spacing:.5px;color:#64748b">DOANH THU</div><div style="font-size:20px;font-weight:bold;line-height:1.4;color:#2563eb;margin-top:5px">{{revenue}}</div></td></tr>
+                        </table>
+                    </td>
+                    <td width="50%" style="padding:6px;vertical-align:top">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e1e7f0;border-top:3px solid #16855b">
+                            <tr><td style="padding:12px 14px"><div style="font-size:10px;font-weight:bold;letter-spacing:.5px;color:#64748b">LỢI NHUẬN GỘP</div><div style="font-size:20px;font-weight:bold;line-height:1.4;color:#16855b;margin-top:5px">{{profit}}</div></td></tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td width="50%" style="padding:6px;vertical-align:top">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e1e7f0;border-top:3px solid #6941c6">
+                            <tr><td style="padding:12px 14px"><div style="font-size:10px;font-weight:bold;letter-spacing:.5px;color:#64748b">HÓA ĐƠN ĐÃ THANH TOÁN</div><div style="font-size:20px;font-weight:bold;line-height:1.4;color:#6941c6;margin-top:5px">{{paidInvoices}}</div></td></tr>
+                        </table>
+                    </td>
+                    <td width="50%" style="padding:6px;vertical-align:top">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e1e7f0;border-top:3px solid #c27a12">
+                            <tr><td style="padding:12px 14px"><div style="font-size:10px;font-weight:bold;letter-spacing:.5px;color:#64748b">SỐ ĐÔI ĐÃ BÁN</div><div style="font-size:20px;font-weight:bold;line-height:1.4;color:#c27a12;margin-top:5px">{{shoesSold}}</div></td></tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+            <p style="margin:14px 0 0;padding:12px 14px;background:#f5f8fc;border-left:4px solid #4472c4;font-size:13px;line-height:1.5">
+                Giá vốn: <b>{{cost}}</b> &nbsp;·&nbsp; Tỷ suất lợi nhuận: <b>{{margin}}</b>
+            </p>
+
+            <h2 style="font-size:16px;margin:24px 0 10px;color:#25324a">Tình hình tồn kho hiện tại</h2>
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#fff8e8;border:1px solid #f3dfb2">
+                <tr>
+                    <td style="padding:12px 14px;font-size:13px">Tổng tồn kho: <b>{{stockQuantity}} đôi</b></td>
+                    <td style="padding:12px 14px;font-size:13px">Giá trị tồn kho: <b>{{stockValue}}</b></td>
+                </tr>
+            </table>
+
+            <h2 style="font-size:16px;margin:24px 0 10px;color:#25324a">Sản phẩm bán chạy <span style="font-size:12px;font-weight:normal;color:#64748b">(toàn thời gian)</span></h2>
+            <table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;font-size:12px">
+                <tr style="background:#edf3fb;color:#344563">
+                    <th align="left" style="padding:9px;border:1px solid #dfe6f0">Sản phẩm</th>
+                    <th align="right" style="padding:9px;border:1px solid #dfe6f0">Đã bán</th>
+                    <th align="right" style="padding:9px;border:1px solid #dfe6f0">Doanh thu</th>
+                </tr>
+                {{topProductRows}}
+            </table>
+
+            <h2 style="font-size:16px;margin:24px 0 10px;color:#25324a">Doanh số nhân viên <span style="font-size:12px;font-weight:normal;color:#64748b">(toàn thời gian)</span></h2>
+            <table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;font-size:12px">
+                <tr style="background:#edf3fb;color:#344563">
+                    <th align="left" style="padding:9px;border:1px solid #dfe6f0">Nhân viên</th>
+                    <th align="right" style="padding:9px;border:1px solid #dfe6f0">Hóa đơn</th>
+                    <th align="right" style="padding:9px;border:1px solid #dfe6f0">Doanh thu</th>
+                </tr>
+                {{employeeRows}}
+            </table>
+
+            <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #e5eaf2;color:#64748b;font-size:12px;line-height:1.5">
+                File Excel đính kèm gồm các sheet chi tiết: tổng quan, doanh thu, sản phẩm bán chạy/bán chậm, doanh số nhân viên và cảnh báo tồn kho.
+            </p>
+        </td>
+    </tr>
+    <tr>
+        <td style="padding:14px 28px;background:#f7f9fc;color:#7a8699;font-size:11px">
+            Email tự động từ hệ thống Shoe Shop. Các bảng xếp hạng và doanh số nhân viên được tổng hợp toàn thời gian.
+        </td>
+    </tr>
+</table>
+</body>
+</html>

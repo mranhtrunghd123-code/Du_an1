@@ -16,7 +16,7 @@
     <!-- DataTables Bootstrap 5 CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
     <!-- CSS riêng -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
     <style>
         .product-hero-img {
             width: 100px;
@@ -509,7 +509,7 @@
 <div class="modal fade" id="addDetailModal" tabindex="-1" aria-labelledby="addDetailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg">
-            <form action="${pageContext.request.contextPath}/admin/products" method="post">
+            <form action="${pageContext.request.contextPath}/admin/products" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="action" value="add-detail">
                 <input type="hidden" name="sanPhamID" value="${product.sanPhamID}">
 
@@ -590,7 +590,7 @@
 <div class="modal fade" id="editDetailModal" tabindex="-1" aria-labelledby="editDetailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg">
-            <form action="${pageContext.request.contextPath}/admin/products" method="post">
+            <form action="${pageContext.request.contextPath}/admin/products" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="action" value="edit-detail">
                 <input type="hidden" name="sanPhamID" value="${product.sanPhamID}">
                 <input type="hidden" name="spctID" id="editSpctId">

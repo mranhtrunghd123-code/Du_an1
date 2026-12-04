@@ -23,6 +23,7 @@ public class ProductDetailRepository extends BaseRepository<ProductDetail, Integ
                             "JOIN FETCH spct.kichCo kc " +
                             "JOIN FETCH spct.deGiay dg " +
                             "JOIN FETCH sp.thuongHieu th " +
+                            "LEFT JOIN FETCH sp.mucDich md " +
                             "WHERE spct.trangThai = true AND sp.trangThai = true "
             );
 

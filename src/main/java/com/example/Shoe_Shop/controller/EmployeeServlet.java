@@ -2,6 +2,7 @@ package com.example.Shoe_Shop.controller;
 
 import com.example.Shoe_Shop.entity.Employee;
 import com.example.Shoe_Shop.service.EmployeeService;
+import com.example.Shoe_Shop.service.EmailService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -17,6 +18,7 @@ import java.util.List;
 public class EmployeeServlet extends HttpServlet {
 
     private final EmployeeService employeeService = new EmployeeService();
+    private final EmailService emailService = new EmailService();
     private static final int PAGE_SIZE = 5; // Tối đa 5 bản ghi mỗi trang
     private static final int MAX_DISPLAY_PAGES = 5; // Tối đa 5 trang hiển thị trên thanh phân trang
 
@@ -182,14 +184,20 @@ public class EmployeeServlet extends HttpServlet {
             } catch (NumberFormatException ignored) {}
         }
 
-        String error = employeeService.createEmployee(
+        EmployeeService.CreateEmployeeResult result = employeeService.createEmployeeWithCredentials(
                 maNV, hoTen, gioiTinh, ngaySinh, sdt, diaChi, username, password, email, roleId
         );
 
-        if (error == null) {
-            request.getSession().setAttribute("msgSuccess", "Thêm nhân viên và tạo tài khoản thành công!");
+        if (result.getError() == null) {
+            boolean emailSent = emailService.sendEmployeeCredentialsEmail(
+                    result.getEmail(), result.getEmployeeName(),
+                    result.getUsername(), result.getPassword()
+            );
+            request.getSession().setAttribute("msgSuccess", emailSent
+                    ? "Thêm nhân viên thành công! Tài khoản và mật khẩu đã được gửi về email."
+                    : "Thêm nhân viên thành công nhưng chưa gửi được email tài khoản.");
         } else {
-            request.getSession().setAttribute("msgError", error);
+            request.getSession().setAttribute("msgError", result.getError());
         }
 
         response.sendRedirect(request.getContextPath() + "/admin/employees");
@@ -239,15 +247,34 @@ public class EmployeeServlet extends HttpServlet {
             throws IOException {
         String idStr = request.getParameter("nhanVienID");
         String newPass = request.getParameter("matKhauMoi");
+        String confirmPass = request.getParameter("xacNhanMatKhau");
         String page = request.getParameter("page");
 
         try {
             int id = Integer.parseInt(idStr);
-            boolean ok = employeeService.resetPassword(id, newPass);
-            if (ok) {
-                request.getSession().setAttribute("msgSuccess", "Đặt lại mật khẩu thành công!");
+            if (newPass == null || newPass.trim().length() < 6) {
+                request.getSession().setAttribute("msgError", "Mật khẩu mới phải có ít nhất 6 ký tự!");
+            } else if (confirmPass == null || !newPass.equals(confirmPass)) {
+                request.getSession().setAttribute("msgError", "Mật khẩu xác nhận không khớp!");
             } else {
-                request.getSession().setAttribute("msgError", "Không thể đặt lại mật khẩu!");
+                boolean ok = employeeService.resetPassword(id, newPass);
+                if (ok) {
+                    Employee employee = employeeService.getEmployeeById(id);
+                    boolean emailSent = false;
+                    if (employee != null && employee.getTaiKhoan() != null
+                            && employee.getTaiKhoan().getEmail() != null) {
+                        emailSent = emailService.sendNewPasswordEmail(
+                                employee.getTaiKhoan().getEmail(),
+                                employee.getHoTen(),
+                                newPass.trim()
+                        );
+                    }
+                    request.getSession().setAttribute("msgSuccess", emailSent
+                            ? "Đặt lại mật khẩu thành công! Mật khẩu mới đã được gửi về email."
+                            : "Đặt lại mật khẩu thành công nhưng email nhân viên chưa được cấu hình.");
+                } else {
+                    request.getSession().setAttribute("msgError", "Không thể đặt lại mật khẩu!");
+                }
             }
         } catch (NumberFormatException e) {
             request.getSession().setAttribute("msgError", "ID không hợp lệ!");

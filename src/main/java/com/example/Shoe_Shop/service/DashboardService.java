@@ -50,11 +50,21 @@ public class DashboardService {
     }
 
     public FullDashboardData getFullDashboardData(int days, int topLimit, int alertThreshold) {
+        return getFullDashboardData(days, topLimit, alertThreshold, false);
+    }
+
+    public FullDashboardData getFullDashboardDataForAdminReport(int days, int topLimit, int alertThreshold) {
+        return getFullDashboardData(days, topLimit, alertThreshold, true);
+    }
+
+    private FullDashboardData getFullDashboardData(int days, int topLimit, int alertThreshold, boolean excludeAdminEmployees) {
         SummaryOverview summary = dashboardRepository.getSummaryOverview();
         List<RevenueByTime> revenueChartData = dashboardRepository.getRevenueByDays(days);
         List<TopProduct> topSelling = dashboardRepository.getTopSellingProducts(topLimit);
         List<SlowProduct> slowSelling = dashboardRepository.getSlowSellingProducts(topLimit);
-        List<EmployeeRevenue> employeeRevenues = dashboardRepository.getEmployeeRevenues();
+        List<EmployeeRevenue> employeeRevenues = excludeAdminEmployees
+                ? dashboardRepository.getEmployeeRevenuesExcludingAdmin()
+                : dashboardRepository.getEmployeeRevenues();
         List<InventoryAlert> inventoryAlerts = dashboardRepository.getInventoryAlerts(alertThreshold);
 
         return new FullDashboardData(

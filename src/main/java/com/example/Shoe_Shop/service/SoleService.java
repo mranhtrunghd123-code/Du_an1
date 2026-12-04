@@ -47,6 +47,14 @@ public class SoleService {
         if (rawId != null && !rawId.isBlank() && id == null) {
             return "Mã bản ghi không hợp lệ.";
         }
+        if (id == null && (code == null || code.isBlank())) {
+            long nextNum = repository.count(null) + 1;
+            code = String.format("DG%03d", nextNum);
+            while (repository.codeExists(code, null)) {
+                nextNum++;
+                code = String.format("DG%03d", nextNum);
+            }
+        }
         if (code == null || code.isBlank() || code.length() > 20) {
             return "Mã không được để trống và tối đa 20 ký tự.";
         }
@@ -92,7 +100,7 @@ public class SoleService {
         if (entity == null) {
             return false;
         }
-        entity.setActive(false);
+        entity.setActive(!Boolean.TRUE.equals(entity.getActive()));
         repository.save(entity);
         return true;
     }

@@ -17,7 +17,7 @@
 
     <!-- Custom styles for this template-->
     <link href="${pageContext.request.contextPath}/assets/css/sb-admin-2.min.css" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/admin.css" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5" rel="stylesheet">
     <style>
         .card-stat {
             transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -71,60 +71,83 @@
                 <jsp:include page="/WEB-INF/views/admin/layout/header.jsp"/>
 
                 <!-- Begin Page Content -->
-                <div class="container-fluid">
+                <div class="container-fluid pt-4">
+                    <c:if test="${not empty msgSuccess}">
+                        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                            <i class="fas fa-check-circle mr-2"></i>${msgSuccess}
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        </div>
+                    </c:if>
+                    <c:if test="${not empty msgError}">
+                        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>${msgError}
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        </div>
+                    </c:if>
 
                     <!-- Page Heading -->
-                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" style="gap: 12px;">
                         <div>
-                            <h1 class="h3 mb-1 text-gray-800 font-weight-bold">
+                            <h1 class="h4 mb-1 font-weight-bold" style="color: var(--dx-fg);">
                                 <i class="fas fa-chart-line text-primary mr-2"></i>Báo Cáo & Thống Kê Kinh Doanh
                             </h1>
-                            <p class="text-muted small mb-0">Theo dõi doanh thu, lợi nhuận, sản phẩm bán chạy/chậm và hiệu suất nhân viên theo thời gian thực</p>
+                            <p class="text-muted small mb-0">Theo dõi doanh thu, lợi nhuận, sản phẩm bán chạy/chậm và hiệu suất nhân viên</p>
                         </div>
-                        <div class="d-flex align-items-center mt-3 mt-sm-0">
-                            <!-- Bộ lọc ngày -->
-                            <div class="btn-group shadow-sm mr-2" role="group">
-                                <a href="${pageContext.request.contextPath}/admin/dashboard?days=7" 
-                                   class="btn btn-sm ${currentDaysFilter eq 7 ? 'btn-primary' : 'btn-outline-primary'} font-weight-bold">
-                                    7 ngày qua
+                        <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                            <!-- Bộ lọc ngày đồng nhất 1 tông Indigo -->
+                            <div class="btn-group shadow-sm" role="group">
+                                <a href="${pageContext.request.contextPath}/admin/dashboard?days=7"
+                                   class="btn btn-sm text-nowrap ${currentDaysFilter eq 7 ? 'btn-primary' : 'dx-btn-neutral'}">
+                                    7 ngày
                                 </a>
-                                <a href="${pageContext.request.contextPath}/admin/dashboard?days=30" 
-                                   class="btn btn-sm ${currentDaysFilter eq 30 ? 'btn-primary' : 'btn-outline-primary'} font-weight-bold">
-                                    30 ngày qua
+                                <a href="${pageContext.request.contextPath}/admin/dashboard?days=30"
+                                   class="btn btn-sm text-nowrap ${currentDaysFilter eq 30 ? 'btn-primary' : 'dx-btn-neutral'}">
+                                    30 ngày
                                 </a>
-                                <a href="${pageContext.request.contextPath}/admin/dashboard?days=365" 
-                                   class="btn btn-sm ${currentDaysFilter eq 365 ? 'btn-primary' : 'btn-outline-primary'} font-weight-bold">
+                                <a href="${pageContext.request.contextPath}/admin/dashboard?days=365"
+                                   class="btn btn-sm text-nowrap ${currentDaysFilter eq 365 ? 'btn-primary' : 'dx-btn-neutral'}">
                                     Năm nay
                                 </a>
                             </div>
-                            <button onclick="window.print()" class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm font-weight-bold">
-                                <i class="fas fa-print fa-sm text-white-50 mr-1"></i> In báo cáo
+                            <a href="${pageContext.request.contextPath}/admin/dashboard?days=${currentDaysFilter}&format=xlsx"
+                               class="btn btn-sm dx-btn-neutral text-nowrap">
+                                <i class="fas fa-file-excel fa-sm mr-1 text-primary"></i>Xuất Excel
+                            </a>
+                            <form action="${pageContext.request.contextPath}/admin/dashboard" method="post" class="d-inline m-0"
+                                  onsubmit="var btn=this.querySelector('button[type=submit]'); btn.disabled=true; btn.innerHTML='<i class=\'fas fa-spinner fa-spin fa-sm mr-1\'></i>Đang gửi...';">
+                                <input type="hidden" name="days" value="${currentDaysFilter}">
+                                <button type="submit"
+                                        class="btn btn-sm btn-primary text-nowrap"
+                                        title="Tự động gửi báo cáo về email tất cả tài khoản Admin/Quản lý">
+                                    <i class="fas fa-envelope fa-sm mr-1"></i>Gửi email
+                                </button>
+                            </form>
+                            <button onclick="printDashboard()" class="btn btn-sm dx-btn-neutral text-nowrap">
+                                <i class="fas fa-print fa-sm mr-1 text-muted"></i>In báo cáo
                             </button>
                         </div>
                     </div>
 
-                    <!-- Content Row - 4 KPI Summary Cards -->
+                    <!-- Content Row - 4 KPI Summary Cards (Đồng nhất 1 tông Indigo chuẩn DropX) -->
                     <div class="row">
 
                         <!-- Card: Doanh thu hôm nay -->
                         <div class="col-xl-3 col-md-6 mb-4">
-                            <div class="card border-left-primary shadow h-100 py-2 card-stat">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
+                            <div class="card border-left-primary h-100 card-stat">
+                                <div class="card-body py-3 px-3">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="pr-2" style="min-width: 0;">
                                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                                                 Doanh thu hôm nay
                                             </div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                <fmt:formatNumber value="${summary.doanhThuHomNay}" type="currency" currencySymbol="" maxFractionDigits="0"/> đ
+                                            <div class="h5 mb-0 font-weight-bold text-nowrap" style="color: var(--dx-fg); font-size: 1.15rem;">
+                                                <fmt:formatNumber value="${summary.doanhThuHomNay}" type="currency" currencySymbol="" maxFractionDigits="0"/>&nbsp;₫
                                             </div>
-                                            <div class="small text-muted mt-1">
-                                                <i class="fas fa-file-invoice text-primary mr-1"></i> <strong>${summary.donHangHomNay}</strong> hóa đơn &bull; <span class="text-success font-weight-bold"><i class="fas fa-shoe-prints mr-1"></i>${summary.soDoiGiayBanHomNay} đôi</span>
+                                            <div class="small text-muted mt-1 text-nowrap">
+                                                <strong>${summary.donHangHomNay}</strong> hóa đơn &bull; <strong class="text-primary">${summary.soDoiGiayBanHomNay} đôi</strong>
                                             </div>
                                         </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
-                                        </div>
+                                        <span class="dx-kpi-icon"><i class="fas fa-calendar-day"></i></span>
                                     </div>
                                 </div>
                             </div>
@@ -132,23 +155,21 @@
 
                         <!-- Card: Doanh thu tháng này -->
                         <div class="col-xl-3 col-md-6 mb-4">
-                            <div class="card border-left-success shadow h-100 py-2 card-stat">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            <div class="card border-left-primary h-100 card-stat">
+                                <div class="card-body py-3 px-3">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="pr-2" style="min-width: 0;">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                                                 Doanh thu tháng này
                                             </div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                <fmt:formatNumber value="${summary.doanhThuThangNay}" type="currency" currencySymbol="" maxFractionDigits="0"/> đ
+                                            <div class="h5 mb-0 font-weight-bold text-nowrap" style="color: var(--dx-fg); font-size: 1.15rem;">
+                                                <fmt:formatNumber value="${summary.doanhThuThangNay}" type="currency" currencySymbol="" maxFractionDigits="0"/>&nbsp;₫
                                             </div>
-                                            <div class="small text-muted mt-1">
-                                                Tổng thu: <fmt:formatNumber value="${summary.tongDoanhThu}" type="currency" currencySymbol="" maxFractionDigits="0"/> đ
+                                            <div class="small text-muted mt-1 text-nowrap">
+                                                Tổng thu: <fmt:formatNumber value="${summary.tongDoanhThu}" type="currency" currencySymbol="" maxFractionDigits="0"/>&nbsp;₫
                                             </div>
                                         </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
-                                        </div>
+                                        <span class="dx-kpi-icon"><i class="fas fa-wallet"></i></span>
                                     </div>
                                 </div>
                             </div>
@@ -156,23 +177,21 @@
 
                         <!-- Card: Lợi nhuận gộp -->
                         <div class="col-xl-3 col-md-6 mb-4">
-                            <div class="card border-left-info shadow h-100 py-2 card-stat">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            <div class="card border-left-primary h-100 card-stat">
+                                <div class="card-body py-3 px-3">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="pr-2" style="min-width: 0;">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                                                 Lợi nhuận gộp
                                             </div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                <fmt:formatNumber value="${summary.tongLoiNhuan}" type="currency" currencySymbol="" maxFractionDigits="0"/> đ
+                                            <div class="h5 mb-0 font-weight-bold text-nowrap" style="color: var(--dx-fg); font-size: 1.15rem;">
+                                                <fmt:formatNumber value="${summary.tongLoiNhuan}" type="currency" currencySymbol="" maxFractionDigits="0"/>&nbsp;₫
                                             </div>
-                                            <div class="small text-muted mt-1">
-                                                Tỷ suất: <span class="badge badge-info font-weight-bold">${summary.tySuatLoiNhuan}%</span>
+                                            <div class="small text-muted mt-1 text-nowrap">
+                                                Tỷ suất: <span class="badge" style="background: var(--dx-primary-50); color: var(--dx-primary);">${summary.tySuatLoiNhuan}%</span>
                                             </div>
                                         </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-chart-pie fa-2x text-gray-300"></i>
-                                        </div>
+                                        <span class="dx-kpi-icon"><i class="fas fa-chart-pie"></i></span>
                                     </div>
                                 </div>
                             </div>
@@ -180,23 +199,21 @@
 
                         <!-- Card: Tồn kho toàn hệ thống -->
                         <div class="col-xl-3 col-md-6 mb-4">
-                            <div class="card border-left-warning shadow h-100 py-2 card-stat">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            <div class="card border-left-primary h-100 card-stat">
+                                <div class="card-body py-3 px-3">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="pr-2" style="min-width: 0;">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                                                 Tồn kho hệ thống
                                             </div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                ${summary.tongTonKho} <small class="text-muted font-weight-normal">đôi giày còn tồn</small>
+                                            <div class="h5 mb-0 font-weight-bold text-nowrap" style="color: var(--dx-fg); font-size: 1.15rem;">
+                                                ${summary.tongTonKho} <small class="text-muted font-weight-normal">đôi còn tồn</small>
                                             </div>
-                                            <div class="small text-muted mt-1">
-                                                Trị giá: <strong class="text-dark"><fmt:formatNumber value="${summary.giaTriTonKho}" type="currency" currencySymbol="" maxFractionDigits="0"/> đ</strong>
+                                            <div class="small text-muted mt-1 text-nowrap">
+                                                Trị giá: <strong style="color: var(--dx-fg);"><fmt:formatNumber value="${summary.giaTriTonKho}" type="currency" currencySymbol="" maxFractionDigits="0"/>&nbsp;₫</strong>
                                             </div>
                                         </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-boxes fa-2x text-gray-300"></i>
-                                        </div>
+                                        <span class="dx-kpi-icon"><i class="fas fa-boxes"></i></span>
                                     </div>
                                 </div>
                             </div>
@@ -222,9 +239,9 @@
                                     </div>
                                     <hr>
                                     <div class="small text-muted text-center">
-                                        <span class="mr-3"><i class="fas fa-circle text-primary"></i> Doanh thu thực tế (đ)</span>
-                                        <span class="mr-3"><i class="fas fa-circle text-success"></i> Lợi nhuận gộp (đ)</span>
-                                        <span><i class="fas fa-circle text-warning"></i> Số đôi giày bán (trục phải)</span>
+                                        <span class="mr-3"><i class="fas fa-circle" style="color: #dc2626;"></i> Doanh thu thực tế (₫)</span>
+                                        <span class="mr-3"><i class="fas fa-circle" style="color: #fca5a5;"></i> Lợi nhuận gộp (₫)</span>
+                                        <span><i class="fas fa-circle" style="color: #374151;"></i> Số đôi giày bán (trục phải)</span>
                                     </div>
                                 </div>
                             </div>
@@ -628,9 +645,16 @@
 
     <!-- Script khởi tạo biểu đồ -->
     <script>
-        // Thiết lập font chữ mặc định cho Chart.js
-        Chart.defaults.global.defaultFontFamily = 'Nunito', '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-        Chart.defaults.global.defaultFontColor = '#858796';
+        function printDashboard() {
+            const originalTitle = document.title;
+            document.title = 'Bao-cao-thong-ke-Shoe-Shop';
+            window.print();
+            document.title = originalTitle;
+        }
+
+        // Thiết lập font chữ & màu sắc chuẩn DropX Admin cho Chart.js
+        Chart.defaults.global.defaultFontFamily = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        Chart.defaults.global.defaultFontColor = '#6b7280';
 
         function numberFormat(number) {
             return new Intl.NumberFormat('vi-VN').format(number) + ' đ';
@@ -650,9 +674,9 @@
                 datasets: [
                     {
                         label: "Doanh thu",
-                        backgroundColor: "#4e73df",
-                        hoverBackgroundColor: "#2e59d9",
-                        borderColor: "#4e73df",
+                        backgroundColor: "#dc2626",
+                        hoverBackgroundColor: "#b91c1c",
+                        borderColor: "#dc2626",
                         data: chartRevenues.length > 0 ? chartRevenues : [0],
                         maxBarThickness: 32,
                         yAxisID: 'y-axis-currency',
@@ -660,9 +684,9 @@
                     },
                     {
                         label: "Lợi nhuận gộp",
-                        backgroundColor: "#1cc88a",
-                        hoverBackgroundColor: "#17a673",
-                        borderColor: "#1cc88a",
+                        backgroundColor: "#fca5a5",
+                        hoverBackgroundColor: "#f87171",
+                        borderColor: "#fca5a5",
                         data: chartProfits.length > 0 ? chartProfits : [0],
                         maxBarThickness: 32,
                         yAxisID: 'y-axis-currency',
@@ -671,12 +695,12 @@
                     {
                         label: "Số đôi giày bán (đôi)",
                         type: 'line',
-                        borderColor: '#f6c23e',
-                        backgroundColor: 'rgba(246, 194, 62, 0.15)',
-                        pointBackgroundColor: '#f6c23e',
+                        borderColor: '#374151',
+                        backgroundColor: 'rgba(55, 65, 81, 0.12)',
+                        pointBackgroundColor: '#374151',
                         pointBorderColor: '#ffffff',
                         pointHoverBackgroundColor: '#ffffff',
-                        pointHoverBorderColor: '#f6c23e',
+                        pointHoverBorderColor: '#374151',
                         pointRadius: 5,
                         pointHoverRadius: 7,
                         borderWidth: 3,
@@ -758,7 +782,7 @@
         var empLabels = ${empLabelsJson};
         var empRevenues = ${empRevenuesJson};
 
-        var colorPalette = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#6f42c1', '#20c997', '#fd7e14'];
+        var colorPalette = ['#dc2626', '#fca5a5', '#374151', '#f87171', '#991b1b', '#fecaca', '#6b7280', '#ef4444'];
 
         var ctxEmp = document.getElementById("employeePieChart").getContext('2d');
         var empPieChart = new Chart(ctxEmp, {

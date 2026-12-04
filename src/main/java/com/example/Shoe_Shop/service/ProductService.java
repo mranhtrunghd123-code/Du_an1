@@ -41,6 +41,14 @@ public class ProductService {
         return productRepository.getProductStatistics();
     }
 
+    public String generateNextMaSP() {
+        return productRepository.generateNextMaSP();
+    }
+
+    public BigDecimal getMaxSellingPrice() {
+        return productRepository.getMaxSellingPrice();
+    }
+
     public Product getProductById(Integer id) {
         if (id == null || id <= 0) return null;
         return productRepository.findById(id);

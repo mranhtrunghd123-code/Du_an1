@@ -55,7 +55,7 @@ public class Product {
             fetch = FetchType.LAZY)
     private List<ProductDetail> danhSachChiTiet = new ArrayList<>();
 
-    @Transient
+    @Column(name = "HinhAnh", length = 255)
     private String hinhAnh;
 
     public int getTongSoLuongTon() {

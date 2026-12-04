@@ -5,6 +5,12 @@ import com.example.Shoe_Shop.utils.HibernateUtil;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 public class UserRepository {
 
     // Tìm tài khoản theo email
@@ -41,6 +47,34 @@ public class UserRepository {
         } catch (Exception e) {
             e.printStackTrace();
             return null;
+        }
+    }
+
+    // Lấy danh sách email của các tài khoản đang hoạt động có vai trò Quản lý / Admin
+    public List<String> findActiveAdminEmails() {
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            List<String> rawEmails = session.createQuery(
+                    "SELECT a.email FROM Account a " +
+                            "JOIN a.vaiTro r " +
+                            "WHERE a.trangThai = true " +
+                            "AND UPPER(r.maVaiTro) IN ('QL', 'ADMIN') " +
+                            "AND a.email IS NOT NULL",
+                    String.class
+            ).getResultList();
+
+            Map<String, String> uniqueEmails = new LinkedHashMap<>();
+            for (String email : rawEmails) {
+                if (email != null) {
+                    String trimmed = email.trim();
+                    if (!trimmed.isEmpty()) {
+                        uniqueEmails.putIfAbsent(trimmed.toLowerCase(), trimmed);
+                    }
+                }
+            }
+            return new ArrayList<>(uniqueEmails.values());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
         }
     }
 

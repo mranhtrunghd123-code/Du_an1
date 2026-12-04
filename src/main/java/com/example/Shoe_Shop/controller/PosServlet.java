@@ -36,6 +36,26 @@ public class PosServlet extends HttpServlet {
         resp.setCharacterEncoding("UTF-8");
 
         Employee emp = getEmployee(req.getSession(false));
+        if ("check_voucher".equals(req.getParameter("action"))) {
+            resp.setContentType("application/json;charset=UTF-8");
+            Integer checkInvId = getInt(req, "invoiceId");
+            String op = (emp != null) ? emp.getHoTen() : "Nhân viên";
+            String voucherErr = null;
+            if (checkInvId != null) {
+                try {
+                    voucherErr = invoiceService.validateAndCleanAppliedVoucher(checkInvId, op);
+                } catch (Exception ignored) {}
+            }
+            if (voucherErr != null) {
+                HttpSession curSession = req.getSession(true);
+                curSession.setAttribute("errorMessage", voucherErr);
+                String safeMsg = voucherErr.replace("\\", "\\\\").replace("\"", "\\\"");
+                resp.getWriter().write("{\"valid\":false,\"message\":\"" + safeMsg + "\"}");
+            } else {
+                resp.getWriter().write("{\"valid\":true}");
+            }
+            return;
+        }
         List<Invoice> pendingList = invoiceService.getPendingInvoices();
 
         // Tự động tạo 1 hóa đơn chờ nếu chưa có
@@ -47,6 +67,14 @@ public class PosServlet extends HttpServlet {
         }
 
         req.setAttribute("pendingInvoices", pendingList);
+
+        java.util.Map<Integer, Integer> pendingItemCounts = new java.util.HashMap<>();
+        boolean hasOtherUnpaidWithItems = false;
+        for (Invoice pInv : pendingList) {
+            int cnt = invoiceService.getInvoiceDetails(pInv.getHoaDonID()).size();
+            pendingItemCounts.put(pInv.getHoaDonID(), cnt);
+        }
+        req.setAttribute("pendingItemCounts", pendingItemCounts);
 
         // Lấy hóa đơn được chọn
         Invoice currentInvoice = null;
@@ -65,9 +93,43 @@ public class PosServlet extends HttpServlet {
 
         if (currentInvoice != null) {
             Integer invId = currentInvoice.getHoaDonID();
+            for (Invoice pInv : pendingList) {
+                if (!pInv.getHoaDonID().equals(invId) && pendingItemCounts.getOrDefault(pInv.getHoaDonID(), 0) > 0) {
+                    hasOtherUnpaidWithItems = true;
+                    break;
+                }
+            }
+            req.setAttribute("hasOtherUnpaidWithItems", hasOtherUnpaidWithItems);
+
+            HttpSession curSession = req.getSession(false);
+            @SuppressWarnings("unchecked")
+            java.util.Set<Integer> skippedVouchers = (curSession != null)
+                    ? (java.util.Set<Integer>) curSession.getAttribute("skippedAutoVoucherIds")
+                    : null;
+
+            // Tự động áp dụng voucher có lợi nhất cho khách hàng nếu hóa đơn đang chờ và chưa bị nhân viên tắt thủ công
+            if ("Chờ thanh toán".equals(currentInvoice.getTrangThai())
+                    && (skippedVouchers == null || !skippedVouchers.contains(invId))) {
+                currentInvoice = invoiceService.applyBestVoucherAuto(invId);
+            }
+
             req.setAttribute("currentInvoice", currentInvoice);
             req.setAttribute("invoiceDetails", invoiceService.getInvoiceDetails(invId));
-            req.setAttribute("availableVouchers", voucherService.getAvailableVouchers(currentInvoice.getTienHang()));
+            List<DiscountVoucher> availVouchers = voucherService.getAvailableVouchers(currentInvoice.getTienHang());
+            req.setAttribute("availableVouchers", availVouchers);
+
+            // Tìm voucher tốt nhất khả dụng (để hiển thị gợi ý khôi phục nếu nhân viên vừa bấm × gỡ bỏ)
+            DiscountVoucher bestAvail = null;
+            BigDecimal bestDisc = BigDecimal.ZERO;
+            for (DiscountVoucher v : availVouchers) {
+                BigDecimal d = invoiceService.calculateDiscountForVoucher(v, currentInvoice.getTienHang());
+                if (d.compareTo(bestDisc) > 0) {
+                    bestDisc = d;
+                    bestAvail = v;
+                }
+            }
+            req.setAttribute("bestAvailableVoucher", bestAvail);
+            req.setAttribute("bestAvailableDiscount", bestDisc);
 
             List<Payment> currentPayments = invoiceService.getPaymentsByInvoiceId(invId);
             req.setAttribute("currentPayments", currentPayments);
@@ -158,28 +220,39 @@ public class PosServlet extends HttpServlet {
 
                 case "add_product":
                     int qty = Math.max(1, getInt(req, "quantity") != null ? getInt(req, "quantity") : 1);
+                    clearSkippedVoucher(session, invId);
                     invoiceService.addProductToInvoice(invId, getInt(req, "spctId"), qty, operator);
-                    session.setAttribute("successMessage", "Đã thêm sản phẩm vào giỏ hàng.");
+                    session.setAttribute("successMessage", "Đã thêm sản phẩm và tự động áp dụng voucher tốt nhất.");
                     break;
 
                 case "update_quantity":
+                    clearSkippedVoucher(session, invId);
                     invoiceService.updateProductQuantity(invId, getInt(req, "spctId"), getInt(req, "quantity"), operator);
-                    session.setAttribute("successMessage", "Đã cập nhật số lượng.");
+                    session.setAttribute("successMessage", "Đã cập nhật số lượng và tính lại voucher tốt nhất.");
                     break;
 
                 case "remove_product":
+                    clearSkippedVoucher(session, invId);
                     invoiceService.removeProductFromInvoice(invId, getInt(req, "spctId"), operator);
                     session.setAttribute("successMessage", "Đã xóa sản phẩm khỏi giỏ.");
                     break;
 
                 case "apply_voucher":
+                    clearSkippedVoucher(session, invId);
                     invoiceService.applyVoucher(invId, req.getParameter("voucherCode"), operator);
                     session.setAttribute("successMessage", "Đã áp dụng mã giảm giá.");
                     break;
 
+                case "apply_best_voucher":
+                    clearSkippedVoucher(session, invId);
+                    invoiceService.applyBestVoucherAuto(invId);
+                    session.setAttribute("successMessage", "Đã tự động áp dụng voucher có lợi nhất cho khách hàng.");
+                    break;
+
                 case "remove_voucher":
+                    markSkippedVoucher(session, invId);
                     invoiceService.removeVoucher(invId, operator);
-                    session.setAttribute("successMessage", "Đã hủy áp dụng mã giảm giá.");
+                    session.setAttribute("successMessage", "Đã hủy áp dụng voucher.");
                     break;
 
                 case "pay":
@@ -346,6 +419,26 @@ public class PosServlet extends HttpServlet {
             String pMode = req.getParameter("paymentMode");
             String pModeParam = (pMode != null && !pMode.trim().isEmpty()) ? "&mode=" + pMode.trim() : "";
             resp.sendRedirect(posUrl + (invId != null ? "?id=" + invId : "") + pModeParam);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void markSkippedVoucher(HttpSession session, Integer invId) {
+        if (session == null || invId == null) return;
+        java.util.Set<Integer> set = (java.util.Set<Integer>) session.getAttribute("skippedAutoVoucherIds");
+        if (set == null) {
+            set = new java.util.HashSet<>();
+            session.setAttribute("skippedAutoVoucherIds", set);
+        }
+        set.add(invId);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void clearSkippedVoucher(HttpSession session, Integer invId) {
+        if (session == null || invId == null) return;
+        java.util.Set<Integer> set = (java.util.Set<Integer>) session.getAttribute("skippedAutoVoucherIds");
+        if (set != null) {
+            set.remove(invId);
         }
     }
 

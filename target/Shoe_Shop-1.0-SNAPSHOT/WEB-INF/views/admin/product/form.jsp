@@ -12,7 +12,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- CSS riêng -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
 </head>
 <body class="bg-light">
 
@@ -69,15 +69,21 @@
 
                         <div class="row g-3">
                             <!-- Mã sản phẩm -->
-                            <div class="col-md-4">
-                                <label for="maSP" class="form-label fw-semibold">Mã sản phẩm <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="maSP" name="maSP" 
-                                       placeholder="VD: SP001" value="${product.maSP}" required style="text-transform: uppercase;">
-                                <div class="form-text">Mã định danh duy nhất của sản phẩm.</div>
-                            </div>
+                            <c:choose>
+                                <c:when test="${isEdit}">
+                                    <div class="col-md-4">
+                                        <label for="maSP" class="form-label fw-semibold">Mã sản phẩm</label>
+                                        <input type="text" class="form-control bg-light" id="maSP" name="maSP" 
+                                               value="${product.maSP}" readonly style="text-transform: uppercase;">
+                                    </div>
+                                </c:when>
+                                <c:otherwise>
+                                    <input type="hidden" name="maSP" value="${nextMaSP}">
+                                </c:otherwise>
+                            </c:choose>
 
                             <!-- Tên sản phẩm -->
-                            <div class="col-md-8">
+                            <div class="${isEdit ? 'col-md-8' : 'col-12'}">
                                 <label for="tenSP" class="form-label fw-semibold">Tên sản phẩm <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="tenSP" name="tenSP" 
                                        placeholder="VD: Nike Air Zoom Pegasus 41" value="${product.tenSP}" required>
@@ -139,61 +145,6 @@
                                         <label class="form-check-label text-danger fw-semibold" for="tt0">
                                             Ngừng kinh doanh
                                         </label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Thiết lập giá sản phẩm -->
-                            <div class="col-12">
-                                <div class="p-3 bg-light rounded border">
-                                    <h6 class="fw-bold mb-3 text-primary">
-                                        <i class="bi bi-coin me-1"></i>${isEdit ? 'Chỉnh sửa giá sản phẩm' : 'Thiết lập giá & biến thể ban đầu'}
-                                    </h6>
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <label for="giaNhap" class="form-label fw-semibold">Giá nhập (VNĐ)</label>
-                                            <input type="number" step="1000" min="0" class="form-control" id="giaNhap" name="giaNhap" 
-                                                   placeholder="VD: 1500000" value="${currentGiaNhap}">
-                                            <div class="form-text">Giá nhập hàng về kho.</div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label for="giaBan" class="form-label fw-semibold">Giá bán (VNĐ) <c:if test="${!isEdit}"><span class="text-danger">*</span></c:if></label>
-                                            <input type="number" step="1000" min="0" class="form-control" id="giaBan" name="giaBan" 
-                                                   placeholder="VD: 2500000" value="${currentGiaBan}" ${!isEdit ? 'required' : ''}>
-                                            <div class="form-text">Giá niêm yết bán cho khách hàng.</div>
-                                        </div>
-
-                                        <c:if test="${!isEdit}">
-                                            <!-- Chọn thông số biến thể đầu tiên khi thêm mới -->
-                                            <div class="col-md-4">
-                                                <label for="mauSacID" class="form-label fw-semibold">Màu sắc ban đầu <span class="text-danger">*</span></label>
-                                                <select class="form-select" id="mauSacID" name="mauSacID" required>
-                                                    <c:forEach var="c" items="${colors}">
-                                                        <option value="${c.mauSacID}">${c.tenMau}</option>
-                                                    </c:forEach>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-4">
-                                                <label for="kichCoID" class="form-label fw-semibold">Kích cỡ ban đầu <span class="text-danger">*</span></label>
-                                                <select class="form-select" id="kichCoID" name="kichCoID" required>
-                                                    <c:forEach var="s" items="${sizes}">
-                                                        <option value="${s.kichCoID}">${s.tenKichCo}</option>
-                                                    </c:forEach>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-4">
-                                                <label for="deGiayID" class="form-label fw-semibold">Đế giày ban đầu <span class="text-danger">*</span></label>
-                                                <select class="form-select" id="deGiayID" name="deGiayID" required>
-                                                    <c:forEach var="sol" items="${soles}">
-                                                        <option value="${sol.deGiayID}">${sol.tenDeGiay}</option>
-                                                    </c:forEach>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <label for="soLuongTon" class="form-label fw-semibold">Số lượng tồn kho ban đầu</label>
-                                                <input type="number" min="0" class="form-control" id="soLuongTon" name="soLuongTon" value="20" placeholder="VD: 20">
-                                            </div>
-                                        </c:if>
                                     </div>
                                 </div>
                             </div>

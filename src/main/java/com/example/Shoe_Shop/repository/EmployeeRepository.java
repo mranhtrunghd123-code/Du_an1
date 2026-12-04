@@ -217,6 +217,25 @@ public class EmployeeRepository {
         }
     }
 
+    // Kiểm tra trùng email tài khoản
+    public boolean existsByEmail(String email, Integer excludeAccountId) {
+        if (email == null || email.trim().isEmpty()) return false;
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            String hql = "SELECT COUNT(a) FROM Account a WHERE LOWER(a.email) = :email";
+            if (excludeAccountId != null) {
+                hql += " AND a.taiKhoanID != :excludeId";
+            }
+            var query = session.createQuery(hql, Long.class).setParameter("email", email.trim().toLowerCase());
+            if (excludeAccountId != null) {
+                query.setParameter("excludeId", excludeAccountId);
+            }
+            return query.getSingleResult() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     // Thêm nhân viên và tạo tài khoản liên kết (phối hợp TV1)
     public boolean saveWithAccount(Employee employee, Account account) {
         Transaction tx = null;

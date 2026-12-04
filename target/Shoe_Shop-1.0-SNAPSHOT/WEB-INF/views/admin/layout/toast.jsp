@@ -104,16 +104,16 @@
         </div>
     </c:if>
 
-    <!-- 4B. XÓA THÀNH CÔNG: param.notice eq 'deleted' (NỀN ĐỎ THEO YÊU CẦU) -->
+    <!-- 4B. CẬP NHẬT TRẠNG THÁI (BẬT/TẮT): param.notice eq 'deleted' -->
     <c:if test="${param.notice eq 'deleted'}">
-        <div class="toast align-items-center text-white border-0 shadow-lg mb-2" role="alert" aria-live="assertive" aria-atomic="true" style="background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important; color: #ffffff !important; height: auto !important; min-height: 0 !important; width: 330px !important; max-width: 90vw !important; pointer-events: auto !important; border-radius: 10px !important; position: relative !important; overflow: hidden !important;">
+        <div class="toast align-items-center text-white border-0 shadow-lg mb-2" role="alert" aria-live="assertive" aria-atomic="true" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important; color: #ffffff !important; height: auto !important; min-height: 0 !important; width: 330px !important; max-width: 90vw !important; pointer-events: auto !important; border-radius: 10px !important; position: relative !important; overflow: hidden !important;">
             <div class="d-flex align-items-center" style="padding: 12px 14px 15px 14px; background: transparent !important;">
                 <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 10px;">
-                    <i class="fas fa-trash-alt" style="font-size: 13px; color: #ffffff !important;"></i>
+                    <i class="fas fa-check" style="font-size: 13px; color: #ffffff !important;"></i>
                 </div>
                 <div style="flex: 1 1 auto; background: transparent !important; min-height: auto !important; color: #ffffff !important;">
-                    <div style="font-weight: 700; font-size: 13.5px; color: #ffffff !important; line-height: 1.2; margin-bottom: 2px;">Đã xóa thành công!</div>
-                    <div style="font-size: 12.5px; color: rgba(255, 255, 255, 0.95) !important; line-height: 1.3;">Đã xóa / ngừng kinh doanh bản ghi thành công.</div>
+                    <div style="font-weight: 700; font-size: 13.5px; color: #ffffff !important; line-height: 1.2; margin-bottom: 2px;">Thành công!</div>
+                    <div style="font-size: 12.5px; color: rgba(255, 255, 255, 0.95) !important; line-height: 1.3;">Đã cập nhật trạng thái bản ghi thành công.</div>
                 </div>
                 <button type="button" class="btn-close btn-close-white ms-2 me-0" data-bs-dismiss="toast" aria-label="Close" style="font-size: 11px; flex-shrink: 0;"></button>
             </div>

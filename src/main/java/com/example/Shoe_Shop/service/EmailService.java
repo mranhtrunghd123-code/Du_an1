@@ -1,11 +1,19 @@
 package com.example.Shoe_Shop.service;
 
 import jakarta.mail.*;
+import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
+import jakarta.mail.util.ByteArrayDataSource;
+import jakarta.activation.DataHandler;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Properties;
 
 public class EmailService {
@@ -79,6 +87,172 @@ public class EmailService {
         return defaultVal;
     }
 
+    private Session createSession() throws MessagingException {
+        loadConfig();
+        if (username == null || username.isEmpty() || password == null || password.isEmpty()) {
+            throw new MessagingException("SMTP chưa được cấu hình: cần đặt mail.username và mail.password trong email.properties.");
+        }
+        try {
+            new InternetAddress(username).validate();
+        } catch (AddressException e) {
+            throw new MessagingException("Địa chỉ mail.username không hợp lệ.", e);
+        }
+
+        Properties sessionProperties = new Properties();
+        sessionProperties.putAll(mailProperties);
+        sessionProperties.put("mail.smtp.host", "smtp.gmail.com");
+        sessionProperties.put("mail.smtp.port", "587");
+        sessionProperties.put("mail.smtp.auth", "true");
+        sessionProperties.put("mail.smtp.starttls.enable", "true");
+
+        return Session.getInstance(sessionProperties, new Authenticator() {
+            @Override
+            protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(username, password);
+            }
+        });
+    }
+
+    private void logMailFailure(String operation, Exception error) {
+        this.lastError = error.getMessage();
+        System.err.println("Gửi email thất bại (" + operation + "): " + error.getMessage());
+        error.printStackTrace(System.err);
+    }
+
+    public boolean sendEmployeeCredentialsEmail(String toEmail, String fullName,
+                                                String loginAccount, String rawPassword) {
+        this.lastError = null;
+        if (toEmail == null || toEmail.trim().isEmpty()) return false;
+        try {
+            Session session = createSession();
+            MimeMessage message = new MimeMessage(session);
+            message.setFrom(new InternetAddress(this.username, fromName, StandardCharsets.UTF_8.name()));
+            message.setRecipient(Message.RecipientType.TO, new InternetAddress(toEmail.trim()));
+            message.setSubject("[Shoe Shop] Thông tin tài khoản nhân viên", StandardCharsets.UTF_8.name());
+            String name = (fullName == null || fullName.trim().isEmpty()) ? "Nhân viên" : fullName.trim();
+            String html = "<div style='font-family:Arial,sans-serif;max-width:600px;margin:auto;border:1px solid #ddd;border-radius:8px;overflow:hidden'>"
+                    + "<div style='background:linear-gradient(135deg,#4e73df 0%,#224abe 100%);color:#fff;padding:20px;text-align:center'><h2 style='margin:0'>SHOE SHOP</h2></div>"
+                    + "<div style='padding:24px;color:#333;line-height:1.6'><p>Xin chào <b>" + escapeHtml(name) + "</b>,</p>"
+                    + "<p>Tài khoản nhân viên của bạn đã được tạo thành công.</p>"
+                    + "<div style='background:#f8f9fc;border-left:4px solid #4e73df;padding:14px 18px;border-radius:6px;margin:16px 0'>"
+                    + "<p style='margin:0'><b>Tên đăng nhập:</b> " + escapeHtml(loginAccount != null ? loginAccount : toEmail.trim()) + "</p>"
+                    + "<p style='margin:6px 0 0'><b>Email đăng nhập:</b> " + escapeHtml(toEmail.trim()) + "</p>"
+                    + "<p style='margin:6px 0 0'><b>Mật khẩu:</b> " + escapeHtml(rawPassword) + "</p>"
+                    + "</div>"
+                    + "<p>Vui lòng đăng nhập và đổi mật khẩu sau lần đăng nhập đầu tiên.</p></div></div>";
+            message.setContent(html, "text/html; charset=UTF-8");
+            Transport.send(message);
+            return true;
+        } catch (Exception e) {
+            logMailFailure("tài khoản nhân viên", e);
+            return false;
+        }
+    }
+
+    public boolean sendReportEmail(String toEmail, String subject, String htmlContent) {
+        this.lastError = null;
+        if (toEmail == null || toEmail.trim().isEmpty()) return false;
+        try {
+            Session session = createSession();
+            MimeMessage message = new MimeMessage(session);
+            message.setFrom(new InternetAddress(username, fromName, StandardCharsets.UTF_8.name()));
+            message.setRecipient(Message.RecipientType.TO, new InternetAddress(toEmail.trim()));
+            message.setSubject(subject == null ? "[Shoe Shop] Báo cáo thống kê" : subject, StandardCharsets.UTF_8.name());
+            message.setContent(htmlContent, "text/html; charset=UTF-8");
+            Transport.send(message);
+            return true;
+        } catch (Exception e) {
+            logMailFailure("báo cáo", e);
+            return false;
+        }
+    }
+
+    public boolean sendReportEmail(String toEmail, String subject, String htmlContent,
+                                   byte[] excelReport, String attachmentFileName) {
+        if (toEmail == null || toEmail.trim().isEmpty()) return false;
+        return sendReportEmail(Collections.singletonList(toEmail.trim()), subject, htmlContent, excelReport, attachmentFileName);
+    }
+
+    public boolean sendReportEmail(List<String> toEmails, String subject, String htmlContent,
+                                   byte[] excelReport, String attachmentFileName) {
+        this.lastError = null;
+        if (toEmails == null || toEmails.isEmpty()) return false;
+        if (excelReport == null || excelReport.length == 0) {
+            this.lastError = "File Excel đính kèm trống.";
+            return false;
+        }
+        try {
+            Session session = createSession();
+            MimeMessage message = createReportMessage(
+                    session, username, fromName, toEmails, subject,
+                    htmlContent, excelReport, attachmentFileName
+            );
+            Transport.send(message);
+            return true;
+        } catch (Exception e) {
+            logMailFailure("báo cáo kèm file Excel", e);
+            return false;
+        }
+    }
+
+    static MimeMessage createReportMessage(Session session, String senderEmail, String senderName,
+                                           String recipient, String subject, String htmlContent,
+                                           byte[] excelReport, String attachmentFileName) throws Exception {
+        return createReportMessage(session, senderEmail, senderName,
+                Collections.singletonList(recipient), subject, htmlContent,
+                excelReport, attachmentFileName);
+    }
+
+    static MimeMessage createReportMessage(Session session, String senderEmail, String senderName,
+                                           List<String> recipients, String subject, String htmlContent,
+                                           byte[] excelReport, String attachmentFileName) throws Exception {
+        List<InternetAddress> validAddresses = new ArrayList<>();
+        if (recipients != null) {
+            for (String recipient : recipients) {
+                if (recipient != null && !recipient.trim().isEmpty()) {
+                    InternetAddress address = new InternetAddress(recipient.trim());
+                    address.validate();
+                    validAddresses.add(address);
+                }
+            }
+        }
+        if (validAddresses.isEmpty()) {
+            throw new MessagingException("Không có địa chỉ email người nhận hợp lệ.");
+        }
+
+        MimeMessage message = new MimeMessage(session);
+        message.setFrom(new InternetAddress(senderEmail, senderName, StandardCharsets.UTF_8.name()));
+        message.setRecipients(Message.RecipientType.TO, validAddresses.toArray(new InternetAddress[0]));
+        message.setSubject(subject == null ? "[Shoe Shop] Báo cáo thống kê" : subject, StandardCharsets.UTF_8.name());
+
+        MimeBodyPart bodyPart = new MimeBodyPart();
+        bodyPart.setText(htmlContent, StandardCharsets.UTF_8.name(), "html");
+
+        MimeBodyPart attachmentPart = new MimeBodyPart();
+        attachmentPart.setDataHandler(new DataHandler(new ByteArrayDataSource(
+                excelReport,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )));
+        attachmentPart.setFileName(attachmentFileName == null ? "bao-cao-thong-ke.xlsx" : attachmentFileName);
+        attachmentPart.setDisposition(Part.ATTACHMENT);
+
+        MimeMultipart multipart = new MimeMultipart();
+        multipart.addBodyPart(bodyPart);
+        multipart.addBodyPart(attachmentPart);
+        message.setContent(multipart);
+        return message;
+    }
+
+    public String getAdminEmail() {
+        loadConfig();
+        return username;
+    }
+
+    private String escapeHtml(String value) {
+        if (value == null) return "";
+        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
     /**
      * Gửi email thông báo mật khẩu mới cho người dùng qua giao thức SMTP Gmail
      * @param toEmail Địa chỉ email nhận (Gmail)
@@ -87,17 +261,13 @@ public class EmailService {
      * @return true nếu gửi thành công qua SMTP, false nếu có lỗi mạng / xác thực
      */
     public boolean sendNewPasswordEmail(String toEmail, String fullName, String newPassword) {
+        this.lastError = null;
         if (toEmail == null || toEmail.trim().isEmpty()) {
             return false;
         }
 
         try {
-            Session session = Session.getInstance(mailProperties, new Authenticator() {
-                @Override
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(username, password);
-                }
-            });
+            Session session = createSession();
 
             MimeMessage message = new MimeMessage(session);
             message.setFrom(new InternetAddress(username, fromName, StandardCharsets.UTF_8.name()));

@@ -1,7 +1,11 @@
 package com.example.Shoe_Shop.controller;
 
 import com.example.Shoe_Shop.dto.StatisticDTO.*;
+import com.example.Shoe_Shop.repository.UserRepository;
 import com.example.Shoe_Shop.service.DashboardService;
+import com.example.Shoe_Shop.service.EmailService;
+import com.example.Shoe_Shop.service.ReportEmailTemplate;
+import com.example.Shoe_Shop.utils.ExcelReportExporter;
 import com.google.gson.Gson;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -17,7 +21,47 @@ import java.util.List;
 public class AdminDashboardServlet extends HttpServlet {
 
     private final DashboardService dashboardService = new DashboardService();
+    private final UserRepository userRepository = new UserRepository();
+    private final EmailService emailService = new EmailService();
+    private final ReportEmailTemplate reportEmailTemplate = new ReportEmailTemplate();
     private final Gson gson = new Gson();
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
+        int days = 30;
+        try {
+            days = Integer.parseInt(request.getParameter("days"));
+        } catch (Exception ignored) {}
+
+        List<String> adminEmails = userRepository.findActiveAdminEmails();
+        if (adminEmails.isEmpty()) {
+            request.getSession().setAttribute("msgError",
+                    "Không tìm thấy tài khoản Admin/Quản lý đang hoạt động nào có cấu hình email.");
+            response.sendRedirect(request.getContextPath() + "/admin/dashboard?days=" + days);
+            return;
+        }
+
+        FullDashboardData data = dashboardService.getFullDashboardDataForAdminReport(days, 5, 15);
+        boolean sent = emailService.sendReportEmail(
+                adminEmails,
+                "[Shoe Shop] Báo cáo tổng hợp " + days + " ngày",
+                reportEmailTemplate.render(data, days),
+                ExcelReportExporter.toBytes(data, days),
+                "bao-cao-thong-ke-" + days + "-ngay.xlsx"
+        );
+        if (sent) {
+            request.getSession().setAttribute("msgSuccess",
+                    "Đã gửi báo cáo tổng hợp về " + adminEmails.size()
+                            + " email Admin: " + String.join(", ", adminEmails));
+        } else {
+            request.getSession().setAttribute("msgError",
+                    "Không gửi được báo cáo. Kiểm tra cấu hình SMTP hoặc danh sách email Admin.");
+        }
+        response.sendRedirect(request.getContextPath() + "/admin/dashboard?days=" + days);
+    }
 
     @Override
     protected void doGet(
@@ -40,6 +84,11 @@ public class AdminDashboardServlet extends HttpServlet {
 
             // Lấy toàn bộ dữ liệu thống kê
             FullDashboardData data = dashboardService.getFullDashboardData(days, 5, 15);
+
+            if ("xlsx".equalsIgnoreCase(request.getParameter("format"))) {
+                ExcelReportExporter.write(response, data, days);
+                return;
+            }
 
             // Gán dữ liệu sang request
             request.setAttribute("summary", data.getSummary());
@@ -84,6 +133,17 @@ public class AdminDashboardServlet extends HttpServlet {
             request.setAttribute("empRevenuesJson", gson.toJson(empRevenues));
 
             request.setAttribute("currentDaysFilter", days);
+            jakarta.servlet.http.HttpSession session = request.getSession(false);
+            if (session != null) {
+                if (session.getAttribute("msgSuccess") != null) {
+                    request.setAttribute("msgSuccess", session.getAttribute("msgSuccess"));
+                    session.removeAttribute("msgSuccess");
+                }
+                if (session.getAttribute("msgError") != null) {
+                    request.setAttribute("msgError", session.getAttribute("msgError"));
+                    session.removeAttribute("msgError");
+                }
+            }
 
             // Forward tới view
             request.getRequestDispatcher("/WEB-INF/views/admin/dashboard.jsp")

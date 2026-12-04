@@ -12,6 +12,29 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository = new EmployeeRepository();
 
+    public static class CreateEmployeeResult {
+        private final String error;
+        private final String username;
+        private final String password;
+        private final String email;
+        private final String employeeName;
+
+        public CreateEmployeeResult(String error, String username, String password,
+                                    String email, String employeeName) {
+            this.error = error;
+            this.username = username;
+            this.password = password;
+            this.email = email;
+            this.employeeName = employeeName;
+        }
+
+        public String getError() { return error; }
+        public String getUsername() { return username; }
+        public String getPassword() { return password; }
+        public String getEmail() { return email; }
+        public String getEmployeeName() { return employeeName; }
+    }
+
     public List<Employee> getAllEmployees() {
         return employeeRepository.findAll();
     }
@@ -66,8 +89,19 @@ public class EmployeeService {
             String sdt, String diaChi,
             String username, String password, String email, Integer roleId
     ) {
+        return createEmployeeWithCredentials(
+                maNV, hoTen, gioiTinh, ngaySinhStr, sdt, diaChi,
+                username, password, email, roleId
+        ).getError();
+    }
+
+    public CreateEmployeeResult createEmployeeWithCredentials(
+            String maNV, String hoTen, String gioiTinh, String ngaySinhStr,
+            String sdt, String diaChi,
+            String username, String password, String email, Integer roleId
+    ) {
         if (hoTen == null || hoTen.trim().isEmpty()) {
-            return "Họ tên nhân viên không được để trống!";
+            return new CreateEmployeeResult("Họ tên nhân viên không được để trống!", null, null, null, null);
         }
 
         if (maNV == null || maNV.trim().isEmpty()) {
@@ -75,7 +109,7 @@ public class EmployeeService {
         } else {
             maNV = maNV.trim().toUpperCase();
             if (employeeRepository.existsByMa(maNV, null)) {
-                return "Mã nhân viên '" + maNV + "' đã tồn tại!";
+                return new CreateEmployeeResult("Mã nhân viên '" + maNV + "' đã tồn tại!", null, null, null, null);
             }
         }
 
@@ -86,11 +120,22 @@ public class EmployeeService {
         }
 
         if (employeeRepository.existsByUsername(username, null)) {
-            return "Tên đăng nhập '" + username + "' đã được sử dụng!";
+            return new CreateEmployeeResult("Tên đăng nhập '" + username + "' đã được sử dụng!", null, null, null, null);
         }
 
         if (password == null || password.trim().isEmpty()) {
             password = "123456"; // Mật khẩu mặc định
+        }
+        password = password.trim();
+        if (password.length() < 6) {
+            return new CreateEmployeeResult("Mật khẩu phải có ít nhất 6 ký tự!", null, null, null, null);
+        }
+        if (email == null || email.trim().isEmpty()) {
+            return new CreateEmployeeResult("Email đăng nhập là bắt buộc!", null, null, null, null);
+        }
+        email = email.trim();
+        if (employeeRepository.existsByEmail(email, null)) {
+            return new CreateEmployeeResult("Email '" + email + "' đã được sử dụng cho tài khoản khác!", null, null, null, null);
         }
 
         // Tìm vai trò
@@ -102,14 +147,14 @@ public class EmployeeService {
             role = employeeRepository.findRoleByCode("NV");
         }
         if (role == null) {
-            return "Không tìm thấy vai trò phù hợp trong hệ thống!";
+            return new CreateEmployeeResult("Không tìm thấy vai trò phù hợp trong hệ thống!", null, null, null, null);
         }
 
         // Tạo đối tượng Account
         Account account = new Account();
         account.setTenDangNhap(username);
         account.setMatKhau(password);
-        account.setEmail(email != null && !email.trim().isEmpty() ? email.trim() : null);
+        account.setEmail(email);
         account.setVaiTro(role);
         account.setTrangThai(true);
 
@@ -129,7 +174,10 @@ public class EmployeeService {
         }
 
         boolean ok = employeeRepository.saveWithAccount(employee, account);
-        return ok ? null : "Lỗi khi lưu nhân viên và tài khoản vào hệ thống!";
+        if (!ok) {
+            return new CreateEmployeeResult("Lỗi khi lưu nhân viên và tài khoản vào hệ thống!", null, null, null, null);
+        }
+        return new CreateEmployeeResult(null, username, password, email, employee.getHoTen());
     }
 
     // Cập nhật thông tin nhân viên

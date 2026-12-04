@@ -11,7 +11,8 @@
     <title>Bán Hàng POS | Shoe Shop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
     <!-- Thư viện quét mã QR / Barcode bằng Camera HTML5 -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
@@ -20,7 +21,7 @@
             overflow: hidden;
             margin: 0;
             padding: 0;
-            background-color: #f8f9fc;
+            background-color: #ffffff;
         }
         .pos-wrapper {
             height: 100vh;
@@ -29,114 +30,761 @@
         }
         .pos-body-content {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             height: 100vh;
             overflow: hidden;
+            background-color: #ffffff;
         }
         .topbar {
             margin-bottom: 0 !important;
-            height: 54px;
             flex-shrink: 0;
         }
         .pos-main-container {
             flex: 1;
-            height: calc(100vh - 54px);
+            min-height: 0;
             overflow: hidden;
-            padding: 8px 12px;
+            padding: 12px 16px;
         }
-        .pos-tab { border-radius: 6px 6px 0 0; font-weight: 600; white-space: nowrap; font-size: 12px; }
-        
+
+        /* CARD CHUNG POS */
+        .pos-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+        }
+
         /* CỘT TRÁI */
         .left-panel {
             height: 100%;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 12px;
             overflow: hidden;
         }
-        .pending-bar {
+        .pending-card {
             flex-shrink: 0;
-            padding: 6px 10px;
+            padding: 12px 16px;
         }
-        .cart-card {
-            flex: 0 0 38%;
-            max-height: 38%;
+        .btn-add-pending {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #111827;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 10px;
+            padding: 7px 14px;
+            transition: all 0.15s ease;
+        }
+        .btn-add-pending:hover {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+        .pending-count-pill {
+            background: #f3f4f6;
+            color: #4b5563;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+        .pos-invoice-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #374151;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+        .pos-invoice-tab:hover {
+            border-color: #fecaca;
+            background: #fff8f8;
+            color: #111827;
+        }
+        .pos-invoice-tab.active {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #111827;
+            box-shadow: 0 1px 2px rgba(220, 38, 38, 0.08);
+        }
+        .pos-unpaid-row {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #fecaca;
             display: flex;
-            flex-direction: column;
-            overflow: hidden;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
-        .cart-card .table-responsive {
-            flex: 1;
-            overflow-y: auto;
+        .pos-invoice-tab-unpaid {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1.5px solid #ef4444;
+            background: #fef2f2;
+            color: #dc2626;
+            white-space: nowrap;
+            transition: all 0.15s ease;
         }
-        .product-card {
+        .pos-invoice-tab-unpaid:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+        .pos-invoice-tab-unpaid .unpaid-sp-badge {
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+        .pos-invoice-tab-unpaid:hover .unpaid-sp-badge {
+            background: #ffffff;
+            color: #dc2626;
+        }
+
+        /* GIỎ HÀNG */
+        .cart-card {
             flex: 1;
             min-height: 0;
             display: flex;
             flex-direction: column;
             overflow: hidden;
         }
-        .product-card .table-responsive {
+        .cart-card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .cart-count-badge {
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .btn-pos-qr-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #374151;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.15s ease;
+        }
+        .btn-pos-qr-icon:hover {
+            border-color: #dc2626;
+            color: #dc2626;
+            background: #fef2f2;
+        }
+        .btn-pos-select-product {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 7px 16px;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .btn-pos-select-product:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+        .cart-card .table-responsive {
             flex: 1;
             overflow-y: auto;
+            overflow-x: auto;
+            padding: 12px 14px 14px;
+        }
+        .pos-cart-table-box {
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+        .pos-cart-table {
+            width: 100%;
+            table-layout: fixed;
+            margin-bottom: 0;
+        }
+        .pos-cart-table thead th {
+            background: #f4f6f9 !important;
+            color: #374151 !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            padding: 11px 6px !important;
+            white-space: nowrap;
+        }
+        .pos-cart-table tbody td {
+            padding: 12px 6px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            font-size: 12.5px;
+            color: #1f2937;
+            vertical-align: middle;
+        }
+        .pos-cart-table tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+        .cart-thumb-wrap {
+            position: relative;
+            width: 40px;
+            height: 36px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cart-discount-pill {
+            position: absolute;
+            top: -5px;
+            left: -4px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 8.5px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 999px;
+            line-height: 1.3;
+            box-shadow: 0 1px 3px rgba(239, 68, 68, 0.35);
+            z-index: 2;
+        }
+        .qty-stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: transparent;
+        }
+        .qty-stepper button {
+            border: 1px solid #f1f5f9;
+            background: #f8fafc;
+            color: #6b7280;
+            width: 24px;
+            height: 26px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            line-height: 1;
+            padding: 0;
+            transition: all 0.12s;
+        }
+        .qty-stepper button:hover {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+        .qty-stepper input {
+            width: 34px;
+            height: 26px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #ffffff;
+            text-align: center;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #111827;
+            padding: 0;
+            outline: none;
+            -moz-appearance: textfield;
+        }
+        .qty-stepper input::-webkit-outer-spin-button,
+        .qty-stepper input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .btn-cart-edit-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: #f3f4f6;
+            color: #6b7280;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12.5px;
+            transition: all 0.15s ease;
+        }
+        .btn-cart-edit-circle:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .btn-cart-del-icon {
+            width: 26px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            color: #9ca3af;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: color 0.15s ease;
+        }
+        .btn-cart-del-icon:hover {
+            color: #dc2626;
+        }
+
+        /* MODAL CHỌN SẢN PHẨM ĐỒNG BỘ TYPE BẢNG & PHÂN TRANG */
+        .pos-modal-filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .pos-search-pill {
+            display: flex;
+            align-items: center;
+            height: 36px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background-color: #ffffff;
+            padding: 0 12px;
+            gap: 8px;
+            flex: 1 1 200px;
+            min-width: 185px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .pos-search-pill:focus-within {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+        }
+        .pos-search-pill i {
+            color: #9ca3af;
+            font-size: 13.5px;
+            flex-shrink: 0;
+        }
+        .pos-search-pill:focus-within i {
+            color: #dc2626;
+        }
+        .pos-search-pill input {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            width: 100%;
+            height: 100%;
+            padding: 0 !important;
+            font-size: 12.5px;
+            color: #111827;
+        }
+        .pos-modal-filter-row .form-select {
+            height: 36px;
+            font-size: 12.5px;
+            border-radius: 10px;
+            border-color: #e5e7eb;
+            background-color: #ffffff;
+        }
+        /* SELECT2 CHO BỘ LỌC MODAL SẢN PHẨM (ĐỒNG NHẤT TÔNG ĐỎ CRIMSON) */
+        .pos-modal-filter-row .select2-container--default .select2-selection--single {
+            height: 36px !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 10px !important;
+            background-color: #ffffff !important;
+            display: flex !important;
+            align-items: center;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .pos-modal-filter-row .select2-container--default.select2-container--open .select2-selection--single,
+        .pos-modal-filter-row .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: #dc2626 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important;
+            outline: none;
+        }
+        .pos-modal-filter-row .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #1f2937 !important;
+            font-size: 12.5px !important;
+            line-height: 34px !important;
+            padding-left: 11px !important;
+            padding-right: 26px !important;
+        }
+        .pos-modal-filter-row .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 34px !important;
+            right: 6px !important;
+        }
+        .select2-dropdown {
+            border: 1px solid #e5e7eb !important;
+            border-radius: 10px !important;
+            box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.16) !important;
+            overflow: hidden;
+            z-index: 1090 !important;
+        }
+        .select2-search--dropdown {
+            padding: 6px 8px !important;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #e5e7eb !important;
+            border-radius: 8px !important;
+            padding: 5px 9px !important;
+            font-size: 12px !important;
+            outline: none !important;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+            border-color: #dc2626 !important;
+        }
+        .select2-results__option {
+            font-size: 12.5px !important;
+            padding: 7px 11px !important;
+        }
+        .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+            background-color: #fef2f2 !important;
+            color: #dc2626 !important;
+            font-weight: 600;
+        }
+        .select2-container--default .select2-results__option--selected {
+            background-color: #dc2626 !important;
+            color: #ffffff !important;
+        }
+        .pos-modal-page-btn {
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #374151;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .pos-modal-page-btn:hover:not(:disabled) {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+        .pos-modal-page-btn.active {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+        .pos-modal-page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
 
         /* CỘT PHẢI */
         .right-panel {
             height: 100%;
             overflow-y: auto;
-            padding-right: 4px;
+            padding-right: 2px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
         }
-        .method-tab-btn {
-            padding: 10px 8px;
-            font-weight: 700;
-            font-size: 14px;
-            border-radius: 8px;
-            border-width: 2px !important;
-            border-style: solid !important;
-            transition: all 0.2s ease-in-out;
+        .btn-pos-add-cust {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
         }
-        .method-tab-btn:hover { transform: translateY(-1px); }
-        .method-tab-btn.active { box-shadow: 0 3px 8px rgba(0,0,0,0.15); transform: translateY(-1px); }
-        /* Đảm bảo nút Tiền mặt luôn có viền xanh lá dù active hay không */
-        #tabCash.btn-outline-success, #tabCash:not(.btn-success) { border-color: #198754 !important; }
-        #tabQr.btn-outline-secondary { border-color: #6f42c1 !important; color: #6f42c1 !important; }
-        #tabCombo.btn-outline-primary { border-color: #0d6efd !important; color: #0d6efd !important; }
+        .btn-pos-add-cust:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
 
+        /* VOUCHER ACTIVE BOX (XANH LÁ NHẠT NHƯ ẢNH MẪU) */
+        .pos-voucher-active {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 9px 12px;
+        }
+
+        /* RADIO CHỌN HÌNH THỨC THANH TOÁN (LUÔN 1 HÀNG NGANG) */
+        .pos-radio-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            flex-wrap: nowrap;
+        }
+        .pos-radio-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #374151;
+            margin: 0;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .pos-radio-option input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            border: 1.8px solid #d1d5db;
+            background: #ffffff;
+            display: inline-grid;
+            place-content: center;
+            margin: 0;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .pos-radio-option input[type="radio"]::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: transform 0.12s ease;
+            background: #dc2626;
+        }
+        .pos-radio-option input[type="radio"]:checked {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+        .pos-radio-option input[type="radio"]:checked::before {
+            transform: scale(1);
+        }
+        .pos-radio-option:has(input:checked) {
+            color: #111827;
+            font-weight: 600;
+        }
+
+        /* KHỐI NHẬP THANH TOÁN GỌN SẠCH */
         .box-cash {
-            border: 2px solid #22c55e;
-            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.15);
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
         }
         .box-qr {
-            border: 2px solid #a855f7;
-            background: linear-gradient(135deg, #faf5ff 0%, #f5f3ff 100%);
+            border: 1px solid #fecaca;
+            background: #fffafa;
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(111, 66, 193, 0.15);
+        }
+        .box-combo {
+            border: 1px solid #cbd5e1;
+            background: #f9fafb;
+            border-radius: 12px;
         }
         .qr-code-wrapper {
-            border: 2px solid #ddd6fe !important;
+            border: 2px solid #fecaca !important;
             background: #ffffff;
-            box-shadow: 0 4px 12px rgba(111, 66, 193, 0.12);
+            box-shadow: 0 3px 10px rgba(220, 38, 38, 0.08);
             transition: transform 0.2s ease;
         }
         .qr-code-wrapper:hover {
             transform: scale(1.02);
         }
-        .btn-quick-cash { font-size: 11px; padding: 3px 6px; font-weight: 600; border-radius: 6px; }
+        .btn-quick-cash {
+            font-size: 11px;
+            padding: 3px 8px;
+            font-weight: 600;
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #374151;
+        }
+        .btn-quick-cash:hover {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        /* NÚT CHÂN CARD HỦY / THANH TOÁN */
+        .btn-pos-cancel {
+            background: #e5e7eb;
+            border: none;
+            color: #374151;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 10px;
+            padding: 9px 8px;
+            height: 40px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+        .btn-pos-cancel:hover {
+            background: #d1d5db;
+            color: #111827;
+        }
+        .btn-pos-pay {
+            background: #dc2626 !important;
+            border: none !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 10px;
+            padding: 9px 8px;
+            height: 40px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+            transition: background 0.15s ease;
+        }
+        .btn-pos-pay:hover:not(:disabled) {
+            background: #b91c1c !important;
+        }
+        .btn-pos-pay:disabled {
+            background: #9ca3af !important;
+            box-shadow: none;
+        }
 
         .receipt-preview-box { font-family: 'Courier New', Courier, monospace, Arial; font-size: 13px; color: #000; background: #fff; border: 1px solid #ccc; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-radius: 8px; }
         .receipt-divider { border-top: 1px dashed #000; margin: 8px 0; }
 
+        /* TÌM KIẾM KHÁCH HÀNG INLINE AUTOCOMPLETE (CHUẨN ẢNH MẪU 2 DÒNG) */
+        .pos-cust-combobox {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+        }
+        .pos-cust-input {
+            width: 100%;
+            height: 36px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #f9fafb;
+            padding: 0 32px 0 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #111827;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .pos-cust-input::placeholder {
+            color: #6b7280;
+            font-weight: 400;
+        }
+        .pos-cust-input:focus {
+            background: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+        }
+        .pos-cust-clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: #9ca3af;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.12s ease;
+        }
+        .pos-cust-clear-btn:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .pos-cust-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: -44px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.16);
+            max-height: 320px;
+            overflow-y: auto;
+            z-index: 1070;
+            padding: 6px;
+            display: none;
+        }
+        .pos-cust-dropdown.show {
+            display: block;
+        }
+        .pos-cust-option {
+            padding: 9px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: background-color 0.12s ease;
+        }
+        .pos-cust-option:hover,
+        .pos-cust-option.focused {
+            background: #fef2f2;
+        }
+        .pos-cust-option.selected {
+            background: #fef2f2;
+        }
+        .pos-cust-option-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #111827;
+            line-height: 1.3;
+        }
+        .pos-cust-option.selected .pos-cust-option-name,
+        .pos-cust-option:hover .pos-cust-option-name {
+            color: #dc2626;
+        }
+        .pos-cust-option-sub {
+            font-size: 11.5px;
+            color: #6b7280;
+            margin-top: 2px;
+            line-height: 1.25;
+        }
+        .pos-cust-empty {
+            padding: 14px 12px;
+            text-align: center;
+            font-size: 12.5px;
+            color: #9ca3af;
+        }
+
         /* Tùy chỉnh thanh cuộn nội bộ mượt mà */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
     </style>
 </head>
 <body>
@@ -191,583 +839,525 @@
             </c:if>
 
             <c:if test="${not empty currentInvoice}">
-                <div class="row g-2 h-100">
-                    <!-- ================= CỘT 1: BÊN TRÁI (GIỎ HÀNG & SẢN PHẨM) ================= -->
-                    <div class="col-12 col-xl-7 h-100">
+                <div class="row g-3 h-100">
+                    <!-- ================= CỘT TRÁI (HÓA ĐƠN CHỜ + GIỎ HÀNG RỘNG) ================= -->
+                    <div class="col-12 col-xl-8 h-100">
                         <div class="left-panel">
-                            <!-- THANH QUẢN LÝ CÁC HÓA ĐƠN CHỜ -->
-                            <div class="d-flex justify-content-between align-items-center bg-white rounded shadow-sm pending-bar">
-                                <div class="d-flex gap-1 overflow-auto align-items-center" style="max-width: 80%;">
-                                    <span class="fw-bold text-secondary text-nowrap small me-1"><i class="bi bi-receipt me-1"></i> Hóa đơn:</span>
+                            <!-- CARD 1: HÓA ĐƠN CHỜ -->
+                            <div class="pos-card pending-card">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <form action="${posUrl}" method="post" class="m-0" onsubmit="return checkPendingInvoiceLimit(${fn:length(pendingInvoices)})">
+                                        <input type="hidden" name="action" value="create_invoice">
+                                        <input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
+                                        <button type="submit" class="btn-add-pending">
+                                            <i class="bi bi-plus-lg me-1"></i> Thêm hóa đơn chờ
+                                        </button>
+                                    </form>
+                                    <span class="pending-count-pill" style="${fn:length(pendingInvoices) >= 5 ? 'background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;' : ''}">
+                                        ${fn:length(pendingInvoices)}/5 hóa đơn
+                                    </span>
+                                </div>
+                                <div class="d-flex gap-2 overflow-auto pb-1 align-items-center">
                                     <c:forEach items="${pendingInvoices}" var="inv">
-                                        <a href="${posUrl}?id=${inv.hoaDonID}" class="btn btn-sm py-1 px-2 ${currentInvoice.hoaDonID == inv.hoaDonID ? 'btn-primary' : 'btn-outline-secondary'} pos-tab">
-                                            <i class="bi bi-file-earmark-text me-1"></i> ${inv.maHoaDon}
-                                            <c:if test="${inv.trangThai == 'Thanh toán một phần'}">
-                                                <span class="badge bg-warning text-dark ms-1" style="font-size: 9px;">1 phần</span>
-                                            </c:if>
-                                        </a>
+                                        <c:set var="pCount" value="${pendingItemCounts[inv.hoaDonID] != null ? pendingItemCounts[inv.hoaDonID] : 0}"/>
+                                        <c:if test="${inv.hoaDonID == currentInvoice.hoaDonID or pCount == 0}">
+                                            <a href="${posUrl}?id=${inv.hoaDonID}" class="pos-invoice-tab ${currentInvoice.hoaDonID == inv.hoaDonID ? 'active' : ''}">
+                                                <span>${inv.maHoaDon}</span>
+                                                <c:choose>
+                                                    <c:when test="${currentInvoice.hoaDonID == inv.hoaDonID}">
+                                                        <span class="text-muted fw-normal" style="font-size: 12px;">(${fn:length(invoiceDetails)}SP)</span>
+                                                    </c:when>
+                                                    <c:when test="${inv.trangThai == 'Thanh toán một phần'}">
+                                                        <span class="badge bg-warning-subtle text-warning-emphasis ms-1" style="font-size: 10px;">1 phần</span>
+                                                    </c:when>
+                                                </c:choose>
+                                            </a>
+                                        </c:if>
                                     </c:forEach>
                                 </div>
-                                <form action="${posUrl}" method="post" class="m-0">
-                                    <input type="hidden" name="action" value="create_invoice">
-                                    <button class="btn btn-success btn-sm py-1 fw-bold text-nowrap">
-                                        <i class="bi bi-plus-circle me-1"></i> Đơn mới
-                                    </button>
-                                </form>
-                            </div>
 
-                            <!-- KHUNG GIỎ HÀNG -->
-                            <div class="card border-0 shadow-sm cart-card">
-                                <div class="card-header bg-white py-1 px-3 d-flex justify-content-between align-items-center flex-shrink-0">
-                                    <span class="fw-bold text-primary small">
-                                        <i class="bi bi-cart3 me-1"></i> Giỏ hàng: <strong>${currentInvoice.maHoaDon}</strong>
-                                    </span>
-                                    <div>
-                                        <c:choose>
-                                            <c:when test="${currentInvoice.trangThai == 'Thanh toán một phần'}">
-                                                <span class="badge bg-warning text-dark" style="font-size: 10px;"><i class="bi bi-hourglass-split me-1"></i>Thanh toán 1 phần</span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge bg-warning-subtle text-warning" style="font-size: 10px;">${currentInvoice.trangThai}</span>
-                                            </c:otherwise>
-                                        </c:choose>
-                                    </div>
-                                </div>
-                                <div class="card-body p-0 table-responsive">
-                                    <table class="table table-sm table-hover align-middle mb-0 text-nowrap" style="font-size: 12px;">
-                                        <thead class="table-light sticky-top">
-                                            <tr>
-                                                <th>Sản phẩm</th><th>Màu/Size</th><th class="text-end">Đơn giá</th>
-                                                <th class="text-center" style="width: 100px;">SL</th><th class="text-end">Thành tiền</th><th class="text-center">Xóa</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <c:forEach items="${invoiceDetails}" var="d">
-                                                <tr>
-                                                    <td><div class="fw-bold">${d.sanPhamChiTiet.sanPham.tenSP}</div><small class="text-muted" style="font-size: 10px;">${d.sanPhamChiTiet.sanPham.maSP}</small></td>
-                                                    <td><span class="badge bg-light text-dark border">${d.sanPhamChiTiet.mauSac.tenMau}</span> <span class="badge bg-secondary">Sz ${d.sanPhamChiTiet.kichCo.tenKichCo}</span></td>
-                                                    <td class="text-end"><fmt:formatNumber value="${d.donGia}" type="currency" currencySymbol="₫"/></td>
-                                                    <td class="text-center">
-                                                        <form action="${posUrl}" method="post" class="m-0 d-inline-block">
-                                                            <input type="hidden" name="action" value="update_quantity"><input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
-                                                            <input type="hidden" name="spctId" value="${d.sanPhamChiTiet.spctID}">
-                                                            <input type="number" name="quantity" value="${d.soLuong}" min="1" class="form-control form-control-sm text-center py-0" style="width: 55px; height: 26px;" onchange="this.form.submit()">
-                                                        </form>
-                                                    </td>
-                                                    <td class="text-end fw-bold text-primary"><fmt:formatNumber value="${d.thanhTien}" type="currency" currencySymbol="₫"/></td>
-                                                    <td class="text-center">
-                                                        <form action="${posUrl}" method="post" class="m-0" onsubmit="return confirm('Xóa sản phẩm này khỏi giỏ?');">
-                                                            <input type="hidden" name="action" value="remove_product"><input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}"><input type="hidden" name="spctId" value="${d.sanPhamChiTiet.spctID}">
-                                                            <button class="btn btn-outline-danger btn-sm border-0 py-0 px-1"><i class="bi bi-trash"></i></button>
-                                                        </form>
-                                                    </td>
-                                                </tr>
-                                            </c:forEach>
-                                            <c:if test="${empty invoiceDetails}">
-                                                <tr><td colspan="6" class="text-center py-4 text-muted"><i class="bi bi-cart-x fs-4 d-block mb-1"></i>Giỏ hàng đang trống. Chọn sản phẩm bên dưới để thêm vào giỏ.</td></tr>
+                                <!-- HÀNG DƯỚI: HÓA ĐƠN CHƯA THANH TOÁN NHƯNG ĐÃ CÓ SẢN PHẨM (BÁO ĐỎ KHI CHUYỂN SANG ĐƠN KHÁC) -->
+                                <c:if test="${hasOtherUnpaidWithItems}">
+                                    <div class="pos-unpaid-row">
+                                        <span class="text-danger fw-semibold d-inline-flex align-items-center" style="font-size: 11.5px;">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Chưa thanh toán:
+                                        </span>
+                                        <c:forEach items="${pendingInvoices}" var="inv">
+                                            <c:set var="pCount" value="${pendingItemCounts[inv.hoaDonID] != null ? pendingItemCounts[inv.hoaDonID] : 0}"/>
+                                            <c:if test="${inv.hoaDonID != currentInvoice.hoaDonID and pCount > 0}">
+                                                <a href="${posUrl}?id=${inv.hoaDonID}" class="pos-invoice-tab-unpaid" title="Hóa đơn chưa thanh toán đang có ${pCount} sản phẩm — Bấm để xử lý">
+                                                    <i class="bi bi-dot fs-5 lh-1" style="margin: 0 -4px;"></i>
+                                                    <span>${inv.maHoaDon}</span>
+                                                    <span class="unpaid-sp-badge">${pCount} SP</span>
+                                                </a>
                                             </c:if>
-                                        </tbody>
-                                    </table>
-                                </div>
+                                        </c:forEach>
+                                    </div>
+                                </c:if>
                             </div>
 
-                            <!-- KHUNG DANH SÁCH SẢN PHẨM KHẢ DỤNG -->
-                            <div class="card border-0 shadow-sm product-card">
-                                <div class="card-header bg-white py-1 px-3 d-flex justify-content-between align-items-center flex-shrink-0">
+                            <!-- CARD 2: GIỎ HÀNG CHIẾM TRỌN CHIỀU CAO -->
+                            <div class="pos-card cart-card">
+                                <div class="cart-card-header">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 15.5px;">Giỏ hàng</h6>
+                                        <span class="cart-count-badge">${fn:length(invoiceDetails)} sản phẩm</span>
+                                        <c:if test="${currentInvoice.trangThai == 'Thanh toán một phần'}">
+                                            <span class="badge bg-warning-subtle text-warning-emphasis" style="font-size: 11px;">
+                                                <i class="bi bi-hourglass-split me-1"></i>Thanh toán 1 phần
+                                            </span>
+                                        </c:if>
+                                    </div>
                                     <div class="d-flex align-items-center gap-2">
-                                        <span class="fw-bold small"><i class="bi bi-boxes me-1"></i> Danh sách sản phẩm</span>
-                                        <!-- NÚT QUÉT MÃ QR SẢN PHẨM -->
-                                        <button type="button" class="btn btn-sm btn-dark py-0 px-2 d-flex align-items-center gap-1 shadow-sm"
-                                                onclick="openProductQrScanner()" style="height: 28px; font-size: 11px;" title="Quét mã QR / Barcode để thêm vào giỏ">
-                                            <i class="bi bi-qr-code-scan"></i> Quét mã QR SP
+                                        <button type="button" class="btn-pos-qr-icon"
+                                                onclick="openProductQrScanner()"
+                                                title="Quét mã QR / Barcode sản phẩm để thêm nhanh vào giỏ">
+                                            <i class="bi bi-qr-code-scan"></i>
+                                        </button>
+                                        <button type="button" class="btn-pos-select-product"
+                                                data-bs-toggle="modal" data-bs-target="#selectProductModal">
+                                            <i class="bi bi-plus-lg me-1"></i> Chọn sản phẩm
                                         </button>
                                     </div>
-                                    <form action="${posUrl}" method="get" class="d-flex gap-1 m-0">
-                                        <input type="hidden" name="id" value="${currentInvoice.hoaDonID}">
-                                        <input type="text" name="pKeyword" class="form-control form-control-sm py-0" style="height: 28px; width: 170px;" placeholder="Tìm tên, mã SP..." value="${param.pKeyword}">
-                                        <button class="btn btn-sm btn-primary py-0 px-2" style="height: 28px;"><i class="bi bi-search"></i></button>
-                                    </form>
                                 </div>
-                                <div class="card-body p-0 table-responsive">
-                                    <table class="table table-sm table-hover align-middle mb-0 text-nowrap" style="font-size: 12px;">
-                                        <thead class="table-light sticky-top">
-                                            <tr><th>Mã</th><th>Tên sản phẩm</th><th>Màu / Size</th><th class="text-end">Giá bán</th><th class="text-center">Tồn</th><th class="text-center">Thêm</th></tr>
-                                        </thead>
-                                        <tbody>
-                                            <c:forEach items="${availableProducts}" var="p">
-                                                <tr>
-                                                    <td class="fw-bold">${p.sanPham.maSP}</td>
-                                                    <td>${p.sanPham.tenSP}</td>
-                                                    <td>${p.mauSac.tenMau} - Sz ${p.kichCo.tenKichCo}</td>
-                                                    <td class="text-end text-danger fw-bold"><fmt:formatNumber value="${p.giaBan}" type="currency" currencySymbol="₫"/></td>
-                                                    <td class="text-center"><span class="badge ${p.soLuongTon > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${p.soLuongTon}</span></td>
-                                                    <td class="text-center">
-                                                        <c:choose>
-                                                            <c:when test="${p.soLuongTon > 0}">
-                                                                <form action="${posUrl}" method="post" class="m-0">
-                                                                    <input type="hidden" name="action" value="add_product"><input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}"><input type="hidden" name="spctId" value="${p.spctID}"><input type="hidden" name="quantity" value="1">
-                                                                    <button class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 11px;"><i class="bi bi-plus-lg"></i> Thêm</button>
-                                                                </form>
-                                                            </c:when>
-                                                            <c:otherwise>
-                                                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 11px;"
-                                                                        onclick="showOutOfStockWarning('${fn:escapeXml(p.sanPham.tenSP)} - ${p.mauSac.tenMau} Sz ${p.kichCo.tenKichCo}')"
-                                                                        title="Sản phẩm đã hết hàng tồn kho">
-                                                                    <i class="bi bi-slash-circle me-1"></i>Hết hàng
-                                                                </button>
-                                                            </c:otherwise>
-                                                        </c:choose>
-                                                    </td>
-                                                </tr>
-                                            </c:forEach>
-                                        </tbody>
-                                    </table>
+
+                                <div class="table-responsive">
+                                    <fmt:setLocale value="vi_VN"/>
+                                    <c:choose>
+                                        <c:when test="${not empty invoiceDetails}">
+                                            <div class="pos-cart-table-box">
+                                                <table class="table table-hover align-middle pos-cart-table">
+                                                    <thead class="sticky-top">
+                                                        <tr>
+                                                            <th class="text-center" style="width: 5%;">STT</th>
+                                                            <th class="text-center" style="width: 14%;">Mã sản phẩm</th>
+                                                            <th class="text-center" style="width: 23%;">Tên sản phẩm</th>
+                                                            <th class="text-center" style="width: 10%;">Màu sắc</th>
+                                                            <th class="text-center" style="width: 8%;">Kích cỡ</th>
+                                                            <th class="text-center" style="width: 15%;">Số lượng</th>
+                                                            <th class="text-center" style="width: 14%;">Đơn giá</th>
+                                                            <th class="text-center" style="width: 11%;">Thao tác</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <c:forEach items="${invoiceDetails}" var="d" varStatus="st">
+                                                            <%-- Chỉ hiển thị % giảm & giá gốc gạch ngang khi bản thân sản phẩm có giá ưu đãi riêng (không tự quy đổi % ảo từ voucher hóa đơn) --%>
+                                                            <c:set var="origUnitPrice" value="${d.donGia}"/>
+                                                            <c:set var="finalUnitPrice" value="${d.donGia}"/>
+                                                            <c:set var="discPct" value="0"/>
+                                                            <c:if test="${d.sanPhamChiTiet.giaBan != null and d.sanPhamChiTiet.giaBan > d.donGia}">
+                                                                <c:set var="origUnitPrice" value="${d.sanPhamChiTiet.giaBan}"/>
+                                                                <c:set var="finalUnitPrice" value="${d.donGia}"/>
+                                                                <c:set var="discPct" value="${((origUnitPrice - finalUnitPrice) * 100) / origUnitPrice}"/>
+                                                            </c:if>
+                                                            <tr>
+                                                                <td class="text-center text-muted fw-medium">${st.count}</td>
+                                                                <td class="text-center fw-medium text-secondary text-nowrap">${d.sanPhamChiTiet.sanPham.maSP}</td>
+                                                                <td class="text-start">
+                                                                    <div class="d-flex align-items-center justify-content-start gap-2 mx-auto" style="width: 100%; max-width: 175px;">
+                                                                        <div class="cart-thumb-wrap" style="width: 36px; height: 36px;">
+                                                                            <c:if test="${discPct > 0}">
+                                                                                <span class="cart-discount-pill">-<fmt:formatNumber value="${discPct}" maxFractionDigits="0"/>%</span>
+                                                                            </c:if>
+                                                                            <c:choose>
+                                                                                <c:when test="${not empty d.sanPhamChiTiet.sanPham.hinhAnh}">
+                                                                                    <img src="${pageContext.request.contextPath}/uploads/products/${d.sanPhamChiTiet.sanPham.hinhAnh}"
+                                                                                         alt="${d.sanPhamChiTiet.sanPham.tenSP}"
+                                                                                         style="width: 36px; height: 36px; object-fit: cover; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                                                                </c:when>
+                                                                                <c:otherwise>
+                                                                                    <div class="d-inline-flex align-items-center justify-content-center rounded-2"
+                                                                                         style="width: 36px; height: 36px; background: #fef2f2; color: #dc2626;">
+                                                                                        <i class="bi bi-bag-fill" style="font-size: 14px;"></i>
+                                                                                    </div>
+                                                                                </c:otherwise>
+                                                                            </c:choose>
+                                                                        </div>
+                                                                        <div class="fw-semibold text-dark text-truncate text-start" style="line-height: 1.3; min-width: 0; flex: 1;" title="${d.sanPhamChiTiet.sanPham.tenSP}">
+                                                                            ${d.sanPhamChiTiet.sanPham.tenSP}
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                                <td class="text-center text-nowrap">${d.sanPhamChiTiet.mauSac.tenMau}</td>
+                                                                <td class="text-center text-nowrap">${d.sanPhamChiTiet.kichCo.tenKichCo}</td>
+                                                                <td class="text-center">
+                                                                    <form action="${posUrl}" method="post" class="m-0 d-inline-block" onsubmit="return validateCartQtyForm(this)">
+                                                                        <input type="hidden" name="action" value="update_quantity">
+                                                                        <input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
+                                                                        <input type="hidden" name="spctId" value="${d.sanPhamChiTiet.spctID}">
+                                                                        <div class="qty-stepper">
+                                                                            <button type="button" onclick="adjustCartQty(this, -1)" title="Giảm số lượng">−</button>
+                                                                            <input type="number" name="quantity" value="${d.soLuong}" min="1" max="${d.sanPhamChiTiet.soLuongTon + d.soLuong}" data-prev="${d.soLuong}" onchange="validateAndSubmitCartQty(this)">
+                                                                            <button type="button" onclick="adjustCartQty(this, 1)" title="Tăng số lượng">+</button>
+                                                                        </div>
+                                                                    </form>
+                                                                </td>
+                                                                <td class="text-center text-nowrap">
+                                                                    <div class="fw-bold" style="color: #dc2626; font-size: 12.5px; line-height: 1.3;">
+                                                                        <fmt:formatNumber value="${finalUnitPrice}" type="number" maxFractionDigits="0"/> ₫
+                                                                    </div>
+                                                                    <c:if test="${discPct > 0}">
+                                                                        <div class="text-muted text-decoration-line-through" style="font-size: 11px; line-height: 1.2;">
+                                                                            <fmt:formatNumber value="${origUnitPrice}" type="number" maxFractionDigits="0"/> ₫
+                                                                        </div>
+                                                                    </c:if>
+                                                                </td>
+                                                                <td class="text-center text-nowrap">
+                                                                    <div class="d-inline-flex align-items-center gap-1">
+                                                                        <button type="button" class="btn-cart-edit-circle"
+                                                                                onclick="openEditCartItemModal(${d.sanPhamChiTiet.spctID}, '${fn:escapeXml(d.sanPhamChiTiet.sanPham.tenSP)}', '${fn:escapeXml(d.sanPhamChiTiet.mauSac.tenMau)}', '${fn:escapeXml(d.sanPhamChiTiet.kichCo.tenKichCo)}', ${d.soLuong}, ${d.sanPhamChiTiet.soLuongTon + d.soLuong})"
+                                                                                title="Sửa số lượng">
+                                                                            <i class="bi bi-pencil"></i>
+                                                                        </button>
+                                                                        <form action="${posUrl}" method="post" class="m-0 d-inline-block" onsubmit="return confirm('Xóa sản phẩm này khỏi giỏ?');">
+                                                                            <input type="hidden" name="action" value="remove_product">
+                                                                            <input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
+                                                                            <input type="hidden" name="spctId" value="${d.sanPhamChiTiet.spctID}">
+                                                                            <button type="submit" class="btn-cart-del-icon" title="Xóa khỏi giỏ">
+                                                                                <i class="bi bi-trash"></i>
+                                                                            </button>
+                                                                        </form>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        </c:forEach>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <div class="h-100 d-flex flex-column align-items-center justify-content-center text-center py-5 text-muted">
+                                                <i class="bi bi-cart3 mb-2" style="font-size: 40px; color: #d1d5db;"></i>
+                                                <div class="fw-semibold text-secondary" style="font-size: 14px;">Giỏ hàng đang trống</div>
+                                            </div>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- ================= CỘT 2: BÊN PHẢI (BẢNG GIAO DỊCH THANH TOÁN) ================= -->
-                    <div class="col-12 col-xl-5 h-100">
+                    <!-- ================= CỘT PHẢI (KHÁCH HÀNG & THÔNG TIN ĐƠN HÀNG) ================= -->
+                    <div class="col-12 col-xl-4 h-100">
                         <div class="right-panel">
-                            <!-- CHỌN KHÁCH HÀNG & PHIẾU GIẢM GIÁ (COMPACT) -->
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-body p-2">
-                                    <div class="row g-2">
-                                        <div class="col-7">
-                                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                                <label class="form-label small fw-bold mb-0" style="font-size: 11px;">Khách hàng:</label>
-                                                <button class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 11px;" data-bs-toggle="modal" data-bs-target="#quickAddCustModal">+ Thêm nhanh</button>
-                                            </div>
-                                            <form action="${posUrl}" method="post" class="m-0" id="posCustomerForm">
-                                                <input type="hidden" name="action" value="select_customer"><input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}"><input type="hidden" name="paymentMode" id="posCustomerPaymentMode" value="${param.mode}">
-                                                <select name="customerId" class="form-select form-select-sm py-0" style="height: 28px; font-size: 11px;" onchange="submitPosCustomerForm(this)">
-                                                    <option value="">-- Khách lẻ (Vãng lai) --</option>
-                                                    <c:forEach items="${customers}" var="c">
-                                                        <option value="${c.khachHangID}" ${currentInvoice.khachHang.khachHangID == c.khachHangID ? 'selected' : ''}>${c.hoTen} - ${c.soDienThoai}</option>
-                                                    </c:forEach>
-                                                </select>
-                                            </form>
-                                        </div>
-                                        <div class="col-5">
-                                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                                <label class="form-label small fw-bold mb-0" style="font-size: 11px;">Mã giảm giá:</label>
-                                                <c:if test="${not empty availableVouchers}">
-                                                    <div class="dropdown">
-                                                        <button class="btn btn-link btn-sm p-0 text-decoration-none dropdown-toggle fw-bold" type="button" data-bs-toggle="dropdown" style="font-size: 10px; color: #e11d48;">
-                                                            <i class="bi bi-fire me-1"></i>Mã theo mùa (${availableVouchers.size()})
-                                                        </button>
-                                                        <ul class="dropdown-menu dropdown-menu-end shadow" style="font-size: 11px; max-height: 220px; overflow-y: auto; min-width: 260px;">
-                                                            <li class="dropdown-header py-1 text-uppercase fw-bold" style="font-size: 10px;">Chiến dịch áp dụng được:</li>
-                                                            <c:forEach items="${availableVouchers}" var="av">
-                                                                <li>
-                                                                    <a class="dropdown-item py-1 d-flex justify-content-between align-items-center" href="javascript:void(0)" onclick="selectPosVoucher('${av.maPhieu}')">
-                                                                        <div class="text-truncate me-2">
-                                                                            <strong class="font-monospace text-primary">${av.maPhieu}</strong>
-                                                                            <div class="text-muted" style="font-size: 10px;">${av.tenPhieu}</div>
-                                                                        </div>
-                                                                        <span class="badge bg-danger">
-                                                                            <c:choose>
-                                                                                <c:when test="${av.loaiGiam == 'PERCENT'}">-${av.giaTriGiam}%</c:when>
-                                                                                <c:otherwise>-<fmt:formatNumber value="${av.giaTriGiam}" type="number"/>₫</c:otherwise>
-                                                                            </c:choose>
-                                                                        </span>
-                                                                    </a>
-                                                                </li>
-                                                            </c:forEach>
-                                                        </ul>
+                            <!-- CARD 1: KHÁCH HÀNG (GÕ TÌM TRỰC TIẾP 2 DÒNG, MẶC ĐỊNH KHÁCH HÀNG VÃNG LAI) -->
+                            <div class="pos-card px-3 py-2">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold text-dark" style="font-size: 14px;">Khách hàng</span>
+                                    <c:if test="${empty currentInvoice.khachHang}">
+                                        <span class="badge rounded-pill" style="background: #f3f4f6; color: #6b7280; font-size: 10.5px; font-weight: 500;">Mặc định: Vãng lai</span>
+                                    </c:if>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <form action="${posUrl}" method="post" class="m-0 pos-cust-combobox" id="posCustomerForm">
+                                        <input type="hidden" name="action" value="select_customer">
+                                        <input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
+                                        <input type="hidden" name="paymentMode" id="posCustomerPaymentMode" value="${param.mode}">
+                                        <input type="hidden" name="customerId" id="posCustomerIdInput" value="${not empty currentInvoice.khachHang ? currentInvoice.khachHang.khachHangID : ''}">
+
+                                        <input type="text"
+                                               id="posCustomerSearchInput"
+                                               class="pos-cust-input"
+                                               autocomplete="off"
+                                               placeholder="Nhập tên hoặc số điện thoại khách hàng"
+                                               value="<c:if test='${not empty currentInvoice.khachHang}'>${fn:escapeXml(currentInvoice.khachHang.hoTen)}<c:if test='${not empty currentInvoice.khachHang.soDienThoai}'> - ${fn:escapeXml(currentInvoice.khachHang.soDienThoai)}</c:if></c:if>"
+                                               data-saved-label="<c:if test='${not empty currentInvoice.khachHang}'>${fn:escapeXml(currentInvoice.khachHang.hoTen)}<c:if test='${not empty currentInvoice.khachHang.soDienThoai}'> - ${fn:escapeXml(currentInvoice.khachHang.soDienThoai)}</c:if></c:if>">
+
+                                        <c:if test="${not empty currentInvoice.khachHang}">
+                                            <button type="button" id="posCustClearBtn" class="pos-cust-clear-btn" onclick="selectPosCustomer('')" title="Bỏ chọn khách hàng">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </c:if>
+
+                                        <div id="posCustomerDropdown" class="pos-cust-dropdown">
+                                            <c:forEach items="${customers}" var="c">
+                                                <div class="pos-cust-option ${currentInvoice.khachHang.khachHangID == c.khachHangID ? 'selected' : ''}"
+                                                     data-id="${c.khachHangID}"
+                                                     data-search="${fn:escapeXml(c.hoTen)} ${fn:escapeXml(c.soDienThoai)} ${fn:escapeXml(c.email)}"
+                                                     onmousedown="event.preventDefault(); selectPosCustomer('${c.khachHangID}');">
+                                                    <div class="pos-cust-option-name">${c.hoTen}</div>
+                                                    <div class="pos-cust-option-sub">
+                                                        <c:choose>
+                                                            <c:when test="${not empty c.soDienThoai and not empty c.email}">${c.soDienThoai} - ${c.email}</c:when>
+                                                            <c:when test="${not empty c.soDienThoai}">${c.soDienThoai}</c:when>
+                                                            <c:when test="${not empty c.email}">${c.email}</c:when>
+                                                            <c:otherwise>Chưa cập nhật SĐT / Email</c:otherwise>
+                                                        </c:choose>
                                                     </div>
-                                                </c:if>
+                                                </div>
+                                            </c:forEach>
+                                            <div id="posCustEmptyMsg" class="pos-cust-empty d-none">
+                                                Không tìm thấy khách hàng phù hợp
                                             </div>
-                                            <form action="${posUrl}" method="post" class="d-flex gap-1 m-0" id="posVoucherForm">
-                                                <input type="hidden" name="action" value="apply_voucher"><input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}"><input type="hidden" name="paymentMode" id="posVoucherPaymentMode" value="${param.mode}">
-                                                <input type="text" name="voucherCode" id="posVoucherInput" class="form-control form-control-sm text-uppercase py-0" style="height: 28px; font-size: 11px;" placeholder="Voucher..." value="${currentInvoice.phieuGiamGia.maPhieu}">
-                                                <button class="btn btn-sm btn-outline-primary py-0 px-2" style="height: 28px; font-size: 11px;">Áp</button>
-                                                <c:if test="${not empty currentInvoice.phieuGiamGia}">
-                                                    <button formaction="${posUrl}" formmethod="post" name="action" value="remove_voucher" class="btn btn-sm btn-outline-danger py-0 px-1" style="height: 28px;" title="Hủy"><i class="bi bi-x"></i></button>
-                                                </c:if>
-                                            </form>
                                         </div>
-                                    </div>
+                                    </form>
+                                    <button type="button" class="btn-pos-add-cust" data-bs-toggle="modal" data-bs-target="#quickAddCustModal" title="Thêm nhanh khách hàng">
+                                        <i class="bi bi-plus-lg"></i>
+                                    </button>
                                 </div>
                             </div>
 
-                            <!-- BẢNG GIAO DỊCH THANH TOÁN (2 PHƯƠNG THỨC: TIỀN MẶT & QUÉT QR) -->
-                            <div class="card border-0 shadow-sm flex-grow-1">
-                                <div class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center">
-                                    <span class="fw-bold text-dark small"><i class="bi bi-wallet2 me-1"></i> Bảng thanh toán hóa đơn</span>
-                                    <div class="form-check form-switch m-0" title="Bật nếu khách muốn chia nhỏ thanh toán">
-                                        <input class="form-check-input" type="checkbox" id="splitPaySwitch" onchange="toggleSplitPaymentMode()">
-                                        <label class="form-check-label small fw-bold text-primary" style="font-size: 11px;" for="splitPaySwitch">Chia nhỏ TT</label>
-                                    </div>
+                            <!-- CARD 2: THÔNG TIN ĐƠN HÀNG & THANH TOÁN -->
+                            <div class="pos-card p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="fw-bold text-dark mb-0" style="font-size: 14px;">Thông tin đơn hàng</h6>
                                 </div>
-                                <div class="card-body p-2">
-                                    <!-- TỔNG KẾT TIỀN HÓA ĐƠN -->
-                                    <div class="bg-light p-2 rounded mb-2 small" style="font-size: 12px;">
-                                        <div class="d-flex justify-content-between mb-1">
-                                            <span class="text-muted">Tiền hàng:</span>
-                                            <span class="fw-bold"><fmt:formatNumber value="${currentInvoice.tienHang}" type="currency" currencySymbol="₫"/></span>
+
+                                <!-- KHỐI VOUCHER TỰ ĐỘNG (ÁP DỤNG VOUCHER CÓ LỢI NHẤT CHO KHÁCH HÀNG) -->
+                                <c:choose>
+                                    <c:when test="${not empty currentInvoice.phieuGiamGia}">
+                                        <div class="pos-voucher-active mb-2">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <span class="fw-semibold text-success" style="font-size: 12px;">
+                                                    <i class="bi bi-check-circle me-1"></i>Đang áp dụng voucher tốt nhất
+                                                </span>
+                                                <form action="${posUrl}" method="post" class="m-0" onsubmit="syncVoucherFormMode(this)">
+                                                    <input type="hidden" name="action" value="remove_voucher">
+                                                    <input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
+                                                    <input type="hidden" name="paymentMode" value="${param.mode}">
+                                                    <button type="submit" class="btn btn-sm p-0 border-0 text-success" title="Không dùng voucher này">
+                                                        <i class="bi bi-x-lg" style="font-size: 12px;"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="font-monospace text-dark" style="font-size: 12.5px;">${currentInvoice.phieuGiamGia.maPhieu}</strong>
+                                                <span class="badge" style="background: #d1fae5; color: #059669; font-size: 10.5px;">
+                                                    <c:choose>
+                                                        <c:when test="${currentInvoice.phieuGiamGia.loaiGiam == 'PERCENT'}"><fmt:formatNumber value="${currentInvoice.phieuGiamGia.giaTriGiam}" maxFractionDigits="0"/>%</c:when>
+                                                        <c:otherwise>-<fmt:formatNumber value="${currentInvoice.phieuGiamGia.giaTriGiam}" type="number" maxFractionDigits="0"/>₫</c:otherwise>
+                                                    </c:choose>
+                                                </span>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center" style="font-size: 11.5px;">
+                                                <span class="text-muted">Giá trị giảm:</span>
+                                                <strong class="text-success">-<fmt:formatNumber value="${currentInvoice.tienGiam}" type="number" maxFractionDigits="0"/> ₫</strong>
+                                            </div>
                                         </div>
-                                        <div class="d-flex justify-content-between mb-1">
-                                            <span class="text-muted">Giảm voucher:</span>
-                                            <span class="text-success fw-bold">- <fmt:formatNumber value="${currentInvoice.tienGiam}" type="currency" currencySymbol="₫"/></span>
+                                    </c:when>
+                                    <c:when test="${not empty invoiceDetails and not empty bestAvailableVoucher}">
+                                        <form action="${posUrl}" method="post" class="m-0 mb-2" onsubmit="syncVoucherFormMode(this)">
+                                            <input type="hidden" name="action" value="apply_best_voucher">
+                                            <input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
+                                            <input type="hidden" name="paymentMode" value="${param.mode}">
+                                            <button type="submit" class="btn btn-sm w-100 d-flex justify-content-between align-items-center px-3 py-2"
+                                                    style="background: #f0fdf4; border: 1px dashed #86efac; color: #15803d; border-radius: 10px; font-size: 12px;">
+                                                <span><i class="bi bi-stars me-1"></i>Áp dụng voucher tốt nhất: <strong>${bestAvailableVoucher.maPhieu}</strong></span>
+                                                <span class="fw-bold">-<fmt:formatNumber value="${bestAvailableDiscount}" type="number" maxFractionDigits="0"/> ₫</span>
+                                            </button>
+                                        </form>
+                                    </c:when>
+                                </c:choose>
+
+                                <!-- TỔNG KẾT TIỀN HÓA ĐƠN (CHỈ HIỆN KHI ĐÃ CÓ SẢN PHẨM TRONG ĐƠN) -->
+                                <c:if test="${not empty invoiceDetails}">
+                                    <div class="mb-2 pb-2 border-bottom" style="font-size: 12.5px;">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="text-muted">Tổng tiền hàng (${fn:length(invoiceDetails)} sản phẩm):</span>
+                                            <span class="fw-semibold text-dark text-nowrap"><fmt:formatNumber value="${currentInvoice.tienHang}" type="number"/> ₫</span>
                                         </div>
-                                        <div class="d-flex justify-content-between pt-1 border-top fs-5 fw-bold">
-                                            <span>TỔNG CỘNG:</span>
-                                            <span class="text-danger"><fmt:formatNumber value="${currentInvoice.tongTien}" type="currency" currencySymbol="₫"/></span>
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="text-muted">Tiền giảm</span>
+                                            <span class="text-success fw-semibold text-nowrap">-<fmt:formatNumber value="${currentInvoice.tienGiam}" type="number"/> ₫</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center pt-1 border-top">
+                                            <span class="fw-bold text-dark" style="font-size: 13.5px;">Khách cần trả</span>
+                                            <span class="fw-bold text-dark text-nowrap" style="font-size: 16px;"><fmt:formatNumber value="${currentInvoice.tongTien}" type="number"/> ₫</span>
                                         </div>
                                         <c:if test="${not empty currentPayments}">
-                                            <div class="d-flex justify-content-between pt-1 border-top text-success fw-bold">
+                                            <div class="d-flex justify-content-between pt-1 mt-1 border-top text-success fw-semibold" style="font-size: 12px;">
                                                 <span>Đã thanh toán:</span>
-                                                <span><fmt:formatNumber value="${totalPaid}" type="currency" currencySymbol="₫"/></span>
+                                                <span><fmt:formatNumber value="${totalPaid}" type="number"/> ₫</span>
                                             </div>
-                                            <div class="d-flex justify-content-between text-danger fw-bold">
-                                                <span>Số tiền còn thiếu:</span>
-                                                <span><fmt:formatNumber value="${remainingAmount}" type="currency" currencySymbol="₫"/></span>
+                                            <div class="d-flex justify-content-between text-danger fw-bold" style="font-size: 12px;">
+                                                <span>Còn thiếu:</span>
+                                                <span><fmt:formatNumber value="${remainingAmount}" type="number"/> ₫</span>
                                             </div>
                                         </c:if>
                                     </div>
+                                </c:if>
 
-                                    <!-- KHỐI CHIA NHỎ THANH TOÁN (SPLIT PAYMENT) -->
-                                    <div id="splitAmountBox" class="p-2 border rounded mb-2 bg-white d-none">
-                                        <label class="form-label small fw-bold text-primary mb-1" style="font-size: 11px;">
-                                            <i class="bi bi-pie-chart me-1"></i> Số tiền giao dịch đợt này (VNĐ):
+                                <!-- SCRIPT CHỐNG CHỚP/NHẢY CHẾ ĐỘ THANH TOÁN -->
+                                <script id="earlyModeScript">
+                                    (function() {
+                                        try {
+                                            const invId = '${currentInvoice != null ? currentInvoice.hoaDonID : ""}';
+                                            const urlParams = new URLSearchParams(window.location.search);
+                                            const urlMode = urlParams.get('mode');
+                                            const savedMode = urlMode
+                                                              || (invId && sessionStorage.getItem('pos_active_payment_mode_' + invId))
+                                                              || sessionStorage.getItem('pos_active_payment_mode')
+                                                              || 'CASH';
+                                            window.earlyMode = savedMode;
+                                            if (savedMode === 'QR' || savedMode === 'COMBO') {
+                                                document.write('<style id="earlyModeStyle">' +
+                                                    '#cashBox { display: none !important; }' +
+                                                    '#qrBox { display: ' + (savedMode === 'QR' ? 'block' : 'none') + ' !important; }' +
+                                                    '#comboPaymentBox { display: ' + (savedMode === 'COMBO' ? 'block' : 'none') + ' !important; }' +
+                                                '</style>');
+                                            }
+                                        } catch(e) {}
+                                    })();
+                                </script>
+
+                                <!-- HÌNH THỨC THANH TOÁN (3 RADIO BUTTON NGANG NHƯ ẢNH MẪU) -->
+                                <div class="mb-2">
+                                    <div class="text-muted mb-1" style="font-size: 12px; font-weight: 500;">Hình thức thanh toán</div>
+                                    <div class="pos-radio-group">
+                                        <label class="pos-radio-option" for="radioCash">
+                                            <input type="radio" name="posPayMode" id="radioCash" value="CASH" checked onchange="setMode('CASH')">
+                                            <span>Tiền mặt</span>
                                         </label>
-                                        <input type="number" id="splitPayInput" class="form-control form-control-sm fw-bold text-end"
-                                               value="${remainingAmount.longValue()}" max="${remainingAmount.longValue()}"
-                                               oninput="syncPaymentAmount()">
+                                        <label class="pos-radio-option" for="radioQr">
+                                            <input type="radio" name="posPayMode" id="radioQr" value="QR" onchange="setMode('QR', true)">
+                                            <span>Chuyển khoản</span>
+                                        </label>
+                                        <label class="pos-radio-option" for="radioCombo">
+                                            <input type="radio" name="posPayMode" id="radioCombo" value="COMBO" onchange="setMode('COMBO')">
+                                            <span>Kết hợp</span>
+                                        </label>
                                     </div>
+                                </div>
 
-                                    <!-- SCRIPT CHỐNG CHỚP/NHẢY TAB THANH TOÁN (EARLY CSS) -->
-                                    <script id="earlyModeScript">
-                                        (function() {
-                                            try {
-                                                const invId = '${currentInvoice != null ? currentInvoice.hoaDonID : ""}';
-                                                const urlParams = new URLSearchParams(window.location.search);
-                                                const urlMode = urlParams.get('mode');
-                                                const savedMode = urlMode 
-                                                                  || (invId && sessionStorage.getItem('pos_active_payment_mode_' + invId)) 
-                                                                  || sessionStorage.getItem('pos_active_payment_mode') 
-                                                                  || 'CASH';
-                                                window.earlyMode = savedMode;
-                                                if (savedMode === 'QR' || savedMode === 'COMBO') {
-                                                    document.write('<style id="earlyModeStyle">' +
-                                                        '#cashBox { display: none !important; }' +
-                                                        '#qrBox { display: ' + (savedMode === 'QR' ? 'block' : 'none') + ' !important; }' +
-                                                        '#comboPaymentBox { display: ' + (savedMode === 'COMBO' ? 'block' : 'none') + ' !important; }' +
-                                                        '#tabCash { background-color: transparent !important; color: #198754 !important; border-color: #198754 !important; }' +
-                                                        (savedMode === 'QR' ? '#tabQr { background-color: #6f42c1 !important; color: #fff !important; border-color: #6f42c1 !important; }' : '') +
-                                                        (savedMode === 'COMBO' ? '#tabCombo { background-color: #0d6efd !important; color: #fff !important; border-color: #0d6efd !important; }' : '') +
-                                                    '</style>');
-                                                }
-                                            } catch(e) {}
-                                        })();
-                                    </script>
-
-                                    <!-- 3 TAB PHƯƠNG THỨC THANH TOÁN: TIỀN MẶT, QUÉT MÃ QR, KẾT HỢP (TIỀN MẶT + QR) -->
-                                    <div class="row g-1 mb-2">
-                                        <div class="col-4">
-                                            <button type="button" id="tabCash" class="btn btn-success w-100 method-tab-btn active text-white py-2" onclick="setMode('CASH')" style="font-size: 11px; border-color: #198754;">
-                                                <i class="bi bi-cash-stack me-1"></i> Tiền mặt
-                                            </button>
-                                        </div>
-                                        <div class="col-4">
-                                            <button type="button" id="tabQr" class="btn btn-outline-secondary w-100 method-tab-btn py-2" style="color: #6f42c1; border-color: #6f42c1; font-size: 11px;" onclick="setMode('QR')">
-                                                <i class="bi bi-qr-code-scan me-1"></i> Quét QR
-                                            </button>
-                                        </div>
-                                        <div class="col-4">
-                                            <button type="button" id="tabCombo" class="btn btn-outline-primary w-100 method-tab-btn py-2" onclick="setMode('COMBO')" style="font-size: 11px; color: #0d6efd; border-color: #0d6efd;">
-                                                <i class="bi bi-layers-half me-1"></i> Kết hợp
-                                            </button>
-                                        </div>
+                                <!-- ================= 1. KHỐI TIỀN MẶT (PT01) ================= -->
+                                <div id="cashBox" class="mb-2">
+                                    <label class="form-label text-muted mb-1" style="font-size: 12px;">Khách thanh toán</label>
+                                    <input type="number" id="cashInput" class="form-control fw-semibold mb-2"
+                                           style="height: 35px; border-radius: 9px; font-size: 13.5px;"
+                                           placeholder="Nhập số tiền khách đưa"
+                                           value="${remainingAmount.longValue()}" oninput="calcChange()">
+                                    <div class="d-flex flex-wrap gap-1 mb-2">
+                                        <button type="button" class="btn-quick-cash" onclick="setExactCash()">Đúng tiền</button>
+                                        <button type="button" class="btn-quick-cash" onclick="addCash(100000)">+100k</button>
+                                        <button type="button" class="btn-quick-cash" onclick="addCash(200000)">+200k</button>
+                                        <button type="button" class="btn-quick-cash" onclick="setCashVal(500000)">500k</button>
+                                        <button type="button" class="btn-quick-cash" onclick="setCashVal(1000000)">1Tr</button>
+                                        <button type="button" class="btn-quick-cash" onclick="setCashVal(2000000)">2Tr</button>
                                     </div>
-
-                                    <!-- ================= 1. KHỐI TIỀN MẶT (PT01) ================= -->
-                                    <div id="cashBox" class="p-2 box-cash mb-2">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <span class="fw-bold text-success small"><i class="bi bi-cash me-1"></i> TIỀN MẶT</span>
-                                            <span class="badge bg-success" style="font-size: 9px;">Tính tiền thừa tự động</span>
-                                        </div>
-                                        <label class="form-label small fw-bold text-secondary mb-1" style="font-size: 11px;">Tiền khách đưa (VNĐ):</label>
-                                        <input type="number" id="cashInput" class="form-control form-control-lg fw-bold text-end mb-1 py-1"
-                                               value="${remainingAmount.longValue()}" oninput="calcChange()">
-                                        <div class="d-flex flex-wrap gap-1 mb-2">
-                                            <button type="button" class="btn btn-outline-secondary btn-quick-cash" onclick="setExactCash()">Đúng số tiền</button>
-                                            <button type="button" class="btn btn-outline-secondary btn-quick-cash" onclick="addCash(100000)">+100k</button>
-                                            <button type="button" class="btn btn-outline-secondary btn-quick-cash" onclick="addCash(200000)">+200k</button>
-                                            <button type="button" class="btn btn-outline-secondary btn-quick-cash" onclick="addCash(500000)">+500k</button>
-                                            <button type="button" class="btn btn-outline-primary btn-quick-cash" onclick="setCashVal(500000)">500k</button>
-                                            <button type="button" class="btn btn-outline-primary btn-quick-cash" onclick="setCashVal(1000000)">1 Triệu</button>
-                                            <button type="button" class="btn btn-outline-primary btn-quick-cash" onclick="setCashVal(2000000)">2 Triệu</button>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center bg-white p-2 rounded small border">
-                                            <span class="text-secondary fw-bold" style="font-size: 11px;">Tiền thừa trả khách:</span>
-                                            <span class="fw-bold fs-6 text-success" id="changeText">0 ₫</span>
-                                        </div>
+                                    <div class="d-flex justify-content-between align-items-center pt-1 border-top" style="font-size: 12.5px;">
+                                        <span class="text-muted">Tiền thừa trả khách</span>
+                                        <span class="fw-bold text-dark" id="changeText">0 ₫</span>
                                     </div>
+                                </div>
 
-                                    <!-- ================= 2. KHỐI QUÉT MÃ QR (QR - VIETQR) ================= -->
-                                    <c:set var="bankBin" value="970436"/>
-                                    <c:set var="bankShort" value="VCB"/>
-                                    <c:set var="bankAccNo" value="9374103939"/>
-                                    <c:set var="bankAccName" value="PHAN NGOC TRUNG"/>
-                                    <c:set var="bankFullName" value="Vietcombank (Ngân hàng TMCP Ngoại thương Việt Nam)"/>
+                                <!-- ================= 2. KHỐI QUÉT MÃ QR (QR - VIETQR) ================= -->
+                                <c:set var="bankBin" value="970436"/>
+                                <c:set var="bankShort" value="VCB"/>
+                                <c:set var="bankAccNo" value="9374103939"/>
+                                <c:set var="bankAccName" value="PHAN NGOC TRUNG"/>
+                                <c:set var="bankFullName" value="Vietcombank (Ngân hàng TMCP Ngoại thương Việt Nam)"/>
 
-                                    <c:if test="${not empty bankAccountNo}">
-                                        <c:set var="bankAccNo" value="${bankAccountNo}"/>
-                                    </c:if>
-                                    <c:if test="${not empty bankAccountName}">
-                                        <c:set var="bankAccName" value="${bankAccountName}"/>
-                                    </c:if>
-                                    <c:if test="${not empty bankName}">
-                                        <c:set var="bankFullName" value="${bankName}"/>
-                                    </c:if>
-                                    <c:if test="${not empty bankShortName}">
-                                        <c:set var="bankShort" value="${bankShortName}"/>
-                                    </c:if>
-                                    <c:choose>
-                                        <c:when test="${bankShort eq 'VCB' || bankShort eq 'VIETCOMBANK'}"><c:set var="bankBin" value="970436"/></c:when>
-                                        <c:when test="${bankShort eq 'MB' || bankShort eq 'MBBANK'}"><c:set var="bankBin" value="970422"/></c:when>
-                                        <c:when test="${bankShort eq 'TCB' || bankShort eq 'TECHCOMBANK'}"><c:set var="bankBin" value="970407"/></c:when>
-                                        <c:when test="${bankShort eq 'CTG' || bankShort eq 'VIETINBANK'}"><c:set var="bankBin" value="970415"/></c:when>
-                                        <c:when test="${bankShort eq 'BIDV'}"><c:set var="bankBin" value="970418"/></c:when>
-                                        <c:otherwise><c:set var="bankBin" value="970436"/></c:otherwise>
-                                    </c:choose>
+                                <c:if test="${not empty bankAccountNo}"><c:set var="bankAccNo" value="${bankAccountNo}"/></c:if>
+                                <c:if test="${not empty bankAccountName}"><c:set var="bankAccName" value="${bankAccountName}"/></c:if>
+                                <c:if test="${not empty bankName}"><c:set var="bankFullName" value="${bankName}"/></c:if>
+                                <c:if test="${not empty bankShortName}"><c:set var="bankShort" value="${bankShortName}"/></c:if>
+                                <c:choose>
+                                    <c:when test="${bankShort eq 'VCB' || bankShort eq 'VIETCOMBANK'}"><c:set var="bankBin" value="970436"/></c:when>
+                                    <c:when test="${bankShort eq 'MB' || bankShort eq 'MBBANK'}"><c:set var="bankBin" value="970422"/></c:when>
+                                    <c:when test="${bankShort eq 'TCB' || bankShort eq 'TECHCOMBANK'}"><c:set var="bankBin" value="970407"/></c:when>
+                                    <c:when test="${bankShort eq 'CTG' || bankShort eq 'VIETINBANK'}"><c:set var="bankBin" value="970415"/></c:when>
+                                    <c:when test="${bankShort eq 'BIDV'}"><c:set var="bankBin" value="970418"/></c:when>
+                                    <c:otherwise><c:set var="bankBin" value="970436"/></c:otherwise>
+                                </c:choose>
 
-                                    <c:set var="qrFinalAmount" value="${remainingAmount.longValue() > 0 ? remainingAmount.longValue() : currentInvoice.tongTien.longValue()}"/>
-                                    <c:set var="resolvedQrUrl" value="https://img.vietqr.io/image/${bankBin}-${bankAccNo}-qr_only.png?amount=${qrFinalAmount}&addInfo=${currentInvoice.maHoaDon}&accountName=PHAN%20NGOC%20TRUNG"/>
+                                <c:set var="qrFinalAmount" value="${remainingAmount.longValue() > 0 ? remainingAmount.longValue() : currentInvoice.tongTien.longValue()}"/>
 
-                                    <div id="qrBox" class="p-3 box-qr mb-2 d-none">
-                                        <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom" style="border-color: rgba(111,66,193,0.15) !important;">
-                                            <span class="fw-bold small d-flex align-items-center" style="color: #6f42c1; font-size: 12px;">
-                                                <i class="bi bi-qr-code-scan me-1 fs-6"></i> QUÉT MÃ THANH TOÁN VIETQR
-                                            </span>
-                                            <span class="badge border" style="font-size: 10px; background-color: #ede9fe; color: #6f42c1; border-color: #ddd6fe !important;">
-                                                <i class="bi bi-lightning-charge-fill me-1 text-warning"></i>Tự động điền tiền
-                                            </span>
+                                <div id="qrBox" class="mb-2 d-none">
+                                    <c:if test="${not empty invoiceDetails}">
+                                        <div class="d-flex align-items-center justify-content-between px-3 py-2 rounded-3 mb-2"
+                                             style="background: #fff8f8; border: 1px solid #fecaca; font-size: 12.5px;">
+                                            <span class="text-muted">Số tiền chuyển khoản</span>
+                                            <strong class="text-danger" id="qrAmountDisplay">
+                                                <fmt:formatNumber value="${remainingAmount}" type="number"/> ₫
+                                            </strong>
                                         </div>
-
-                                        <div class="row g-2 align-items-center mb-2">
-                                            <!-- CỘT TRÁI: KHUNG MÃ QR SẮC NÉT (140x140) -->
-                                            <div class="col-auto">
-                                                <div class="qr-code-wrapper p-2 rounded-3 text-center d-flex align-items-center justify-content-center" style="width: 140px; height: 140px;">
-                                                    <img id="vietQrImg" src="${resolvedQrUrl}"
-                                                         alt="VietQR Code" style="width: 124px; height: 124px; object-fit: contain; display: block;"
-                                                         onerror="this.onerror=null; this.src='https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(buildClientVietQrEmvCo('${bankBin}', '${bankAccNo}', ${qrFinalAmount}, '${currentInvoice.maHoaDon}'));">
-                                                </div>
-                                                <div class="text-center mt-1 fw-bold" style="font-size: 10px; color: #6f42c1;">
-                                                    <i class="bi bi-phone me-1"></i>Quét bằng App Ngân hàng
-                                                </div>
-                                            </div>
-
-                                            <!-- CỘT PHẢI: CHI TIẾT CHUYỂN KHOẢN & COPY TIỆN DỤNG -->
-                                            <div class="col">
-                                                <div class="bg-white p-2 rounded-3 border shadow-sm" style="font-size: 11px;">
-                                                    <div class="d-flex align-items-center justify-content-between mb-1 pb-1 border-bottom">
-                                                        <span class="badge bg-primary text-white" style="font-size: 10px; font-weight: 700;">${bankShort}</span>
-                                                        <span class="text-muted text-truncate" style="font-size: 10px; max-width: 110px;">${bankFullName}</span>
-                                                    </div>
-                                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                                        <span class="text-secondary">STK:</span>
-                                                        <div class="d-flex align-items-center gap-1">
-                                                            <strong class="text-dark font-monospace" style="font-size: 12px;">${bankAccNo}</strong>
-                                                            <button type="button" class="btn btn-outline-secondary btn-sm p-0 px-1 border-0 text-primary" style="font-size: 11px;"
-                                                                    onclick="copyText('${bankAccNo}', 'Đã sao chép Số tài khoản!')" title="Sao chép STK">
-                                                                <i class="bi bi-copy"></i>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                                        <span class="text-secondary">Chủ TK:</span>
-                                                        <strong class="text-dark font-monospace text-uppercase" style="font-size: 11px;">${bankAccName}</strong>
-                                                    </div>
-                                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                                        <span class="text-secondary">Số tiền:</span>
-                                                        <strong class="text-danger fs-6" id="qrAmountDisplay">
-                                                            <fmt:formatNumber value="${remainingAmount}" type="currency" currencySymbol="₫"/>
-                                                        </strong>
-                                                    </div>
-                                                    <div class="d-flex align-items-center justify-content-between">
-                                                        <span class="text-secondary">Nội dung:</span>
-                                                        <div class="d-flex align-items-center gap-1">
-                                                            <strong class="text-primary font-monospace" style="font-size: 11px;">${currentInvoice.maHoaDon}</strong>
-                                                            <button type="button" class="btn btn-outline-primary btn-sm p-0 px-1 border-0" style="font-size: 11px;"
-                                                                    onclick="copyText('${currentInvoice.maHoaDon}', 'Đã sao chép Nội dung CK!')" title="Sao chép Nội dung">
-                                                                <i class="bi bi-copy"></i>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- KHỐI XÁC NHẬN TÀI KHOẢN NGÂN HÀNG CHUYỂN TIỀN (ĐỐI SOÁT GIAO DỊCH THỰC TẾ) -->
-                                        <div class="p-2 rounded-3 bg-white border shadow-sm" style="font-size: 11px;">
-                                            <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
-                                                <span class="fw-bold text-dark"><i class="bi bi-shield-check text-success me-1"></i> Xác nhận tài khoản chuyển tiền:</span>
-                                                <span id="qrStatusBadge" class="badge bg-success text-white" style="font-size: 10px;">
-                                                    <i class="bi bi-check-circle-fill me-1"></i> Đã nhận tiền
-                                                </span>
-                                            </div>
-
-                                            <div class="row g-2 mb-2">
-                                                <div class="col-6">
-                                                    <label class="form-label text-muted mb-0" style="font-size: 10px;">Ngân hàng khách chuyển:</label>
-                                                    <select id="qrSenderBank" class="form-select form-select-sm py-0 px-2" style="font-size: 11px; height: 26px;">
-                                                        <option value="Vietcombank" selected>Vietcombank</option>
-                                                        <option value="Techcombank">Techcombank</option>
-                                                        <option value="MBBank">MBBank</option>
-                                                        <option value="VietinBank">VietinBank</option>
-                                                        <option value="BIDV">BIDV</option>
-                                                        <option value="ACB">ACB</option>
-                                                        <option value="VPBank">VPBank</option>
-                                                        <option value="TPBank">TPBank</option>
-                                                        <option value="Agribank">Agribank</option>
-                                                        <option value="MoMo">Ví MoMo</option>
-                                                        <option value="Khác">Ngân hàng khác</option>
-                                                    </select>
-                                                </div>
-                                                <div class="col-6">
-                                                    <label class="form-label text-muted mb-0" style="font-size: 10px;">Tên chủ tài khoản người gửi:</label>
-                                                    <input type="text" id="qrSenderName" class="form-control form-control-sm py-0 px-2 text-uppercase fw-bold"
-                                                           value="${not empty currentInvoice.khachHang ? currentInvoice.khachHang.hoTen : 'Khách lẻ'}"
-                                                           style="font-size: 11px; height: 26px;" placeholder="VD: NGUYEN VAN A">
-                                                </div>
-                                            </div>
-
-                                            <div class="row g-2 mb-2">
-                                                <div class="col-12">
-                                                    <label class="form-label text-muted mb-0" style="font-size: 10px;">Mã GD ngân hàng / Bút toán (FT...):</label>
-                                                    <div class="input-group input-group-sm">
-                                                        <span class="input-group-text py-0 px-2 bg-light text-secondary" style="font-size: 10px; height: 26px;">
-                                                            <i class="bi bi-hash"></i>
-                                                        </span>
-                                                        <input type="text" id="qrTxn" class="form-control form-control-sm py-0 font-monospace"
-                                                               style="font-size: 11px; height: 26px;" placeholder="Mã FT... trên bill khách gửi" value="FT${currentInvoice.maHoaDon}">
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="form-check form-switch pt-1 mb-0">
-                                                <input class="form-check-input" type="checkbox" id="qrCheckVerified" onchange="toggleQrVerification(this.checked)" checked>
-                                                <label class="form-check-label text-success fw-bold" for="qrCheckVerified" style="font-size: 10.5px; cursor: pointer;">
-                                                    <i class="bi bi-shield-fill-check me-1"></i> Đã nhận được biến động số dư (+<span id="qrVerifiedAmount"><fmt:formatNumber value="${remainingAmount}" type="currency" currencySymbol="₫"/></span>)
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- ================= 3. KHỐI THANH TOÁN KẾT HỢP (TIỀN MẶT + CHUYỂN KHOẢN QR) ================= -->
-                                    <div id="comboPaymentBox" class="p-2 mb-2 d-none" style="border: 2px solid #0d6efd; background: linear-gradient(180deg, #f0f4ff 0%, #ffffff 100%); border-radius: 10px; box-shadow: 0 2px 8px rgba(13,110,253,0.12);">
-                                        <!-- HEADER -->
-                                        <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
-                                            <span class="fw-bold text-primary" style="font-size:11px;"><i class="bi bi-layers-half me-1"></i> KẾT HỢP (TIỀN MẶT + QR)</span>
-                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:9px;">Tự động chia tiền</span>
-                                        </div>
-
-                                        <!-- LAYOUT 2 CỘT COMPACT -->
-                                        <div class="row g-2">
-                                            <!-- CỘT TRÁI: Tiền mặt -->
-                                            <div class="col-6">
-                                                <div class="p-1 rounded border h-100" style="background:#f0fdf4; border-color:#bbf7d0!important;">
-                                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                                        <span class="fw-bold text-success" style="font-size:10px;"><i class="bi bi-cash me-1"></i>1. Tiền mặt</span>
-                                                        <span class="badge bg-success-subtle text-success" style="font-size:8.5px;" id="comboCashBadge">50% đơn</span>
-                                                    </div>
-                                                    <input type="number" id="comboCashInput" class="form-control form-control-sm fw-bold text-end py-0 text-success mb-1" style="font-size:12px; height:28px;" value="0" oninput="calcCombo()">
-                                                    <div class="d-flex flex-wrap gap-1 mb-1">
-                                                        <button type="button" class="btn btn-outline-secondary py-0 px-1" style="font-size:9px;" onclick="setComboCashPercent(50)">50%Đơn</button>
-                                                        <button type="button" class="btn btn-outline-secondary py-0 px-1" style="font-size:9px;" onclick="setComboCashVal(100000)">100k</button>
-                                                        <button type="button" class="btn btn-outline-secondary py-0 px-1" style="font-size:9px;" onclick="setComboCashVal(200000)">200k</button>
-                                                        <button type="button" class="btn btn-outline-secondary py-0 px-1" style="font-size:9px;" onclick="setComboCashVal(500000)">500k</button>
-                                                        <button type="button" class="btn btn-outline-secondary py-0 px-1" style="font-size:9px;" onclick="setComboCashVal(1000000)">1Tr</button>
-                                                        <button type="button" class="btn btn-outline-secondary py-0 px-1" style="font-size:9px;" onclick="setComboCashVal(2000000)">2Tr</button>
-                                                    </div>
-                                                    <div class="d-flex justify-content-between" style="font-size:10px;">
-                                                        <span class="text-muted">Tiền thừa:</span>
-                                                        <strong class="text-success" id="comboCashChangeText">0 ₫</strong>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- CỘT PHẢI: QR -->
-                                            <div class="col-6">
-                                                <div class="p-1 rounded border h-100" style="background:#faf7ff; border-color:#e2d9f3!important;">
-                                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                                        <span class="fw-bold" style="color:#6f42c1; font-size:10px;"><i class="bi bi-qr-code me-1"></i>2. Quét QR còn lại</span>
-                                                        <span class="badge text-white" style="background:#6f42c1; font-size:8.5px;" id="comboQrBadge">Còn lại</span>
-                                                    </div>
-                                                    <div class="fs-6 fw-bold text-danger text-center mb-1" id="comboQrAmountDisplay">0 ₫</div>
-                                                    <div class="text-center mb-1">
-                                                        <div class="d-inline-block p-1 bg-white border rounded shadow-sm">
-                                                            <img id="comboVietQrImg" src="" style="width:100px; height:100px; object-fit:contain;" alt="Combo VietQR">
-                                                        </div>
-                                                    </div>
-                                                    <div class="text-center text-muted" style="font-size:9px; line-height:1.3;">
-                                                        ${bankName} - <strong>${bankAccountNo}</strong>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- ĐỐI SOÁT COMPACT 1 HÀNG -->
-                                        <div class="mt-2 p-1 bg-white rounded border" style="font-size:10.5px;">
-                                            <div class="fw-bold text-dark mb-1" style="font-size:10px;"><i class="bi bi-shield-check text-success me-1"></i>Đối soát chuyển khoản:</div>
-                                            <div class="row g-1 mb-1">
-                                                <div class="col-5">
-                                                    <select class="form-select form-select-sm py-0" id="comboSenderBank" style="font-size:10px; height:24px;">
-                                                        <option value="Vietcombank" selected>Vietcombank</option>
-                                                        <option value="Techcombank">Techcombank</option>
-                                                        <option value="MBBank">MBBank</option>
-                                                        <option value="BIDV">BIDV</option>
-                                                        <option value="VietinBank">VietinBank</option>
-                                                        <option value="Agribank">Agribank</option>
-                                                        <option value="ACB">ACB</option>
-                                                        <option value="VPBank">VPBank</option>
-                                                        <option value="TPBank">TPBank</option>
-                                                        <option value="Ngân hàng khác">Khác</option>
-                                                    </select>
-                                                </div>
-                                                <div class="col-7">
-                                                    <input type="text" class="form-control form-control-sm py-0 fw-bold" id="comboSenderName"
-                                                           value="${not empty currentInvoice.khachHang ? currentInvoice.khachHang.hoTen : 'Khách lẻ'}"
-                                                           placeholder="Tên người gửi" style="font-size:10px; height:24px;">
-                                                </div>
-                                            </div>
-                                            <div class="input-group input-group-sm mb-1" style="height:24px;">
-                                                <span class="input-group-text py-0" style="font-size:9.5px; height:24px;">Mã FT</span>
-                                                <input type="text" class="form-control py-0" id="comboTxnCode" placeholder="Mã giao dịch ngân hàng" value="FT${currentInvoice.maHoaDon}" style="font-size:10px; height:24px;">
-                                            </div>
-                                            <div class="form-check form-switch mb-0" style="padding-left:2.2em;">
-                                                <input class="form-check-input" type="checkbox" id="comboCheckVerified" checked style="margin-top:2px;">
-                                                <label class="form-check-label text-success fw-bold" for="comboCheckVerified" style="font-size:9.5px; cursor:pointer;">
-                                                    <i class="bi bi-shield-fill-check me-1"></i>Đã nhận tiền (<span id="comboVerifiedAmount">0 ₫</span>)
-                                                </label>
-                                            </div>
-                                        </div>
-
-                                        <!-- TỔNG KẾT 1 HÀNG INLINE -->
-                                        <div class="mt-2 p-1 rounded border d-flex justify-content-between align-items-center" style="background:#f8f9fa; font-size:10.5px;">
-                                            <span class="text-muted">Tiền mặt: <strong class="text-success" id="comboSummaryCashText">0 ₫</strong></span>
-                                            <span class="text-muted">QR: <strong style="color:#6f42c1;" id="comboSummaryQrText">0 ₫</strong></span>
-                                            <span class="fw-bold">Tổng: <span class="text-danger" id="comboSummaryTotalText">0 ₫</span></span>
-                                        </div>
-                                    </div>
-
-                                    <!-- GHI CHÚ GIAO DỊCH -->
-                                    <div class="mb-2">
-                                        <input type="text" id="orderNote" class="form-control form-control-sm py-1" style="font-size: 11px;" placeholder="Ghi chú đơn hàng / thanh toán...">
-                                    </div>
-
-                                    <!-- NÚT BẤM XÁC NHẬN THANH TOÁN (MỞ MODAL BƯỚC XÁC NHẬN) -->
-                                    <div class="d-grid gap-2">
-                                        <button type="button" id="payBtn" class="btn btn-success btn-lg fw-bold py-2 shadow"
-                                                onclick="openConfirmPaymentModal()" ${empty invoiceDetails ? 'disabled' : ''}>
-                                            <i class="bi bi-check-circle-fill me-1"></i> XÁC NHẬN THANH TOÁN
+                                        <button type="button" id="btnGenerateQr"
+                                                class="btn w-100 fw-semibold d-flex align-items-center justify-content-center gap-2"
+                                                style="background: #fef2f2; color: #dc2626; border: 1.5px solid #fca5a5; border-radius: 10px; font-size: 12.5px; padding: 8px 12px;"
+                                                onclick="generateAndShowQrModal('QR')">
+                                            <i class="bi bi-qr-code-scan"></i>
+                                            <span>Xem mã QR thanh toán</span>
                                         </button>
-                                        <button type="button" class="btn btn-outline-danger btn-sm py-1" data-bs-toggle="modal" data-bs-target="#cancelModal">
-                                            <i class="bi bi-x-circle me-1"></i> Hủy hóa đơn này
+                                    </c:if>
+                                </div>
+
+                                <!-- ================= 3. KHỐI THANH TOÁN KẾT HỢP (TIỀN MẶT + QR) ================= -->
+                                <div id="comboPaymentBox" class="p-2 box-combo mb-2 d-none">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+                                        <span class="fw-bold text-dark" style="font-size: 11.5px;"><i class="bi bi-layers-half text-danger me-1"></i>KẾT HỢP (TIỀN MẶT + QR)</span>
+                                        <span class="badge" style="background: #fef2f2; color: #dc2626; font-size: 9.5px;">Tự động chia tiền</span>
+                                    </div>
+
+                                    <div class="row g-2">
+                                        <!-- CỘT TRÁI: Tiền mặt -->
+                                        <div class="col-6">
+                                            <div class="p-2 rounded-3 border bg-white h-100">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="fw-bold text-dark" style="font-size: 10.5px;">1. Tiền mặt</span>
+                                                    <span class="text-muted" style="font-size: 9px;" id="comboCashBadge">50%</span>
+                                                </div>
+                                                <input type="number" id="comboCashInput" class="form-control form-control-sm fw-bold text-end py-0 mb-1" style="font-size: 12px; height: 28px;" value="0" oninput="calcCombo()">
+                                                <div class="d-flex flex-wrap gap-1 mb-1">
+                                                    <button type="button" class="btn-quick-cash py-0 px-1" style="font-size: 9px;" onclick="setComboCashPercent(50)">50%</button>
+                                                    <button type="button" class="btn-quick-cash py-0 px-1" style="font-size: 9px;" onclick="setComboCashVal(100000)">100k</button>
+                                                    <button type="button" class="btn-quick-cash py-0 px-1" style="font-size: 9px;" onclick="setComboCashVal(200000)">200k</button>
+                                                    <button type="button" class="btn-quick-cash py-0 px-1" style="font-size: 9px;" onclick="setComboCashVal(500000)">500k</button>
+                                                    <button type="button" class="btn-quick-cash py-0 px-1" style="font-size: 9px;" onclick="setComboCashVal(1000000)">1Tr</button>
+                                                </div>
+                                                <div class="d-flex justify-content-between" style="font-size: 10.5px;">
+                                                    <span class="text-muted">Tiền thừa:</span>
+                                                    <strong class="text-success" id="comboCashChangeText">0 ₫</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- CỘT PHẢI: Chuyển khoản còn lại + Nút Sinh mã QR -->
+                                        <div class="col-6">
+                                            <div class="p-2 rounded-3 border bg-white h-100 d-flex flex-column justify-content-between text-center">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="fw-bold text-dark" style="font-size: 10.5px;">2. Chuyển khoản</span>
+                                                    <span class="badge bg-danger-subtle text-danger" style="font-size: 8.5px;" id="comboQrBadge">Còn lại</span>
+                                                </div>
+                                                <div class="my-1">
+                                                    <div class="text-muted" style="font-size: 10px;">Số tiền cần quét QR:</div>
+                                                    <div class="fw-bold text-danger" style="font-size: 14px;" id="comboQrAmountDisplay">0 ₫</div>
+                                                </div>
+                                                <button type="button" id="btnGenerateComboQr"
+                                                        class="btn btn-sm w-100 fw-semibold d-flex align-items-center justify-content-center gap-1"
+                                                        style="background: #fef2f2; color: #dc2626; border: 1.5px solid #fca5a5; border-radius: 8px; font-size: 11px; padding: 6px 8px;"
+                                                        onclick="generateAndShowQrModal('COMBO')">
+                                                    <i class="bi bi-qr-code-scan"></i>
+                                                    <span>Sinh mã QR</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- TỔNG KẾT INLINE -->
+                                    <div class="mt-2 px-2 py-1 rounded bg-white border d-flex justify-content-between align-items-center" style="font-size: 10.5px;">
+                                        <span class="text-muted">TM: <strong class="text-dark" id="comboSummaryCashText">0 ₫</strong></span>
+                                        <span class="text-muted">QR: <strong class="text-danger" id="comboSummaryQrText">0 ₫</strong></span>
+                                        <span class="fw-bold">Tổng: <span class="text-danger" id="comboSummaryTotalText">0 ₫</span></span>
+                                    </div>
+                                </div>
+
+                                <!-- GHI CHÚ THANH TOÁN -->
+                                <div class="mb-2">
+                                    <label for="orderNote" class="form-label text-muted mb-1" style="font-size: 12px;">Ghi chú thanh toán</label>
+                                    <textarea id="orderNote" rows="1" class="form-control" style="font-size: 12px; border-radius: 9px; resize: none; height: 34px; padding-top: 6px;" placeholder="Ghi chú thêm nếu cần"></textarea>
+                                </div>
+
+                                <!-- 2 NÚT CHÂN CARD SONG SONG (HỦY HÓA ĐƠN | THANH TOÁN) -->
+                                <div class="row g-2 mt-3">
+                                    <div class="col-6">
+                                        <button type="button" class="btn-pos-cancel w-100" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                            Hủy hóa đơn
+                                        </button>
+                                    </div>
+                                    <div class="col-6">
+                                        <button type="button" id="payBtn" class="btn-pos-pay w-100"
+                                                onclick="openConfirmPaymentModal()" ${empty invoiceDetails ? 'disabled' : ''}>
+                                            Thanh toán
                                         </button>
                                     </div>
                                 </div>
@@ -781,139 +1371,242 @@
 </div>
 
 <!-- ============================================================== -->
-<!-- MODAL BƯỚC XÁC NHẬN THANH TOÁN TRƯỚC KHI CHỐT ĐƠN              -->
+<!-- MODAL SỬA NHANH SỐ LƯỢNG SẢN PHẨM TRONG GIỎ HÀNG               -->
+<!-- ============================================================== -->
+<c:if test="${not empty currentInvoice}">
+    <div class="modal fade" id="editCartItemModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+                <form action="${posUrl}" method="post" onsubmit="return validateEditCartForm(this)">
+                    <input type="hidden" name="action" value="update_quantity">
+                    <input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
+                    <input type="hidden" name="spctId" id="editCartSpctId" value="">
+                    <div class="modal-header bg-white py-3 px-4 border-bottom">
+                        <h6 class="modal-title fw-bold text-dark mb-0">
+                            <i class="bi bi-pencil-square text-danger me-2"></i>Cập nhật sản phẩm trong giỏ
+                        </h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body px-4 py-3">
+                        <div class="p-2 rounded-3 bg-light border mb-3">
+                            <div class="fw-bold text-dark" id="editCartProdName">--</div>
+                            <small class="text-muted" id="editCartProdVariant">--</small>
+                        </div>
+                        <div class="mb-1">
+                            <label for="editCartQtyInput" class="form-label small fw-semibold text-dark">Số lượng mua</label>
+                            <input type="number" name="quantity" id="editCartQtyInput" class="form-control fw-bold text-center" min="1" required>
+                            <div class="form-text" id="editCartMaxStockHint">Tối đa theo tồn kho</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-white py-2 px-4 border-top">
+                        <button type="button" class="btn btn-light btn-sm px-3 fw-semibold" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-danger btn-sm px-4 fw-semibold">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</c:if>
+
+<!-- ============================================================== -->
+<!-- MODAL CHỌN SẢN PHẨM TỪ KHO (ĐỒNG BỘ TYPE BẢNG, BỘ LỌC & PHÂN TRANG) -->
+<!-- ============================================================== -->
+<c:if test="${not empty currentInvoice}">
+    <div class="modal fade" id="selectProductModal" tabindex="-1" aria-labelledby="selectProductModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden; height: 590px; max-height: 88vh; display: flex; flex-direction: column;">
+                <div class="modal-header bg-white py-3 px-4 border-bottom flex-shrink-0">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3"
+                              style="width: 34px; height: 34px; background: #fef2f2; color: #dc2626;">
+                            <i class="bi bi-boxes"></i>
+                        </span>
+                        <div>
+                            <h6 class="modal-title fw-bold text-dark mb-0" id="selectProductModalLabel">Danh sách sản phẩm</h6>
+                            <small class="text-muted">Hóa đơn: <strong>${currentInvoice.maHoaDon}</strong></small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-outline-danger btn-sm fw-semibold px-3"
+                                style="border-radius: 9px; height: 34px;"
+                                data-bs-dismiss="modal" onclick="setTimeout(() => openProductQrScanner(), 200)">
+                            <i class="bi bi-qr-code-scan me-1"></i> Quét mã QR
+                        </button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+
+                <div class="modal-body px-4 py-3 d-flex flex-column" style="flex: 1 1 auto; min-height: 0; overflow: hidden;">
+                    <!-- THANH TÌM KIẾM LIỀN MẠCH & BỘ LỌC SELECT2 ĐA TRƯỜNG -->
+                    <div class="pos-modal-filter-row flex-shrink-0">
+                        <div class="pos-search-pill">
+                            <i class="bi bi-search"></i>
+                            <input type="text" id="modalProductSearch"
+                                   placeholder="Tìm kiếm mã, tên sản phẩm..."
+                                   oninput="applyModalProductFilters(true)">
+                        </div>
+                        <select id="modalFilterBrand" class="form-select modal-select2" style="width: 150px;" onchange="applyModalProductFilters(true)">
+                            <option value="">Tất cả thương hiệu</option>
+                        </select>
+                        <select id="modalFilterCategory" class="form-select modal-select2" style="width: 140px;" onchange="applyModalProductFilters(true)">
+                            <option value="">Tất cả thể loại</option>
+                        </select>
+                        <select id="modalFilterColor" class="form-select modal-select2" style="width: 120px;" onchange="applyModalProductFilters(true)">
+                            <option value="">Tất cả màu</option>
+                        </select>
+                        <select id="modalFilterSize" class="form-select modal-select2" style="width: 112px;" onchange="applyModalProductFilters(true)">
+                            <option value="">Tất cả size</option>
+                        </select>
+                        <select id="modalFilterPrice" class="form-select modal-select2" style="width: 142px;" onchange="applyModalProductFilters(true)">
+                            <option value="">Tất cả mức giá</option>
+                            <option value="0-1000000">Dưới 1 triệu</option>
+                            <option value="1000000-2000000">1 - 2 triệu</option>
+                            <option value="2000000-5000000">2 - 5 triệu</option>
+                            <option value="5000000-999999999">Trên 5 triệu</option>
+                        </select>
+                        <button type="button" class="btn btn-light border fw-semibold text-secondary px-3"
+                                style="height: 36px; border-radius: 10px; font-size: 12.5px;"
+                                onclick="resetModalProductFilters()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Làm mới
+                        </button>
+                    </div>
+
+                    <!-- BẢNG SẢN PHẨM CÙNG 1 TYPE ĐỒNG BỘ VỚI BẢNG GIỎ HÀNG -->
+                    <div class="pos-cart-table-box d-flex flex-column" style="flex: 1 1 auto; min-height: 0;">
+                        <div class="table-responsive" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0;">
+                            <table class="table table-hover align-middle pos-cart-table" id="modalProductTable" style="table-layout: fixed;">
+                                <thead class="sticky-top">
+                                    <tr>
+                                        <th class="text-center" style="width: 6%;">STT</th>
+                                        <th class="text-center" style="width: 11%;">Mã sản phẩm</th>
+                                        <th class="text-start ps-3" style="width: 22%;">Tên sản phẩm</th>
+                                        <th class="text-center" style="width: 9%;">Màu sắc</th>
+                                        <th class="text-center" style="width: 7%;">Kích cỡ</th>
+                                        <th class="text-center" style="width: 9%;">Ảnh</th>
+                                        <th class="text-center" style="width: 9%;">Số lượng</th>
+                                        <th class="text-center" style="width: 14%;">Giá bán</th>
+                                        <th class="text-center" style="width: 13%;">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <c:forEach items="${availableProducts}" var="p" varStatus="st">
+                                        <tr class="modal-product-row"
+                                            data-brand="${fn:escapeXml(p.sanPham.thuongHieu != null ? p.sanPham.thuongHieu.tenThuongHieu : '')}"
+                                            data-category="${fn:escapeXml(p.sanPham.mucDich != null ? p.sanPham.mucDich.tenMucDich : '')}"
+                                            data-color="${fn:escapeXml(p.mauSac != null ? p.mauSac.tenMau : '')}"
+                                            data-size="${fn:escapeXml(p.kichCo != null ? p.kichCo.tenKichCo : '')}"
+                                            data-price="${p.giaBan != null ? p.giaBan.longValue() : 0}"
+                                            data-search="${fn:escapeXml(p.sanPham.maSP)} ${fn:escapeXml(p.sanPham.tenSP)} ${fn:escapeXml(p.sanPham.thuongHieu != null ? p.sanPham.thuongHieu.tenThuongHieu : '')} ${fn:escapeXml(p.sanPham.mucDich != null ? p.sanPham.mucDich.tenMucDich : '')} ${fn:escapeXml(p.mauSac != null ? p.mauSac.tenMau : '')} ${fn:escapeXml(p.kichCo != null ? p.kichCo.tenKichCo : '')}">
+                                            <td class="text-center text-muted fw-medium modal-stt-cell">${st.count}</td>
+                                            <td class="text-center fw-medium text-secondary text-nowrap">${p.sanPham.maSP}</td>
+                                            <td class="text-start ps-3">
+                                                <div class="fw-semibold text-dark text-truncate" title="${p.sanPham.tenSP}">${p.sanPham.tenSP}</div>
+                                                <c:if test="${p.sanPham.thuongHieu != null}">
+                                                    <div class="text-muted" style="font-size: 11px;">${p.sanPham.thuongHieu.tenThuongHieu}</div>
+                                                </c:if>
+                                            </td>
+                                            <td class="text-center text-nowrap">${p.mauSac.tenMau}</td>
+                                            <td class="text-center text-nowrap">${p.kichCo.tenKichCo}</td>
+                                            <td class="text-center">
+                                                <c:choose>
+                                                    <c:when test="${not empty p.sanPham.hinhAnh}">
+                                                        <img src="${pageContext.request.contextPath}/uploads/products/${p.sanPham.hinhAnh}"
+                                                             alt="${p.sanPham.tenSP}"
+                                                             style="width: 38px; height: 38px; object-fit: cover; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <div class="d-inline-flex align-items-center justify-content-center rounded-2"
+                                                             style="width: 38px; height: 38px; background: #fef2f2; color: #dc2626;">
+                                                            <i class="bi bi-bag-fill" style="font-size: 14px;"></i>
+                                                        </div>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge ${p.soLuongTon > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${p.soLuongTon}</span>
+                                            </td>
+                                            <td class="text-center text-danger fw-bold text-nowrap">
+                                                <fmt:formatNumber value="${p.giaBan}" type="number" maxFractionDigits="0"/> ₫
+                                            </td>
+                                            <td class="text-center">
+                                                <c:choose>
+                                                    <c:when test="${p.soLuongTon > 0}">
+                                                        <form action="${posUrl}" method="post" class="m-0">
+                                                            <input type="hidden" name="action" value="add_product">
+                                                            <input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
+                                                            <input type="hidden" name="spctId" value="${p.spctID}">
+                                                            <input type="hidden" name="quantity" value="1">
+                                                            <button type="submit" class="btn btn-sm fw-semibold px-3"
+                                                                    style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 8px; font-size: 12px;">
+                                                                <i class="bi bi-plus-lg me-1"></i>Thêm
+                                                            </button>
+                                                        </form>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <button type="button" class="btn btn-sm btn-outline-secondary px-2" style="font-size: 12px; border-radius: 8px;"
+                                                                onclick="showOutOfStockWarning('${fn:escapeXml(p.sanPham.tenSP)} - ${p.mauSac.tenMau} Sz ${p.kichCo.tenKichCo}')">
+                                                            Hết hàng
+                                                        </button>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
+                                    <tr id="modalProductEmptyRow" class="d-none">
+                                        <td colspan="9" class="text-center py-4 text-muted">
+                                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>Không tìm thấy sản phẩm phù hợp với bộ lọc.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- CHÂN MODAL: CHỌN SỐ SẢN PHẨM / TRANG & PHÂN TRANG -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 flex-shrink-0">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="modalPageSize" class="form-select form-select-sm" style="width: 74px; height: 32px; border-radius: 8px; font-size: 12.5px;" onchange="applyModalProductFilters(true)">
+                                <option value="5" selected>5</option>
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                            </select>
+                            <span class="text-muted small" id="modalProductSummary" style="font-size: 12.5px;">Hiển thị 0 sản phẩm</span>
+                        </div>
+                        <div id="modalPaginationBtns" class="d-flex align-items-center gap-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</c:if>
+
+<!-- ============================================================== -->
+<!-- MODAL BƯỚC XÁC NHẬN THANH TOÁN (CHỈ HIỆN CÓ / KHÔNG GỌN ĐẸP)  -->
 <!-- ============================================================== -->
 <div class="modal fade" id="confirmPaymentModal" tabindex="-1" data-bs-backdrop="static" aria-labelledby="confirmPaymentModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg">
-            <div class="modal-header bg-success text-white py-2">
-                <h5 class="modal-title fw-bold" id="confirmPaymentModalLabel">
-                    <i class="bi bi-question-circle-fill me-2"></i> Xác nhận thanh toán hóa đơn
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-4 bg-light">
-                <p class="mb-3 text-center text-secondary">Vui lòng kiểm tra lại thông tin trước khi hoàn tất giao dịch:</p>
-                <div class="bg-white p-3 rounded border shadow-sm mb-3">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Mã hóa đơn:</span>
-                        <strong class="text-primary fs-6">${currentInvoice.maHoaDon}</strong>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Khách hàng:</span>
-                        <strong>${currentInvoice.khachHang != null ? currentInvoice.khachHang.hoTen : 'Khách lẻ (Vãng lai)'}</strong>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Hình thức thanh toán:</span>
-                        <span class="badge bg-primary fs-6" id="confirmMethodText">Tiền mặt</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2 border-top pt-2">
-                        <span class="text-muted fw-bold">Số tiền thanh toán:</span>
-                        <strong class="text-danger fs-5" id="confirmAmountText">0 ₫</strong>
-                    </div>
-                    <div id="confirmCashDetails" class="border-top pt-2 mt-2">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted">Tiền khách đưa:</span>
-                            <strong class="text-dark" id="confirmGivenText">0 ₫</strong>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted">Tiền thừa trả khách:</span>
-                            <strong class="text-success" id="confirmChangeText">0 ₫</strong>
-                        </div>
-                    </div>
-
-                    <div id="confirmQrDetails" class="border-top pt-2 mt-2 d-none">
-                        <div class="bg-light p-2 rounded border mb-2" style="font-size: 12px;">
-                            <div class="fw-bold text-primary mb-1"><i class="bi bi-bank me-1"></i> Tài khoản thụ hưởng cửa hàng:</div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Ngân hàng nhận:</span>
-                                <strong class="text-dark">${bankName}</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Số TK nhận:</span>
-                                <strong class="text-dark font-monospace">${bankAccountNo} (${bankAccountName})</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted">
-                                <span>Nội dung chuyển:</span>
-                                <strong class="text-primary font-monospace">${currentInvoice.maHoaDon}</strong>
-                            </div>
-                        </div>
-
-                        <div class="bg-white p-2 rounded border" style="font-size: 12px;">
-                            <div class="fw-bold text-dark mb-1"><i class="bi bi-shield-check text-success me-1"></i> Đối soát tài khoản chuyển tiền:</div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Ngân hàng người gửi:</span>
-                                <strong class="text-dark" id="confirmSenderBankText">Vietcombank</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Tên người chuyển:</span>
-                                <strong class="text-dark" id="confirmSenderNameText">--</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Mã GD / Bút toán:</span>
-                                <strong class="text-primary font-monospace" id="confirmTxnCodeText">--</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted">
-                                <span>Trạng thái đối soát:</span>
-                                <span class="badge bg-success" id="confirmVerifiedStatusText"><i class="bi bi-check-circle-fill me-1"></i> Đã nhận tiền vào tài khoản</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="confirmComboDetails" class="border-top pt-2 mt-2 d-none">
-                        <div class="bg-light p-2 rounded border mb-2" style="font-size: 12px;">
-                            <div class="fw-bold text-primary mb-1"><i class="bi bi-layers-half me-1"></i> Chi tiết thanh toán kết hợp:</div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Phần tiền mặt:</span>
-                                <strong class="text-success" id="confirmComboCashText">0 ₫</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Tiền khách đưa (tiền mặt):</span>
-                                <strong class="text-dark" id="confirmComboCashGivenText">0 ₫</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Tiền thừa trả khách:</span>
-                                <strong class="text-success" id="confirmComboCashChangeText">0 ₫</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted border-top pt-1">
-                                <span>Phần chuyển khoản QR:</span>
-                                <strong style="color: #6f42c1;" id="confirmComboQrText">0 ₫</strong>
-                            </div>
-                        </div>
-
-                        <div class="bg-white p-2 rounded border" style="font-size: 12px;">
-                            <div class="fw-bold text-dark mb-1"><i class="bi bi-shield-check text-success me-1"></i> Đối soát chuyển khoản:</div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Ngân hàng chuyển:</span>
-                                <strong class="text-dark" id="confirmComboSenderBankText">Vietcombank</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Người chuyển:</span>
-                                <strong class="text-dark" id="confirmComboSenderNameText">--</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Mã GD / Bút toán:</span>
-                                <strong class="text-primary font-monospace" id="confirmComboTxnCodeText">--</strong>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted">
-                                <span>Trạng thái đối soát:</span>
-                                <span class="badge bg-success" id="confirmComboVerifiedStatusText"><i class="bi bi-check-circle-fill me-1"></i> Đã nhận tiền vào tài khoản</span>
-                            </div>
-                        </div>
-                    </div>
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 380px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+            <div class="modal-body px-4 py-4 text-center">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width: 66px; height: 66px; border: 2.5px solid #dc2626; color: #dc2626; font-size: 32px; font-weight: 700;">
+                    ?
                 </div>
-                <div class="alert alert-info py-2 small mb-0 d-flex align-items-center">
-                    <i class="bi bi-info-circle-fill fs-5 me-2 text-primary"></i>
-                    <div>Sau khi ấn <strong>"Đồng ý thanh toán"</strong>, hệ thống sẽ chốt đơn hàng và chuyển sang màn hình in hóa đơn.</div>
+                <h5 class="fw-bold text-dark mb-2" id="confirmPaymentModalLabel">Xác nhận</h5>
+                <p class="text-muted mb-4" style="font-size: 13.5px; line-height: 1.5;">
+                    Bạn có chắc chắn muốn thanh toán đơn hàng này không?
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-light border px-4 fw-semibold" data-bs-dismiss="modal"
+                            style="border-radius: 999px; min-width: 108px; height: 38px;">
+                        Không
+                    </button>
+                    <button type="button" class="btn btn-danger px-4 fw-semibold shadow-sm" id="btnExecutePayment"
+                            onclick="executePaymentSubmit()"
+                            style="border-radius: 999px; min-width: 108px; height: 38px; background: #dc2626; border-color: #dc2626;">
+                        Có
+                    </button>
                 </div>
-            </div>
-            <div class="modal-footer py-2 bg-white">
-                <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">
-                    <i class="bi bi-x-circle me-1"></i> Hủy / Xem lại
-                </button>
-                <button type="button" class="btn btn-success px-4 fw-bold shadow" id="btnExecutePayment" onclick="executePaymentSubmit()">
-                    <i class="bi bi-check-circle-fill me-1"></i> ĐỒNG Ý THANH TOÁN
-                </button>
             </div>
         </div>
     </div>
@@ -968,7 +1661,7 @@
                                 <div class="receipt-divider"></div>
 
                                 <div><strong>Thu ngân:</strong> ${lastPaidInvoice.nhanVien != null ? lastPaidInvoice.nhanVien.hoTen : 'Nhân viên'}</div>
-                                <div><strong>Khách hàng:</strong> ${lastPaidInvoice.khachHang != null ? lastPaidInvoice.khachHang.hoTen : 'Khách lẻ'}</div>
+                                <div><strong>Khách hàng:</strong> ${lastPaidInvoice.khachHang != null ? lastPaidInvoice.khachHang.hoTen : 'Khách hàng vãng lai'}</div>
                                 <c:if test="${not empty lastPaidInvoice.khachHang.soDienThoai}">
                                     <div><strong>SĐT:</strong> ${lastPaidInvoice.khachHang.soDienThoai}</div>
                                 </c:if>
@@ -1099,19 +1792,108 @@
     </div>
 </c:if>
 
+<!-- MODAL PHÓNG TO MÃ QR THANH TOÁN GỌN VỪA MÀN HÌNH + ĐẾM NGƯỢC 4 PHÚT -->
+<div class="modal fade" id="qrPaymentZoomModal" tabindex="-1" aria-labelledby="qrPaymentZoomModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 390px;">
+        <div class="modal-content border-0 shadow-lg overflow-hidden" style="border-radius: 16px;">
+            <div class="modal-header text-white py-2 px-3 border-0" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);">
+                <h6 class="modal-title fw-bold mb-0 d-flex align-items-center" id="qrPaymentZoomModalLabel" style="font-size: 14px;">
+                    <i class="bi bi-qr-code-scan me-2"></i> QUÉT MÃ VIETQR THANH TOÁN
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-3 py-2 text-center" style="background: linear-gradient(180deg, #fff8f8 0%, #ffffff 100%);">
+                <!-- THANH THỜI GIAN SINH MÃ 4 PHÚT Ở TRÊN -->
+                <div id="qrCountdownBanner"
+                     class="d-flex align-items-center justify-content-between px-3 py-1 rounded-3 mb-2"
+                     style="background: #fef2f2; border: 1px solid #fecaca; font-size: 12px;">
+                    <span class="text-danger fw-medium">
+                        <i class="bi bi-clock-history me-1"></i>Thời gian hiệu lực mã QR
+                    </span>
+                    <span class="badge bg-danger text-white font-monospace px-2 py-1" id="qrCountdownText" style="font-size: 12px;">04:00</span>
+                </div>
+
+                <!-- NHÃN CHẾ ĐỘ & SỐ TIỀN -->
+                <div class="mb-1">
+                    <span class="badge rounded-pill px-2 py-1" id="qrZoomModeBadge" style="background-color: #f3f4f6; color: #4b5563; font-size: 10.5px;">
+                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quét bằng ứng dụng Ngân hàng / Ví điện tử
+                    </span>
+                </div>
+                <div class="fs-4 fw-bold text-danger mb-2" id="qrZoomAmountText" style="line-height: 1.2;">0 ₫</div>
+
+                <!-- ẢNH MÃ QR GỌN SẮC NÉT (180x180) + OVERLAY KHI HẾT HẠN -->
+                <div class="position-relative d-inline-block p-2 bg-white rounded-4 shadow-sm mb-2" style="border: 2px solid #fecaca;">
+                    <img id="qrZoomImg" src="" alt="VietQR Payment" style="width: 180px; height: 180px; object-fit: contain; display: block;">
+                    <div id="qrExpiredOverlay"
+                         class="position-absolute top-0 start-0 w-100 h-100 rounded-4 d-none flex-column align-items-center justify-content-center p-2"
+                         style="background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(2px);">
+                        <i class="bi bi-clock-fill text-danger fs-4 mb-1"></i>
+                        <div class="fw-bold text-danger mb-2" style="font-size: 12px;">Mã QR đã hết hạn (4 phút)</div>
+                        <button type="button" class="btn btn-danger btn-sm fw-semibold px-3" style="font-size: 11.5px; border-radius: 8px;" onclick="regenerateCurrentQr()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Sinh lại mã QR
+                        </button>
+                    </div>
+                </div>
+
+                <!-- THÔNG TIN CHUYỂN KHOẢN GỌN 4 DÒNG -->
+                <div class="bg-white p-2 rounded-3 border text-start" style="font-size: 11.5px;">
+                    <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom">
+                        <span class="text-muted">Ngân hàng:</span>
+                        <strong class="text-dark text-truncate text-end" style="max-width: 220px;">${bankShort} — Vietcombank</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted">Số tài khoản:</span>
+                        <div class="d-flex align-items-center gap-1">
+                            <strong class="font-monospace text-dark">${bankAccNo}</strong>
+                            <button type="button" class="btn btn-sm py-0 px-1 border-0 text-danger"
+                                    onclick="copyText('${bankAccNo}', 'Đã sao chép Số tài khoản!')" title="Sao chép STK">
+                                <i class="bi bi-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted">Chủ tài khoản:</span>
+                        <strong class="font-monospace text-uppercase text-dark">${bankAccName}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Nội dung CK:</span>
+                        <div class="d-flex align-items-center gap-1">
+                            <strong class="font-monospace text-danger">${currentInvoice.maHoaDon}</strong>
+                            <button type="button" class="btn btn-sm py-0 px-1 border-0 text-danger"
+                                    onclick="copyText('${currentInvoice.maHoaDon}', 'Đã sao chép Nội dung CK!')" title="Sao chép Nội dung">
+                                <i class="bi bi-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white py-2 px-3 d-flex justify-content-between border-top">
+                <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>Đóng
+                </button>
+                <button type="button" id="btnConfirmFromQrZoom" class="btn btn-sm fw-bold text-white px-3" style="background-color: #dc2626;"
+                        onclick="confirmPaymentFromQrZoom()" ${empty invoiceDetails ? 'disabled' : ''}>
+                    <i class="bi bi-check-circle-fill me-1"></i>Thanh toán
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- MODAL THÊM KHÁCH HÀNG NHANH -->
 <div class="modal fade" id="quickAddCustModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form action="${posUrl}" method="post">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <form action="${posUrl}" method="post" onsubmit="return validateQuickAddCustomerForm(this)" novalidate>
                 <input type="hidden" name="action" value="quick_add_customer"><input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
-                <div class="modal-header py-2"><h6 class="modal-title fw-bold">Thêm nhanh khách hàng</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
-                <div class="modal-body">
-                    <div class="mb-2"><label class="form-label small">Họ tên:</label><input type="text" name="customerName" class="form-control form-control-sm" required></div>
-                    <div class="mb-2"><label class="form-label small">SĐT:</label><input type="tel" name="customerPhone" class="form-control form-control-sm"></div>
-                    <div><label class="form-label small">Email:</label><input type="email" name="customerEmail" class="form-control form-control-sm"></div>
+                <div class="modal-header bg-white py-3 px-4 border-bottom"><h6 class="modal-title fw-bold mb-0">Thêm nhanh khách hàng</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body px-4 py-3">
+                    <div id="quickCustErrorAlert" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">Họ tên <span class="text-danger">*</span></label><input type="text" name="customerName" class="form-control form-control-sm" placeholder="Nhập họ tên khách hàng..." required></div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">Số điện thoại</label><input type="tel" name="customerPhone" class="form-control form-control-sm" placeholder="VD: 0912345678"></div>
+                    <div><label class="form-label small fw-semibold">Email</label><input type="email" name="customerEmail" class="form-control form-control-sm" placeholder="VD: example@gmail.com"></div>
                 </div>
-                <div class="modal-footer py-1"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button><button class="btn btn-primary btn-sm">Lưu</button></div>
+                <div class="modal-footer bg-white py-2 px-4 border-top"><button type="button" class="btn btn-light border btn-sm px-3" data-bs-dismiss="modal">Đóng</button><button type="submit" class="btn btn-danger btn-sm px-4 fw-semibold">Lưu khách hàng</button></div>
             </form>
         </div>
     </div>
@@ -1119,16 +1901,17 @@
 
 <!-- MODAL XÁC NHẬN HỦY ĐƠN -->
 <div class="modal fade" id="cancelModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form action="${posUrl}" method="post">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <form action="${posUrl}" method="post" onsubmit="return validateCancelInvoiceForm(this)" novalidate>
                 <input type="hidden" name="action" value="cancel_invoice"><input type="hidden" name="invoiceId" value="${currentInvoice.hoaDonID}">
-                <div class="modal-header bg-danger text-white py-2"><h6 class="modal-title fw-bold">Xác nhận hủy hóa đơn</h6><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
-                <div class="modal-body">
+                <div class="modal-header bg-danger text-white py-2 px-4"><h6 class="modal-title fw-bold mb-0">Xác nhận hủy hóa đơn</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body px-4 py-3">
                     <p class="text-danger small mb-2">Tồn kho của các sản phẩm trong hóa đơn sẽ được hoàn lại đầy đủ.</p>
-                    <textarea name="cancelReason" class="form-control form-control-sm" placeholder="Nhập lý do hủy hóa đơn..." required></textarea>
+                    <div id="cancelInvoiceErrorAlert" class="alert alert-danger py-2 px-3 small d-none mb-2"></div>
+                    <textarea name="cancelReason" rows="3" class="form-control form-control-sm" placeholder="Nhập lý do hủy hóa đơn (tối thiểu 3 ký tự)..." required></textarea>
                 </div>
-                <div class="modal-footer py-1"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button><button class="btn btn-danger btn-sm">Xác nhận Hủy</button></div>
+                <div class="modal-footer bg-white py-2 px-4 border-top"><button type="button" class="btn btn-light border btn-sm px-3" data-bs-dismiss="modal">Đóng</button><button type="submit" class="btn btn-danger btn-sm px-4 fw-semibold">Xác nhận Hủy</button></div>
             </form>
         </div>
     </div>
@@ -1156,11 +1939,6 @@
                     <li class="nav-item" role="presentation">
                         <button class="nav-link py-1 small fw-bold" id="manual-tab" data-bs-toggle="pill" data-bs-target="#manual-pane" type="button" role="tab" onclick="focusManualInput()">
                             <i class="bi bi-upc-scan me-1"></i> Bắn mã / Nhập mã
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link py-1 small fw-bold" id="quick-tab" data-bs-toggle="pill" data-bs-target="#quick-pane" type="button" role="tab">
-                            <i class="bi bi-list-check me-1"></i> Danh sách kho
                         </button>
                     </li>
                 </ul>
@@ -1195,19 +1973,6 @@
                             <button type="button" class="btn btn-link btn-sm py-0 text-decoration-none" onclick="document.getElementById('barcodeManualInput').value='';document.getElementById('barcodeManualInput').focus();">Xóa trắng</button>
                         </div>
                     </div>
-
-                    <!-- Tab 3: Quick list from store -->
-                    <div class="tab-pane fade" id="quick-pane" role="tabpanel">
-                        <label class="form-label small fw-bold mb-1">Chọn biến thể để kiểm tra tồn kho & thêm vào giỏ:</label>
-                        <select id="quickVariantSelect" class="form-select form-select-sm mb-2" onchange="if(this.value){processScannedVariant(this.value);this.value='';}">
-                            <option value="">-- Chọn biến thể sản phẩm trong kho --</option>
-                            <c:forEach items="${not empty allActiveVariants ? allActiveVariants : availableProducts}" var="p">
-                                <option value="${p.spctID}">
-                                    ${p.sanPham.maSP} - ${p.sanPham.tenSP} (${p.mauSac.tenMau} - Sz ${p.kichCo.tenKichCo}) [Tồn: ${p.soLuongTon}]
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
                 </div>
 
                 <!-- Khu vực thông báo kết quả quét / Cảnh báo hết hàng tồn kho -->
@@ -1232,6 +1997,8 @@
     </form>
 </c:if>
 
+<script src="${pageContext.request.contextPath}/assets/vendor/jquery/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     // DANH SÁCH BIẾN THỂ SẢN PHẨM KHẢ DỤNG TẠI QUẦY (ĐỂ CHECK TỒN KHO KHI QUÉT QR)
@@ -1307,24 +2074,7 @@
             calcCombo();
         }
 
-        // Cập nhật URL ảnh VietQR động theo số tiền lần này
-        const qrImg = document.getElementById('vietQrImg');
-        if (qrImg && target > 0) {
-            const accName = encodeURIComponent('${bankAccName}');
-            const content = encodeURIComponent('${currentInvoice.maHoaDon}');
-            const bin = '${bankBin}';
-            const accNo = '${bankAccNo}';
-            const amt = Math.round(target);
-            const memo = '${currentInvoice.maHoaDon}';
-
-            qrImg.onerror = function() {
-                this.onerror = null;
-                const emvco = buildClientVietQrEmvCo(bin, accNo, amt, memo);
-                this.src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(emvco);
-            };
-            qrImg.src = 'https://img.vietqr.io/image/' + bin + '-' + accNo + '-qr_only.png?amount=' + amt + '&addInfo=' + content + '&accountName=' + accName;
-        }
-
+        // KHÔNG tự động sinh mã QR sẵn — chỉ sinh khi thu ngân bấm nút "Sinh mã QR"
         updatePayButton();
     }
 
@@ -1381,8 +2131,331 @@
         }
     }
 
-    // CHUYỂN TAB 3 PHƯƠNG THỨC THANH TOÁN: TIỀN MẶT (CASH), VIETQR (QR), KẾT HỢP (COMBO)
-    function setMode(newMode) {
+    // MỞ MODAL SỬA NHANH SẢN PHẨM TRONG GIỎ
+    function openEditCartItemModal(spctId, prodName, colorName, sizeName, currentQty, maxQty) {
+        const idEl = document.getElementById('editCartSpctId');
+        const nameEl = document.getElementById('editCartProdName');
+        const varEl = document.getElementById('editCartProdVariant');
+        const qtyEl = document.getElementById('editCartQtyInput');
+        const hintEl = document.getElementById('editCartMaxStockHint');
+        if (!idEl || !qtyEl) return;
+
+        idEl.value = spctId;
+        if (nameEl) nameEl.textContent = prodName || '';
+        if (varEl) varEl.textContent = 'Màu sắc: ' + (colorName || '--') + '  •  Kích cỡ: ' + (sizeName || '--');
+        qtyEl.value = currentQty || 1;
+        if (maxQty && maxQty > 0) {
+            qtyEl.max = maxQty;
+            if (hintEl) hintEl.textContent = 'Tồn kho khả dụng tối đa: ' + maxQty + ' đôi';
+        }
+        const modalEl = document.getElementById('editCartItemModal');
+        if (modalEl) new bootstrap.Modal(modalEl).show();
+    }
+
+    // VALIDATE SỐ LƯỢNG GIỎ HÀNG
+    function validateCartQtyForm(form) {
+        const input = form ? form.querySelector('input[name="quantity"]') : null;
+        if (!input) return true;
+        const val = parseInt(input.value, 10);
+        const max = parseInt(input.getAttribute('max'), 10);
+        const prev = parseInt(input.getAttribute('data-prev'), 10) || 1;
+        if (isNaN(val) || val < 1) {
+            displayToast('Số lượng sản phẩm phải từ 1 trở lên!', 'warning');
+            input.value = prev;
+            return false;
+        }
+        if (!isNaN(max) && max > 0 && val > max) {
+            displayToast('Số lượng vượt quá tồn kho khả dụng (tối đa ' + max + ' đôi)!', 'warning');
+            input.value = max;
+            return false;
+        }
+        return true;
+    }
+
+    function validateAndSubmitCartQty(input) {
+        if (!input || !input.form) return;
+        if (validateCartQtyForm(input.form)) {
+            input.form.submit();
+        }
+    }
+
+    function validateEditCartForm(form) {
+        const input = document.getElementById('editCartQtyInput');
+        if (!input) return true;
+        const val = parseInt(input.value, 10);
+        const max = parseInt(input.max, 10);
+        if (isNaN(val) || val < 1) {
+            displayToast('Số lượng mua phải lớn hơn hoặc bằng 1!', 'warning');
+            input.focus();
+            return false;
+        }
+        if (!isNaN(max) && max > 0 && val > max) {
+            displayToast('Số lượng vượt quá tồn kho tối đa (' + max + ' đôi)!', 'warning');
+            input.value = max;
+            input.focus();
+            return false;
+        }
+        return true;
+    }
+
+    function validateQuickAddCustomerForm(form) {
+        const alertEl = document.getElementById('quickCustErrorAlert');
+        const showErr = (msg) => {
+            if (alertEl) {
+                alertEl.textContent = msg;
+                alertEl.classList.remove('d-none');
+            } else {
+                displayToast(msg, 'warning');
+            }
+        };
+        if (alertEl) alertEl.classList.add('d-none');
+
+        const name = (form.customerName?.value || '').trim();
+        const phone = (form.customerPhone?.value || '').trim();
+        const email = (form.customerEmail?.value || '').trim();
+
+        if (name.length < 2) {
+            showErr('Vui lòng nhập họ tên khách hàng (tối thiểu 2 ký tự).');
+            form.customerName?.focus();
+            return false;
+        }
+        if (phone && !/^0\d{8,10}$/.test(phone)) {
+            showErr('Số điện thoại không hợp lệ (cần 9–11 chữ số, bắt đầu bằng 0).');
+            form.customerPhone?.focus();
+            return false;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showErr('Địa chỉ email không đúng định dạng.');
+            form.customerEmail?.focus();
+            return false;
+        }
+        return true;
+    }
+
+    function validateCancelInvoiceForm(form) {
+        const alertEl = document.getElementById('cancelInvoiceErrorAlert');
+        const reason = (form.cancelReason?.value || '').trim();
+        if (alertEl) alertEl.classList.add('d-none');
+        if (reason.length < 3) {
+            if (alertEl) {
+                alertEl.textContent = 'Vui lòng nhập lý do hủy hóa đơn (tối thiểu 3 ký tự).';
+                alertEl.classList.remove('d-none');
+            }
+            form.cancelReason?.focus();
+            return false;
+        }
+        return true;
+    }
+
+    // TĂNG / GIẢM SỐ LƯỢNG TRONG GIỎ HÀNG
+    function adjustCartQty(btn, delta) {
+        const stepper = btn.closest('.qty-stepper');
+        if (!stepper) return;
+        const input = stepper.querySelector('input[name="quantity"]');
+        if (!input) return;
+        const max = parseInt(input.getAttribute('max'), 10);
+        let nextVal = (parseInt(input.value, 10) || 1) + delta;
+        if (nextVal < 1) {
+            displayToast('Số lượng tối thiểu là 1!', 'warning');
+            return;
+        }
+        if (!isNaN(max) && max > 0 && nextVal > max) {
+            displayToast('Đã đạt tối đa tồn kho (' + max + ' đôi)!', 'warning');
+            return;
+        }
+        input.value = nextVal;
+        if (input.form) input.form.submit();
+    }
+
+    // BỘ LỌC ĐA TRƯỜNG + SỐ THỨ TỰ + PHÂN TRANG TRONG MODAL DANH SÁCH SẢN PHẨM
+    let modalCurrentPage = 1;
+
+    function stripVietnameseAccents(str) {
+        return (str || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd');
+    }
+
+    function populateModalProductFilterOptions() {
+        const rows = Array.from(document.querySelectorAll('#modalProductTable tbody tr.modal-product-row'));
+        const fillSelect = (selectId, attr) => {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            const firstOpt = sel.options[0];
+            const values = Array.from(new Set(rows.map(r => (r.getAttribute(attr) || '').trim()).filter(Boolean)))
+                .sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+            sel.innerHTML = '';
+            if (firstOpt) sel.appendChild(firstOpt);
+            values.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.textContent = v;
+                sel.appendChild(opt);
+            });
+        };
+        fillSelect('modalFilterBrand', 'data-brand');
+        fillSelect('modalFilterCategory', 'data-category');
+        fillSelect('modalFilterColor', 'data-color');
+        fillSelect('modalFilterSize', 'data-size');
+    }
+
+    function initModalFilterSelect2() {
+        if (!window.jQuery || !jQuery.fn.select2) return;
+        const $modal = jQuery('#selectProductModal');
+        jQuery('#selectProductModal select.modal-select2').each(function() {
+            const $el = jQuery(this);
+            if ($el.hasClass('select2-hidden-accessible')) {
+                $el.select2('destroy');
+            }
+            $el.select2({
+                dropdownParent: $modal,
+                width: 'style',
+                language: {
+                    noResults: () => 'Không tìm thấy'
+                },
+                matcher: function(params, data) {
+                    if (!params.term || params.term.trim() === '') return data;
+                    if (typeof data.text === 'undefined') return null;
+                    if (stripVietnameseAccents(data.text).indexOf(stripVietnameseAccents(params.term.trim())) > -1) {
+                        return data;
+                    }
+                    return null;
+                }
+            });
+        });
+    }
+
+    function resetModalProductFilters() {
+        const s = document.getElementById('modalProductSearch');
+        if (s) s.value = '';
+        ['modalFilterBrand', 'modalFilterCategory', 'modalFilterColor', 'modalFilterSize', 'modalFilterPrice'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.value = '';
+                if (window.jQuery && jQuery.fn.select2) {
+                    jQuery(el).trigger('change.select2');
+                }
+            }
+        });
+        applyModalProductFilters(true);
+    }
+
+    function goToModalProductPage(page) {
+        modalCurrentPage = page;
+        applyModalProductFilters(false);
+    }
+
+    function applyModalProductFilters(resetPage) {
+        if (resetPage) modalCurrentPage = 1;
+        const rows = Array.from(document.querySelectorAll('#modalProductTable tbody tr.modal-product-row'));
+        if (!rows.length) return;
+
+        const q = stripVietnameseAccents((document.getElementById('modalProductSearch')?.value || '').trim());
+        const fBrand = document.getElementById('modalFilterBrand')?.value || '';
+        const fCat = document.getElementById('modalFilterCategory')?.value || '';
+        const fColor = document.getElementById('modalFilterColor')?.value || '';
+        const fSize = document.getElementById('modalFilterSize')?.value || '';
+        const fPrice = document.getElementById('modalFilterPrice')?.value || '';
+        const pageSize = parseInt(document.getElementById('modalPageSize')?.value || '5', 10) || 5;
+
+        let minPrice = 0, maxPrice = Number.MAX_SAFE_INTEGER;
+        if (fPrice && fPrice.includes('-')) {
+            const parts = fPrice.split('-');
+            minPrice = parseFloat(parts[0]) || 0;
+            maxPrice = parseFloat(parts[1]) || Number.MAX_SAFE_INTEGER;
+        }
+
+        const matched = [];
+        rows.forEach(tr => {
+            const hay = stripVietnameseAccents(tr.getAttribute('data-search') || '');
+            const b = tr.getAttribute('data-brand') || '';
+            const c = tr.getAttribute('data-category') || '';
+            const col = tr.getAttribute('data-color') || '';
+            const sz = tr.getAttribute('data-size') || '';
+            const pr = parseFloat(tr.getAttribute('data-price') || '0') || 0;
+
+            const ok = (!q || hay.includes(q))
+                && (!fBrand || b === fBrand)
+                && (!fCat || c === fCat)
+                && (!fColor || col === fColor)
+                && (!fSize || sz === fSize)
+                && (!fPrice || (pr >= minPrice && pr <= maxPrice));
+
+            if (ok) {
+                matched.push(tr);
+            } else {
+                tr.style.display = 'none';
+            }
+        });
+
+        const total = matched.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        if (modalCurrentPage > totalPages) modalCurrentPage = totalPages;
+        if (modalCurrentPage < 1) modalCurrentPage = 1;
+
+        const startIdx = (modalCurrentPage - 1) * pageSize;
+        const endIdx = Math.min(startIdx + pageSize, total);
+
+        matched.forEach((tr, idx) => {
+            if (idx >= startIdx && idx < endIdx) {
+                tr.style.display = '';
+                const sttEl = tr.querySelector('.modal-stt-cell');
+                if (sttEl) sttEl.textContent = String(idx + 1);
+            } else {
+                tr.style.display = 'none';
+            }
+        });
+
+        const emptyRow = document.getElementById('modalProductEmptyRow');
+        if (emptyRow) emptyRow.classList.toggle('d-none', total > 0);
+
+        const summaryEl = document.getElementById('modalProductSummary');
+        if (summaryEl) {
+            summaryEl.textContent = total === 0
+                ? 'Không có sản phẩm nào'
+                : ('Hiển thị ' + (startIdx + 1) + '–' + endIdx + ' / ' + total + ' sản phẩm');
+        }
+
+        renderModalPaginationButtons(totalPages);
+    }
+
+    function renderModalPaginationButtons(totalPages) {
+        const container = document.getElementById('modalPaginationBtns');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const makeBtn = (label, page, disabled, active) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pos-modal-page-btn' + (active ? ' active' : '');
+            btn.innerHTML = label;
+            btn.disabled = !!disabled;
+            if (!disabled && !active) {
+                btn.onclick = () => goToModalProductPage(page);
+            }
+            return btn;
+        };
+
+        container.appendChild(makeBtn('&laquo;', 1, modalCurrentPage <= 1, false));
+        container.appendChild(makeBtn('&lsaquo;', modalCurrentPage - 1, modalCurrentPage <= 1, false));
+
+        const maxVisible = 5;
+        let startP = Math.max(1, modalCurrentPage - 2);
+        let endP = Math.min(totalPages, startP + maxVisible - 1);
+        if (endP - startP < maxVisible - 1) startP = Math.max(1, endP - maxVisible + 1);
+
+        for (let p = startP; p <= endP; p++) {
+            container.appendChild(makeBtn(String(p), p, false, p === modalCurrentPage));
+        }
+
+        container.appendChild(makeBtn('&rsaquo;', modalCurrentPage + 1, modalCurrentPage >= totalPages, false));
+        container.appendChild(makeBtn('&raquo;', totalPages, modalCurrentPage >= totalPages, false));
+    }
+
+    // CHUYỂN 3 HÌNH THỨC THANH TOÁN (RADIO): TIỀN MẶT (CASH), CHUYỂN KHOẢN (QR), KẾT HỢP (COMBO)
+    function setMode(newMode, autoOpenQr) {
         mode = newMode;
         window.mode = newMode;
         window.earlyMode = newMode;
@@ -1398,54 +2471,29 @@
         } catch(e) {}
 
         // Ẩn tất cả các box
-        document.getElementById('cashBox').classList.add('d-none');
-        document.getElementById('qrBox').classList.add('d-none');
+        const cashBox = document.getElementById('cashBox');
+        const qrBox = document.getElementById('qrBox');
         const comboBox = document.getElementById('comboPaymentBox');
+        if (cashBox) cashBox.classList.add('d-none');
+        if (qrBox) qrBox.classList.add('d-none');
         if (comboBox) comboBox.classList.add('d-none');
 
-        // Reset style các nút tab
-        const tabCashEl = document.getElementById('tabCash');
-        tabCashEl.className = 'btn btn-outline-success w-100 method-tab-btn py-2';
-        tabCashEl.style.backgroundColor = 'transparent';
-        tabCashEl.style.color = '#198754';
-        tabCashEl.style.borderColor = '#198754';
-
-        document.getElementById('tabQr').className = 'btn btn-outline-secondary w-100 method-tab-btn py-2';
-        document.getElementById('tabQr').style.color = '#6f42c1';
-        document.getElementById('tabQr').style.borderColor = '#6f42c1';
-        document.getElementById('tabQr').style.backgroundColor = 'transparent';
-
-        const tabCombo = document.getElementById('tabCombo');
-        if (tabCombo) {
-            tabCombo.className = 'btn btn-outline-primary w-100 method-tab-btn py-2';
-            tabCombo.style.backgroundColor = 'transparent';
-            tabCombo.style.borderColor = '#0d6efd';
-            tabCombo.style.color = '#0d6efd';
-        }
+        // Đồng bộ trạng thái radio button
+        const rCash = document.getElementById('radioCash');
+        const rQr = document.getElementById('radioQr');
+        const rCombo = document.getElementById('radioCombo');
+        if (rCash) rCash.checked = (mode === 'CASH');
+        if (rQr) rQr.checked = (mode === 'QR');
+        if (rCombo) rCombo.checked = (mode === 'COMBO');
 
         if (mode === 'CASH') {
-            document.getElementById('cashBox').classList.remove('d-none');
-            const tc = document.getElementById('tabCash');
-            tc.className = 'btn btn-success w-100 method-tab-btn active text-white py-2';
-            tc.style.backgroundColor = '#198754';
-            tc.style.borderColor = '#198754';
-            tc.style.color = '#fff';
+            if (cashBox) cashBox.classList.remove('d-none');
         } else if (mode === 'QR') {
-            document.getElementById('qrBox').classList.remove('d-none');
-            document.getElementById('tabQr').className = 'btn w-100 method-tab-btn active text-white py-2';
-            document.getElementById('tabQr').style.backgroundColor = '#6f42c1';
-            document.getElementById('tabQr').style.borderColor = '#6f42c1';
-            document.getElementById('tabQr').style.color = '#fff';
+            if (qrBox) qrBox.classList.remove('d-none');
         } else if (mode === 'COMBO') {
             if (comboBox) comboBox.classList.remove('d-none');
-            if (tabCombo) {
-                tabCombo.className = 'btn btn-primary w-100 method-tab-btn active text-white py-2 shadow-sm';
-                tabCombo.style.backgroundColor = '#0d6efd';
-                tabCombo.style.borderColor = '#0d6efd';
-                tabCombo.style.color = '#ffffff';
-            }
             // Tự động điền tên khách hàng nếu chưa có
-            const currentCustName = '${not empty currentInvoice.khachHang ? fn:escapeXml(currentInvoice.khachHang.hoTen) : "Khách lẻ"}';
+            const currentCustName = '${not empty currentInvoice.khachHang ? fn:escapeXml(currentInvoice.khachHang.hoTen) : "Khách hàng vãng lai"}';
             const comboSenderInp = document.getElementById('comboSenderName');
             if (comboSenderInp && (!comboSenderInp.value || comboSenderInp.value.trim() === '')) {
                 comboSenderInp.value = currentCustName;
@@ -1460,21 +2508,28 @@
         }
 
         syncPaymentAmount();
+
+        // Khi người dùng bấm chọn "Chuyển khoản" -> tự động sinh mã QR & hiển thị giữa màn hình
+        if (mode === 'QR' && autoOpenQr === true && getTargetAmount() > 0) {
+            generateAndShowQrModal('QR');
+        }
     }
 
     // TÍNH TIỀN THỪA TIỀN MẶT
     function calcChange() {
-        const needed = getTargetAmount();
-        const paid = parseFloat(document.getElementById('cashInput').value) || 0;
-        const diff = paid - needed;
+        const cashInp = document.getElementById('cashInput');
         const el = document.getElementById('changeText');
+        if (!cashInp || !el) return;
+        const needed = getTargetAmount();
+        const paid = parseFloat(cashInp.value) || 0;
+        const diff = paid - needed;
 
         if (diff >= 0) {
             el.innerText = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(diff);
-            el.className = 'fw-bold fs-6 text-success';
+            el.className = 'fw-bold text-success';
         } else {
             el.innerText = 'Chưa đủ tiền (Thiếu ' + new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Math.abs(diff)) + ')';
-            el.className = 'fw-bold fs-6 text-danger';
+            el.className = 'fw-bold text-danger';
         }
         updatePayButton();
     }
@@ -1509,8 +2564,10 @@
     }
 
     function calcCombo() {
+        const comboCashInp = document.getElementById('comboCashInput');
+        if (!comboCashInp) return;
         const needed = getTargetAmount();
-        const cashGiven = parseFloat(document.getElementById('comboCashInput').value) || 0;
+        const cashGiven = parseFloat(comboCashInp.value) || 0;
 
         let cashAmount = 0;
         let cashChange = 0;
@@ -1547,32 +2604,16 @@
         const sumTot = document.getElementById('comboSummaryTotalText');
         if (sumTot) sumTot.innerText = fmt(needed);
 
-        // Tạo VietQR cho số tiền còn lại
-        const comboQrImg = document.getElementById('comboVietQrImg');
-        if (comboQrImg) {
-            if (qrAmount > 0) {
-                const accName = encodeURIComponent('${bankAccName}');
-                const content = encodeURIComponent('${currentInvoice.maHoaDon}');
-                const bin = '${bankBin}';
-                const accNo = '${bankAccNo}';
-                const memo = '${currentInvoice.maHoaDon}';
-
-                comboQrImg.onerror = function() {
-                    this.onerror = null;
-                    const emvco = buildClientVietQrEmvCo(bin, accNo, qrAmount, memo);
-                    this.src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(emvco);
-                };
-                comboQrImg.src = 'https://img.vietqr.io/image/' + bin + '-' + accNo + '-qr_only.png?amount=' + Math.round(qrAmount) + '&addInfo=' + content + '&accountName=' + accName;
-                comboQrImg.style.display = 'inline-block';
-            } else {
-                comboQrImg.style.display = 'none';
-            }
+        // KHÔNG tự động sinh mã QR sẵn — thu ngân bấm nút "Sinh mã QR" để tạo & hiển thị lên màn hình
+        const comboGenBtn = document.getElementById('btnGenerateComboQr');
+        if (comboGenBtn) {
+            comboGenBtn.disabled = (qrAmount <= 0);
         }
 
         updatePayButton();
     }
 
-    // CẬP NHẬT NÚT XÁC NHẬN THANH TOÁN
+    // ĐỒNG BỘ TÊN NÚT "THANH TOÁN" CHO CẢ 3 PHƯƠNG THỨC
     function updatePayButton() {
         const btn = document.getElementById('payBtn');
         if (!btn) return;
@@ -1580,6 +2621,9 @@
         const needed = getTargetAmount();
         if (needed <= 0) {
             btn.disabled = true;
+            btn.className = 'btn-pos-pay w-100';
+            btn.style.backgroundColor = '';
+            btn.innerHTML = 'Thanh toán';
             return;
         }
 
@@ -1587,30 +2631,21 @@
             const paid = parseFloat(document.getElementById('cashInput').value) || 0;
             if (paid < needed) {
                 btn.disabled = true;
-                btn.className = 'btn btn-secondary btn-lg fw-bold py-2 shadow';
-                btn.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> TIỀN ĐƯA CHƯA ĐỦ';
+                btn.className = 'btn-pos-pay w-100';
+                btn.style.backgroundColor = '';
+                btn.innerHTML = 'Tiền chưa đủ';
                 return;
             }
         }
 
         btn.disabled = false;
-        if (mode === 'CASH') {
-            btn.className = 'btn btn-success btn-lg fw-bold py-2 shadow text-white';
-            btn.style.backgroundColor = '';
-            btn.innerHTML = '<i class="bi bi-cash-stack me-1"></i> XÁC NHẬN THANH TOÁN TIỀN MẶT';
-        } else if (mode === 'QR') {
-            btn.className = 'btn btn-lg fw-bold py-2 shadow text-white';
-            btn.style.backgroundColor = '#6f42c1';
-            btn.innerHTML = '<i class="bi bi-qr-code me-1"></i> XÁC NHẬN THANH TOÁN VIETQR';
-        } else if (mode === 'COMBO') {
-            btn.className = 'btn btn-primary btn-lg fw-bold py-2 shadow text-white';
-            btn.style.backgroundColor = '#0d6efd';
-            btn.innerHTML = '<i class="bi bi-layers-half me-1"></i> XÁC NHẬN THANH TOÁN KẾT HỢP';
-        }
+        btn.className = 'btn-pos-pay w-100';
+        btn.style.backgroundColor = '';
+        btn.innerHTML = 'Thanh toán';
     }
 
-    // BƯỚC 1: KHI BẤM "XÁC NHẬN THANH TOÁN", HIỂN THỊ MODAL BƯỚC XÁC NHẬN (CONFIRMATION)
-    function openConfirmPaymentModal() {
+    // BƯỚC 1: KHI BẤM "THANH TOÁN", XÁC NHẬN LẠI PHIẾU GIẢM GIÁ RỒI MỚI HIỂN THỊ MODAL XÁC NHẬN (CÓ / KHÔNG)
+    async function openConfirmPaymentModal() {
         const needed = getTargetAmount();
         if (needed <= 0) {
             displayToast('Vui lòng thêm sản phẩm vào giỏ hàng trước khi thanh toán!', 'warning');
@@ -1625,98 +2660,23 @@
             }
         }
 
-        // Đổ thông tin vào modal xác nhận
-        const formattedAmount = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(needed);
-        document.getElementById('confirmAmountText').innerText = formattedAmount;
-
-        const methodBadge = document.getElementById('confirmMethodText');
-        const cashDetails = document.getElementById('confirmCashDetails');
-        const qrDetails = document.getElementById('confirmQrDetails');
-        const comboDetails = document.getElementById('confirmComboDetails');
-
-        if (cashDetails) cashDetails.classList.add('d-none');
-        if (qrDetails) qrDetails.classList.add('d-none');
-        if (comboDetails) comboDetails.classList.add('d-none');
-
-        if (mode === 'CASH') {
-            methodBadge.className = 'badge bg-success fs-6';
-            methodBadge.style.backgroundColor = '';
-            methodBadge.innerHTML = '<i class="bi bi-cash me-1"></i> Tiền mặt';
-            cashDetails.classList.remove('d-none');
-
-            const paid = parseFloat(document.getElementById('cashInput').value) || 0;
-            const change = paid - needed;
-            document.getElementById('confirmGivenText').innerText = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(paid);
-            document.getElementById('confirmChangeText').innerText = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(change);
-        } else if (mode === 'QR') {
-            methodBadge.className = 'badge fs-6 text-white';
-            methodBadge.style.backgroundColor = '#6f42c1';
-            methodBadge.innerHTML = '<i class="bi bi-qr-code me-1"></i> Quét mã VietQR';
-            qrDetails.classList.remove('d-none');
-
-            const sBank = document.getElementById('qrSenderBank').value;
-            const sName = document.getElementById('qrSenderName').value.trim() || 'Khách quét QR';
-            const sTxn = document.getElementById('qrTxn').value.trim() || ('FT' + '${currentInvoice.maHoaDon}');
-            const isVerified = document.getElementById('qrCheckVerified').checked;
-
-            document.getElementById('confirmSenderBankText').innerText = sBank;
-            document.getElementById('confirmSenderNameText').innerText = sName;
-            document.getElementById('confirmTxnCodeText').innerText = sTxn;
-
-            const vBadge = document.getElementById('confirmVerifiedStatusText');
-            if (isVerified) {
-                vBadge.className = 'badge bg-success';
-                vBadge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Đã nhận tiền vào tài khoản';
-            } else {
-                vBadge.className = 'badge bg-warning text-dark';
-                vBadge.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i> Chưa xác nhận số dư';
-            }
-        } else if (mode === 'COMBO') {
-            methodBadge.className = 'badge bg-primary fs-6 text-white';
-            methodBadge.style.backgroundColor = '#0d6efd';
-            methodBadge.innerHTML = '<i class="bi bi-layers-half me-1"></i> Kết hợp (Tiền mặt + QR)';
-            if (comboDetails) comboDetails.classList.remove('d-none');
-
-            const cashGiven = parseFloat(document.getElementById('comboCashInput').value) || 0;
-            let cashAmt = 0;
-            let cashChange = 0;
-            let qrAmt = 0;
-            if (cashGiven >= needed) {
-                cashAmt = needed;
-                cashChange = cashGiven - needed;
-                qrAmt = 0;
-            } else {
-                cashAmt = Math.max(0, cashGiven);
-                cashChange = 0;
-                qrAmt = Math.max(0, needed - cashAmt);
-            }
-
-            const fmt = (n) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n);
-            document.getElementById('confirmComboCashText').innerText = fmt(cashAmt);
-            document.getElementById('confirmComboCashGivenText').innerText = fmt(cashGiven);
-            document.getElementById('confirmComboCashChangeText').innerText = fmt(cashChange);
-            document.getElementById('confirmComboQrText').innerText = fmt(qrAmt);
-
-            const cBank = document.getElementById('comboSenderBank').value;
-            const cName = document.getElementById('comboSenderName').value.trim() || 'Khách quét QR';
-            const cTxn = document.getElementById('comboTxnCode').value.trim() || ('FT' + '${currentInvoice.maHoaDon}');
-            const cVerified = document.getElementById('comboCheckVerified').checked;
-
-            document.getElementById('confirmComboSenderBankText').innerText = cBank;
-            document.getElementById('confirmComboSenderNameText').innerText = cName;
-            document.getElementById('confirmComboTxnCodeText').innerText = cTxn;
-
-            const cvBadge = document.getElementById('confirmComboVerifiedStatusText');
-            if (cVerified) {
-                cvBadge.className = 'badge bg-success';
-                cvBadge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Đã nhận tiền vào tài khoản';
-            } else {
-                cvBadge.className = 'badge bg-warning text-dark';
-                cvBadge.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i> Chưa xác nhận số dư';
-            }
+        const invId = '${currentInvoice != null ? currentInvoice.hoaDonID : ""}';
+        if (invId) {
+            try {
+                const res = await fetch('${pageContext.request.contextPath}/admin/pos?action=check_voucher&invoiceId=' + encodeURIComponent(invId), {
+                    cache: 'no-store'
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.valid === false) {
+                        displayToast(data.message || 'Phiếu giảm giá hết hạn!', 'danger');
+                        window.location.href = '${pageContext.request.contextPath}/admin/pos?id=' + encodeURIComponent(invId);
+                        return;
+                    }
+                }
+            } catch (e) {}
         }
 
-        // Mở modal xác nhận
         const confirmModal = new bootstrap.Modal(document.getElementById('confirmPaymentModal'));
         confirmModal.show();
     }
@@ -1753,15 +2713,15 @@
             document.getElementById('payFormCashMethodId').value = cashId;
             document.getElementById('payFormQrMethodId').value = qrId;
 
-            const cBank = document.getElementById('comboSenderBank').value;
-            const cName = document.getElementById('comboSenderName').value.trim() || '${not empty currentInvoice.khachHang ? fn:escapeXml(currentInvoice.khachHang.hoTen) : "Khách lẻ"}';
-            const cTxn = document.getElementById('comboTxnCode').value.trim() || ('FT' + '${currentInvoice.maHoaDon}');
+            const cBank = document.getElementById('comboSenderBank')?.value || 'Vietcombank';
+            const cName = document.getElementById('comboSenderName')?.value?.trim() || '${not empty currentInvoice.khachHang ? fn:escapeXml(currentInvoice.khachHang.hoTen) : "Khách hàng vãng lai"}';
+            const cTxn = document.getElementById('comboTxnCode')?.value?.trim() || ('FT' + '${currentInvoice.maHoaDon}');
 
             document.getElementById('payFormSenderBank').value = cBank;
             document.getElementById('payFormSenderName').value = cName;
             document.getElementById('payFormTxnCode').value = cTxn;
 
-            let comboFullNote = 'Kết hợp: Tiền mặt (' + new Intl.NumberFormat('vi-VN').format(cashAmt) + 'đ) + QR (' + new Intl.NumberFormat('vi-VN').format(qrAmt) + 'đ - ' + cBank + ')';
+            let comboFullNote = 'Kết hợp: Tiền mặt (' + new Intl.NumberFormat('vi-VN').format(cashAmt) + 'đ) + QR (' + new Intl.NumberFormat('vi-VN').format(qrAmt) + 'đ)';
             if (userNote) comboFullNote += ' | ' + userNote;
             formNote.value = comboFullNote;
         } else {
@@ -1783,12 +2743,9 @@
                 formMethodId.value = qrId;
                 formCashGiven.value = needed;
 
-                const sBank = document.getElementById('qrSenderBank').value;
-                const sName = document.getElementById('qrSenderName').value.trim() || '${not empty currentInvoice.khachHang ? fn:escapeXml(currentInvoice.khachHang.hoTen) : "Khách lẻ"}';
-                const sTxn = document.getElementById('qrTxn').value.trim() || ('FT' + '${currentInvoice.maHoaDon}');
-
+                const sTxn = document.getElementById('qrTxn')?.value?.trim() || ('FT' + '${currentInvoice.maHoaDon}');
                 formTxnCode.value = sTxn;
-                let fullNote = 'CK VietQR [' + sBank + (sName ? (' - ' + sName) : '') + ']';
+                let fullNote = 'Chuyển khoản VietQR';
                 if (userNote) {
                     fullNote += ' | ' + userNote;
                 }
@@ -1971,7 +2928,7 @@
             if (alertArea) {
                 alertArea.innerHTML = '<div class="alert alert-danger py-2 mb-0 shadow-sm">' +
                     '<i class="bi bi-exclamation-triangle-fill me-1"></i> Không tìm thấy biến thể sản phẩm với mã: <strong>' + escapeHtml(code) + '</strong> trong kho bán hàng!' +
-                    '<div class="small mt-1 text-muted">Vui lòng kiểm tra lại mã biến thể (hoặc chọn trực tiếp tại tab "Danh sách kho").</div>' +
+                    '<div class="small mt-1 text-muted">Vui lòng kiểm tra lại mã biến thể hoặc bấm nút "+ Chọn sản phẩm".</div>' +
                     '</div>';
             }
             displayToast('Không tìm thấy sản phẩm với mã: ' + code, 'danger');
@@ -2235,6 +3192,179 @@
         }
     }
 
+    // SINH MÃ QR THEO YÊU CẦU & HIỂN THỊ GỌN GIỮA MÀN HÌNH + ĐẾM NGƯỢC 4 PHÚT
+    let qrZoomModalInstance = null;
+    let qrCountdownInterval = null;
+    let qrRemainingSeconds = 240; // 4 phút
+    let lastQrSourceMode = 'QR';
+
+    function stopQrCountdown() {
+        if (qrCountdownInterval) {
+            clearInterval(qrCountdownInterval);
+            qrCountdownInterval = null;
+        }
+    }
+
+    function formatQrClock(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function startQrCountdown() {
+        stopQrCountdown();
+        qrRemainingSeconds = 240; // 4 phút
+        const timerEl = document.getElementById('qrCountdownText');
+        const bannerEl = document.getElementById('qrCountdownBanner');
+        const overlayEl = document.getElementById('qrExpiredOverlay');
+        const confirmBtn = document.getElementById('btnConfirmFromQrZoom');
+
+        if (overlayEl) {
+            overlayEl.classList.add('d-none');
+            overlayEl.classList.remove('d-flex');
+        }
+        if (confirmBtn) confirmBtn.disabled = false;
+        if (timerEl) {
+            timerEl.textContent = formatQrClock(qrRemainingSeconds);
+            timerEl.className = 'badge bg-danger text-white font-monospace px-2 py-1';
+        }
+        if (bannerEl) {
+            bannerEl.style.background = '#fef2f2';
+            bannerEl.style.borderColor = '#fecaca';
+        }
+
+        qrCountdownInterval = setInterval(() => {
+            qrRemainingSeconds--;
+            if (qrRemainingSeconds <= 0) {
+                stopQrCountdown();
+                if (timerEl) {
+                    timerEl.textContent = '00:00';
+                    timerEl.className = 'badge bg-secondary text-white font-monospace px-2 py-1';
+                }
+                if (overlayEl) {
+                    overlayEl.classList.remove('d-none');
+                    overlayEl.classList.add('d-flex');
+                }
+                if (confirmBtn) confirmBtn.disabled = true;
+                return;
+            }
+            if (timerEl) timerEl.textContent = formatQrClock(qrRemainingSeconds);
+            if (qrRemainingSeconds <= 60 && bannerEl) {
+                bannerEl.style.background = '#fffbeb';
+                bannerEl.style.borderColor = '#fcd34d';
+            }
+        }, 1000);
+    }
+
+    function regenerateCurrentQr() {
+        generateAndShowQrModal(lastQrSourceMode || 'QR');
+    }
+
+    function generateAndShowQrModal(sourceMode) {
+        lastQrSourceMode = sourceMode || 'QR';
+        const modalEl = document.getElementById('qrPaymentZoomModal');
+        const zoomImg = document.getElementById('qrZoomImg');
+        const zoomAmount = document.getElementById('qrZoomAmountText');
+        const zoomBadge = document.getElementById('qrZoomModeBadge');
+        if (!modalEl || !zoomImg) return;
+
+        const needed = typeof getTargetAmount === 'function' ? getTargetAmount() : 0;
+        let qrAmount = 0;
+
+        if (sourceMode === 'COMBO') {
+            const cashGiven = parseFloat(document.getElementById('comboCashInput')?.value) || 0;
+            qrAmount = Math.max(0, needed - cashGiven);
+            if (qrAmount <= 0) {
+                displayToast('Khách đã thanh toán đủ bằng tiền mặt, không cần sinh mã QR!', 'info');
+                return;
+            }
+            if (zoomBadge) {
+                zoomBadge.innerHTML = '<i class="bi bi-layers-half me-1"></i>Thanh toán kết hợp — Phần chuyển khoản QR';
+            }
+            const btnCombo = document.getElementById('btnGenerateComboQr');
+            if (btnCombo) {
+                btnCombo.innerHTML = '<i class="bi bi-qr-code-scan"></i><span>Xem lại mã QR</span>';
+            }
+        } else {
+            qrAmount = Math.max(0, needed);
+            if (qrAmount <= 0) {
+                displayToast('Vui lòng thêm sản phẩm vào giỏ hàng trước khi sinh mã QR!', 'warning');
+                return;
+            }
+            if (zoomBadge) {
+                zoomBadge.innerHTML = '<i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quét bằng ứng dụng Ngân hàng / Ví điện tử';
+            }
+            const btnQr = document.getElementById('btnGenerateQr');
+            if (btnQr) {
+                btnQr.innerHTML = '<i class="bi bi-qr-code-scan"></i><span>Đã sinh mã QR — Bấm để xem lại</span>';
+            }
+        }
+
+        // Sinh URL VietQR động ngay tại thời điểm bấm nút
+        const accName = encodeURIComponent('${bankAccName}');
+        const content = encodeURIComponent('${currentInvoice.maHoaDon}');
+        const bin = '${bankBin}';
+        const accNo = '${bankAccNo}';
+        const amt = Math.round(qrAmount);
+        const memo = '${currentInvoice.maHoaDon}';
+
+        zoomImg.onerror = function() {
+            this.onerror = null;
+            const emvco = buildClientVietQrEmvCo(bin, accNo, amt, memo);
+            this.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(emvco);
+        };
+        zoomImg.src = 'https://img.vietqr.io/image/' + bin + '-' + accNo + '-qr_only.png?amount=' + amt + '&addInfo=' + content + '&accountName=' + accName;
+
+        if (zoomAmount) {
+            zoomAmount.textContent = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amt);
+        }
+
+        // Khởi chạy đếm ngược 4 phút (04:00)
+        startQrCountdown();
+
+        if (!qrZoomModalInstance) {
+            qrZoomModalInstance = new bootstrap.Modal(modalEl);
+            modalEl.addEventListener('hidden.bs.modal', stopQrCountdown);
+        }
+        qrZoomModalInstance.show();
+    }
+
+    function openQrZoomModal(sourceMode) {
+        generateAndShowQrModal(sourceMode);
+    }
+
+    function confirmPaymentFromQrZoom() {
+        if (window.mode === 'QR') {
+            const chk = document.getElementById('qrCheckVerified');
+            if (chk && !chk.checked) {
+                chk.checked = true;
+                if (typeof toggleQrVerification === 'function') toggleQrVerification(true);
+            }
+        } else if (window.mode === 'COMBO') {
+            const chk = document.getElementById('comboCheckVerified');
+            if (chk) chk.checked = true;
+        }
+        if (qrZoomModalInstance) {
+            qrZoomModalInstance.hide();
+        }
+        setTimeout(() => {
+            if (typeof openConfirmPaymentModal === 'function') {
+                openConfirmPaymentModal();
+            }
+        }, 200);
+    }
+
+    function syncVoucherFormMode(form) {
+        try {
+            const curMode = window.mode || window.earlyMode || 'CASH';
+            const modeInput = form ? form.querySelector('input[name="paymentMode"]') : null;
+            if (modeInput) modeInput.value = curMode;
+            const invId = '${currentInvoice != null ? currentInvoice.hoaDonID : ""}';
+            sessionStorage.setItem('pos_active_payment_mode', curMode);
+            if (invId) sessionStorage.setItem('pos_active_payment_mode_' + invId, curMode);
+        } catch(e) {}
+    }
+
     function submitPosCustomerForm(sel) {
         try {
             const curMode = window.mode || window.earlyMode || 'CASH';
@@ -2247,7 +3377,139 @@
         if (sel && sel.form) sel.form.submit();
     }
 
+    // KIỂM TRA GIỚI HẠN TỐI ĐA 5 HÓA ĐƠN CHỜ
+    function checkPendingInvoiceLimit(currentCount) {
+        if (currentCount >= 5) {
+            displayToast('Vượt quá số lượng hóa đơn chờ (tối đa 5 hóa đơn)! Vui lòng thanh toán hoặc hủy bớt hóa đơn chờ.', 'warning');
+            return false;
+        }
+        return true;
+    }
+
+    // CHỌN KHÁCH HÀNG TỪ COMBOBOX TÌM KIẾM INLINE
+    function selectPosCustomer(customerId) {
+        const form = document.getElementById('posCustomerForm');
+        const idInput = document.getElementById('posCustomerIdInput');
+        if (!form || !idInput) return;
+        idInput.value = customerId || '';
+        try {
+            const curMode = window.mode || window.earlyMode || 'CASH';
+            const modeInput = document.getElementById('posCustomerPaymentMode');
+            if (modeInput) modeInput.value = curMode;
+            const invId = '${currentInvoice != null ? currentInvoice.hoaDonID : ""}';
+            sessionStorage.setItem('pos_active_payment_mode', curMode);
+            if (invId) sessionStorage.setItem('pos_active_payment_mode_' + invId, curMode);
+        } catch(e) {}
+        form.submit();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        // KHỞI TẠO Ô TÌM KIẾM KHÁCH HÀNG TRỰC TIẾP (2 DÒNG TÊN + SĐT/EMAIL, TÌM KHÔNG DẤU)
+        const custInput = document.getElementById('posCustomerSearchInput');
+        const custDropdown = document.getElementById('posCustomerDropdown');
+        const custEmptyMsg = document.getElementById('posCustEmptyMsg');
+
+        if (custInput && custDropdown) {
+            const stripVN = (str) => (str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd');
+
+            const allOptions = Array.from(custDropdown.querySelectorAll('.pos-cust-option'));
+            let focusedIdx = -1;
+
+            const getVisibleOptions = () => allOptions.filter(el => el.style.display !== 'none');
+
+            const updateFocus = (newIdx) => {
+                const visible = getVisibleOptions();
+                allOptions.forEach(el => el.classList.remove('focused'));
+                if (!visible.length) { focusedIdx = -1; return; }
+                focusedIdx = Math.max(0, Math.min(newIdx, visible.length - 1));
+                visible[focusedIdx].classList.add('focused');
+                visible[focusedIdx].scrollIntoView({ block: 'nearest' });
+            };
+
+            const filterCustOptions = (rawTerm) => {
+                const q = stripVN((rawTerm || '').trim());
+                let visibleCount = 0;
+                allOptions.forEach(el => {
+                    const haystack = stripVN(el.getAttribute('data-search') || el.textContent);
+                    const match = !q || haystack.includes(q);
+                    el.style.display = match ? '' : 'none';
+                    if (match) visibleCount++;
+                });
+                if (custEmptyMsg) {
+                    custEmptyMsg.classList.toggle('d-none', visibleCount > 0);
+                }
+                focusedIdx = -1;
+                allOptions.forEach(el => el.classList.remove('focused'));
+            };
+
+            const openDropdown = (showAll) => {
+                filterCustOptions(showAll ? '' : custInput.value);
+                custDropdown.classList.add('show');
+            };
+
+            const closeDropdown = () => {
+                custDropdown.classList.remove('show');
+                const savedLabel = custInput.getAttribute('data-saved-label') || '';
+                custInput.value = savedLabel;
+            };
+
+            custInput.addEventListener('focus', () => {
+                // Nếu đang có khách đã chọn, bôi đen toàn bộ để gõ tìm mới ngay, đồng thời mở full danh sách
+                if (custInput.value) {
+                    custInput.select();
+                }
+                openDropdown(true);
+            });
+
+            custInput.addEventListener('click', () => {
+                if (!custDropdown.classList.contains('show')) {
+                    openDropdown(true);
+                }
+            });
+
+            custInput.addEventListener('input', () => {
+                custDropdown.classList.add('show');
+                filterCustOptions(custInput.value);
+            });
+
+            custInput.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (!custDropdown.classList.contains('show')) openDropdown(false);
+                    updateFocus(focusedIdx + 1);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    updateFocus(focusedIdx - 1);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const visible = getVisibleOptions();
+                    const target = (focusedIdx >= 0 && visible[focusedIdx]) ? visible[focusedIdx] : visible[0];
+                    if (target) {
+                        selectPosCustomer(target.getAttribute('data-id') || '');
+                    }
+                } else if (e.key === 'Escape') {
+                    closeDropdown();
+                    custInput.blur();
+                }
+            });
+
+            document.addEventListener('mousedown', (e) => {
+                const wrapper = document.getElementById('posCustomerForm');
+                if (wrapper && !wrapper.contains(e.target) && custDropdown.classList.contains('show')) {
+                    closeDropdown();
+                }
+            });
+        }
+
+        // Khởi tạo bộ lọc Select2 & phân trang cho modal Danh sách sản phẩm
+        populateModalProductFilterOptions();
+        initModalFilterSelect2();
+        applyModalProductFilters(true);
+
         let initialMode = window.earlyMode || 'CASH';
         try {
             const invId = '${currentInvoice != null ? currentInvoice.hoaDonID : ""}';

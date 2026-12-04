@@ -12,7 +12,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Admin CSS -->
-    <link href="${pageContext.request.contextPath}/assets/css/admin.css" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5" rel="stylesheet">
     <style>
         .text-purple { color: #6f42c1 !important; }
         .bg-purple { background-color: #6f42c1 !important; color: #fff !important; }
@@ -174,19 +174,18 @@
                                                     title="Chỉnh sửa mục đích">
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
-                                            <c:if test="${record.active}">
+                                            
                                                 <form method="post" action="${pageContext.request.contextPath}/admin/usage-purposes" class="d-inline m-0">
                                                     <input type="hidden" name="action" value="delete">
                                                     <input type="hidden" name="id" value="<c:out value='${record.id}'/>">
                                                     <input type="hidden" name="keyword" value="<c:out value='${keyword}'/>">
                                                     <input type="hidden" name="page" value="<c:out value='${page}'/>">
-                                                    <button class="btn btn-sm btn-outline-danger" type="submit" 
-                                                            title="Ngừng sử dụng" 
-                                                            onclick="return confirm('Bạn có chắc muốn ngừng sử dụng mục đích ${record.name}?');">
-                                                        <i class="bi bi-trash3"></i>
+                                                    <button class="btn btn-sm ${record.active ? 'btn-outline-danger' : 'btn-outline-success'}" type="submit" 
+                                                            title="${record.active ? 'Ngừng sử dụng' : 'Kích hoạt lại'}" 
+                                                            onclick="return confirm('Bạn có chắc muốn ${record.active ? 'ngừng sử dụng' : 'kích hoạt lại'} mục đích ${record.name}?');">
+                                                        <i class="bi ${record.active ? 'bi-toggle-on' : 'bi-toggle-off'}"></i>
                                                     </button>
                                                 </form>
-                                            </c:if>
                                         </div>
                                     </td>
                                 </tr>
@@ -229,14 +228,14 @@
                         <ul class="pagination pagination-sm mb-0">
                             <!-- Nút Về trang đầu -->
                             <li class="page-item ${page le 1 ? 'disabled' : ''}">
-                                <a class="page-link" href="${pageBase}&amp;page=1" title="Trang đầu">
+                                <a class="page-link" href="${pageBase}${not empty keyword ? '&amp;' : '?'}page=1" title="Trang đầu">
                                     <i class="bi bi-chevron-double-left"></i>
                                 </a>
                             </li>
 
                             <!-- Nút Trước -->
                             <li class="page-item ${page le 1 ? 'disabled' : ''}">
-                                <a class="page-link" href="${pageBase}&amp;page=${page - 1}" title="Trang trước">
+                                <a class="page-link" href="${pageBase}${not empty keyword ? '&amp;' : '?'}page=${page - 1}" title="Trang trước">
                                     <i class="bi bi-chevron-left"></i> Trước
                                 </a>
                             </li>
@@ -244,20 +243,20 @@
                             <!-- Danh sách các trang -->
                             <c:forEach var="pageNumber" begin="1" end="${totalPages}">
                                 <li class="page-item ${pageNumber eq page ? 'active' : ''}">
-                                    <a class="page-link" href="${pageBase}&amp;page=${pageNumber}"><c:out value="${pageNumber}"/></a>
+                                    <a class="page-link" href="${pageBase}${not empty keyword ? '&amp;' : '?'}page=${pageNumber}"><c:out value="${pageNumber}"/></a>
                                 </li>
                             </c:forEach>
 
                             <!-- Nút Sau -->
                             <li class="page-item ${page ge totalPages ? 'disabled' : ''}">
-                                <a class="page-link" href="${pageBase}&amp;page=${page + 1}" title="Trang sau">
+                                <a class="page-link" href="${pageBase}${not empty keyword ? '&amp;' : '?'}page=${page + 1}" title="Trang sau">
                                     Sau <i class="bi bi-chevron-right"></i>
                                 </a>
                             </li>
 
                             <!-- Nút Đến trang cuối -->
                             <li class="page-item ${page ge totalPages ? 'disabled' : ''}">
-                                <a class="page-link" href="${pageBase}&amp;page=${totalPages}" title="Trang cuối">
+                                <a class="page-link" href="${pageBase}${not empty keyword ? '&amp;' : '?'}page=${totalPages}" title="Trang cuối">
                                     <i class="bi bi-chevron-double-right"></i>
                                 </a>
                             </li>
@@ -289,9 +288,9 @@
 
                 <div class="modal-body p-4 bg-light">
                     <div class="bg-white p-3 rounded-3 border shadow-sm">
-                        <div class="mb-3">
+                        <div class="mb-3" id="usagePurposeModalCodeGroup">
                             <label for="usagePurposeModalCode" class="form-label fw-semibold small">Mã mục đích sử dụng <span class="text-danger">*</span></label>
-                            <input id="usagePurposeModalCode" name="code" class="form-control" maxlength="20" required placeholder="VD: MD01, MD02, MD03..." style="text-transform: uppercase;">
+                            <input id="usagePurposeModalCode" name="code" class="form-control" maxlength="20" placeholder="VD: MD01, MD02, MD03..." style="text-transform: uppercase;">
                             <div class="form-text small">Mã tối đa 20 ký tự và duy nhất trong hệ thống.</div>
                         </div>
                         <div class="mb-3">
@@ -338,6 +337,7 @@
         document.getElementById('usagePurposeModalLabel').innerHTML = '<i class="bi bi-compass me-2"></i> Thêm mục đích sử dụng mới';
         document.getElementById('usagePurposeModalSubmitBtn').innerHTML = '<i class="bi bi-plus-circle me-1"></i> Tạo mục đích';
         document.getElementById('usagePurposeModalCode').value = '';
+        document.getElementById('usagePurposeModalCodeGroup').style.display = 'none';
         document.getElementById('usagePurposeModalCode').readOnly = false;
         document.getElementById('usagePurposeModalName').value = '';
         document.getElementById('usagePurposeModalActive').value = 'true';
@@ -349,6 +349,7 @@
         document.getElementById('usagePurposeModalLabel').innerHTML = '<i class="bi bi-pencil-square me-2"></i> Cập nhật mục đích: ' + code;
         document.getElementById('usagePurposeModalSubmitBtn').innerHTML = '<i class="bi bi-save me-1"></i> Lưu thay đổi';
         document.getElementById('usagePurposeModalCode').value = code;
+        document.getElementById('usagePurposeModalCodeGroup').style.display = 'block';
         document.getElementById('usagePurposeModalCode').readOnly = true;
         document.getElementById('usagePurposeModalName').value = name;
         document.getElementById('usagePurposeModalActive').value = (active === true || active === 'true') ? 'true' : 'false';

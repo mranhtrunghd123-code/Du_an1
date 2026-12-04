@@ -10,7 +10,7 @@
     <title>Quản Lý Hóa Đơn | Shoe Shop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
 </head>
 <body class="bg-light">
 
@@ -167,9 +167,9 @@
                                                 <a href="${baseInvoiceUrl}?action=view&id=${inv.hoaDonID}" class="btn btn-outline-info" title="Xem chi tiết">
                                                     <i class="bi bi-eye"></i>
                                                 </a>
-                                                <a href="${baseInvoiceUrl}?action=print&id=${inv.hoaDonID}" target="_blank" class="btn btn-outline-secondary" title="In hóa đơn">
+                                                <button type="button" onclick="openPrintInvoiceModal(${inv.hoaDonID}, '${inv.maHoaDon}')" class="btn btn-outline-secondary" title="In hóa đơn">
                                                     <i class="bi bi-printer"></i>
-                                                </a>
+                                                </button>
                                                 <c:if test="${inv.trangThai == 'Chờ thanh toán'}">
                                                     <a href="${basePosUrl}?id=${inv.hoaDonID}" class="btn btn-outline-primary" title="Tiếp tục bán hàng">
                                                         <i class="bi bi-play-fill"></i>
@@ -218,6 +218,79 @@
     </div>
 </div>
 
+<!-- MODAL IN HÓA ĐƠN Ở GIỮA MÀN HÌNH -->
+<div class="modal fade" id="printInvoiceModal" tabindex="-1" aria-labelledby="printInvoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white py-2 px-3">
+                <h6 class="modal-title fw-bold mb-0" id="printInvoiceModalLabel">
+                    <i class="bi bi-printer me-2"></i>In hóa đơn <span id="printModalInvoiceCode"></span>
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 position-relative bg-light" style="height: 70vh; min-height: 460px;">
+                <div id="printInvoiceLoading" class="position-absolute top-50 start-50 translate-middle text-center text-muted">
+                    <div class="spinner-border text-primary mb-2" role="status"></div>
+                    <div class="small">Đang tải hóa đơn...</div>
+                </div>
+                <iframe id="printInvoiceFrame" src="about:blank"
+                        style="width: 100%; height: 100%; border: none; display: block; opacity: 0; transition: opacity 0.2s;"
+                        onload="onPrintInvoiceLoaded()"></iframe>
+            </div>
+            <div class="modal-footer bg-white py-2 px-3 d-flex justify-content-between">
+                <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>Đóng
+                </button>
+                <button type="button" class="btn btn-primary btn-sm fw-bold px-3" id="btnTriggerPrintInvoice" onclick="triggerPrintInvoiceFrame()">
+                    <i class="bi bi-printer-fill me-1"></i>In hóa đơn / Lưu PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const baseInvoicePrintUrl = '${baseInvoiceUrl}';
+    let printInvoiceModalInstance = null;
+
+    function openPrintInvoiceModal(invoiceId, invoiceCode) {
+        const modalEl = document.getElementById('printInvoiceModal');
+        const frame = document.getElementById('printInvoiceFrame');
+        const loading = document.getElementById('printInvoiceLoading');
+        const codeEl = document.getElementById('printModalInvoiceCode');
+
+        if (codeEl) codeEl.textContent = invoiceCode ? ('- ' + invoiceCode) : '';
+        if (loading) loading.classList.remove('d-none');
+        if (frame) {
+            frame.style.opacity = '0';
+            frame.src = baseInvoicePrintUrl + '?action=print&id=' + encodeURIComponent(invoiceId) + '&modal=1';
+        }
+
+        if (!printInvoiceModalInstance) {
+            printInvoiceModalInstance = new bootstrap.Modal(modalEl);
+            modalEl.addEventListener('hidden.bs.modal', function () {
+                if (frame) frame.src = 'about:blank';
+            });
+        }
+        printInvoiceModalInstance.show();
+    }
+
+    function onPrintInvoiceLoaded() {
+        const frame = document.getElementById('printInvoiceFrame');
+        const loading = document.getElementById('printInvoiceLoading');
+        if (!frame || frame.src === 'about:blank') return;
+        if (loading) loading.classList.add('d-none');
+        frame.style.opacity = '1';
+    }
+
+    function triggerPrintInvoiceFrame() {
+        const frame = document.getElementById('printInvoiceFrame');
+        if (frame && frame.contentWindow) {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        }
+    }
+</script>
 </body>
 </html>

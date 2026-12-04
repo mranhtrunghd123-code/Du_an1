@@ -16,7 +16,7 @@
     <!-- DataTables Bootstrap 5 CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
     <!-- CSS riêng -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin.css?v=red5">
     <style>
         .btn-action-icon {
             width: 32px;
@@ -93,6 +93,92 @@
             border-bottom: 2px solid #dee2e6;
             vertical-align: middle;
         }
+        /* Thanh kéo khoảng giá 2 đầu đồng nhất tông Đỏ Crimson */
+        .price-filter-bar {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 12px 16px;
+        }
+        .dual-range-wrap {
+            position: relative;
+            height: 28px;
+            display: flex;
+            align-items: center;
+        }
+        .dual-range-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 6px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            z-index: 1;
+        }
+        .dual-range-fill {
+            position: absolute;
+            height: 6px;
+            border-radius: 999px;
+            background: #dc2626;
+            z-index: 2;
+        }
+        .dual-range-input {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            margin: 0;
+            background: none;
+            pointer-events: none;
+            -webkit-appearance: none;
+            appearance: none;
+            z-index: 3;
+        }
+        .dual-range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #dc2626;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.4);
+            cursor: grab;
+            pointer-events: auto;
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        .dual-range-input::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+            background: #b91c1c;
+        }
+        .dual-range-input::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.22);
+        }
+        .dual-range-input::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #dc2626;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.4);
+            cursor: grab;
+            pointer-events: auto;
+        }
+        .price-chip-btn {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            border: 1px solid #fecaca;
+            background: #fff;
+            color: #374151;
+            transition: all 0.15s ease;
+        }
+        .price-chip-btn:hover, .price-chip-btn.active {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #fff;
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -165,9 +251,13 @@
             </div>
 
             <!-- BỘ LỌC TÌM KIẾM -->
+            <c:set var="sliderMax" value="${not empty catalogMaxPrice ? catalogMaxPrice : 10000000}"/>
+            <c:set var="initMinPrice" value="${not empty selectedMinPrice ? selectedMinPrice : 0}"/>
+            <c:set var="initMaxPrice" value="${not empty selectedMaxPrice ? selectedMaxPrice : sliderMax}"/>
+            <c:set var="sliderStep" value="${sliderMax >= 50000000 ? 500000 : (sliderMax >= 10000000 ? 100000 : 50000)}"/>
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-3">
-                    <form action="${pageContext.request.contextPath}/admin/products" method="get" class="row g-2 align-items-center">
+                    <form action="${pageContext.request.contextPath}/admin/products" method="get" id="productFilterForm" class="row g-2 align-items-center">
                         <div class="col-12 col-md-5">
                             <div class="input-group">
                                 <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
@@ -196,11 +286,49 @@
                             <button type="submit" class="btn btn-primary w-100" title="Tìm kiếm & lọc">
                                 <i class="bi bi-funnel me-1"></i> Lọc
                             </button>
-                            <c:if test="${not empty selectedKeyword or not empty selectedBrandId or not empty selectedStatus}">
+                            <c:if test="${not empty selectedKeyword or not empty selectedBrandId or not empty selectedStatus or initMinPrice > 0 or initMaxPrice < sliderMax}">
                                 <a href="${pageContext.request.contextPath}/admin/products" class="btn btn-outline-danger" title="Xóa lọc">
                                     <i class="bi bi-x-lg"></i>
                                 </a>
                             </c:if>
+                        </div>
+
+                        <!-- THANH KÉO TÌM KIẾM THEO KHOẢNG GIÁ (LỌC TỨC THÌ KHI KÉO) -->
+                        <div class="col-12 mt-2">
+                            <div class="price-filter-bar">
+                                <input type="hidden" name="minPrice" id="minPriceInput" value="${initMinPrice}">
+                                <input type="hidden" name="maxPrice" id="maxPriceInput" value="${initMaxPrice}">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-12 col-lg-7">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="fw-semibold small text-dark">
+                                                <i class="bi bi-sliders2 text-primary me-1"></i>Khoảng giá bán:
+                                            </span>
+                                            <span class="small fw-bold text-primary" id="priceRangeLabel">
+                                                <fmt:formatNumber value="${initMinPrice}" type="number"/> ₫ — <fmt:formatNumber value="${initMaxPrice}" type="number"/> ₫
+                                            </span>
+                                        </div>
+                                        <div class="dual-range-wrap">
+                                            <div class="dual-range-track"></div>
+                                            <div class="dual-range-fill" id="priceRangeFill"></div>
+                                            <input type="range" id="priceRangeMin" class="dual-range-input"
+                                                   min="0" max="${sliderMax}" step="${sliderStep}" value="${initMinPrice}">
+                                            <input type="range" id="priceRangeMax" class="dual-range-input"
+                                                   min="0" max="${sliderMax}" step="${sliderStep}" value="${initMaxPrice}">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-lg-5">
+                                        <div class="d-flex flex-wrap align-items-center justify-content-lg-end gap-1">
+                                            <button type="button" class="price-chip-btn" onclick="applyPricePreset(0, ${sliderMax}, this)">Tất cả</button>
+                                            <button type="button" class="price-chip-btn" onclick="applyPricePreset(0, 1000000, this)">Dưới 1tr</button>
+                                            <button type="button" class="price-chip-btn" onclick="applyPricePreset(1000000, 2000000, this)">1tr - 2tr</button>
+                                            <button type="button" class="price-chip-btn" onclick="applyPricePreset(2000000, 5000000, this)">2tr - 5tr</button>
+                                            <button type="button" class="price-chip-btn" onclick="applyPricePreset(5000000, ${sliderMax}, this)">Trên 5tr</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -212,64 +340,99 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="fw-bold mb-0">
-                        <i class="bi bi-box-seam me-2 text-primary"></i>Danh sách sản phẩm (${products.size()} kết quả)
+                        <i class="bi bi-box-seam me-2 text-primary"></i>Danh sách sản phẩm (<span id="filteredProductCount">${products.size()}</span> kết quả)
                     </h6>
                 </div>
                 <div class="card-body p-3">
                     <div class="table-responsive">
-                        <table id="productsTable" class="table table-hover align-middle mb-0 w-100">
+                        <table id="productsTable" class="table table-hover align-middle mb-0 w-100" style="font-size: 12.5px;">
                             <thead>
                                 <tr>
-                                    <th class="text-center" style="width: 50px;">STT</th>
-                                    <th style="width: 140px;">Mã sản phẩm</th>
-                                    <th>Tên sản phẩm</th>
-                                    <th style="width: 160px;">Thương hiệu</th>
-                                    <th style="width: 160px;">Chất liệu</th>
-                                    <th class="text-center" style="width: 150px;">Trạng thái</th>
-                                    <th class="text-center" style="width: 180px;">Quản lý biến thể</th>
-                                    <th class="text-center text-nowrap" style="width: 100px;">Thao tác</th>
+                                    <th class="text-center px-1" style="width: 34px;">STT</th>
+                                    <th class="text-center px-1" style="width: 48px;">Ảnh</th>
+                                    <th class="px-1" style="width: 68px;">Mã SP</th>
+                                    <th class="px-1">Tên sản phẩm</th>
+                                    <th class="px-1" style="width: 78px;">Thương hiệu</th>
+                                    <th class="px-1" style="width: 82px;">Chất liệu</th>
+                                    <th class="text-center px-1" style="width: 64px;">Tồn</th>
+                                    <th class="px-1" style="width: 118px;">Khoảng giá</th>
+                                    <th class="text-center px-1" style="width: 88px;">Trạng thái</th>
+                                    <th class="text-center px-1" style="width: 96px;">Biến thể</th>
+                                    <th class="text-center text-nowrap px-1" style="width: 72px;">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <c:forEach var="p" items="${products}" varStatus="status">
-                                    <tr>
-                                        <td class="text-center text-secondary">${status.count}</td>
-                                        <td>
+                                    <tr data-min-price="${not empty p.giaBanThapNhat ? p.giaBanThapNhat.longValue() : -1}"
+                                        data-max-price="${not empty p.giaBanCaoNhat ? p.giaBanCaoNhat.longValue() : -1}">
+                                        <td class="text-center text-secondary px-1">${status.count}</td>
+                                        <td class="text-center px-1">
+                                            <div class="d-inline-flex align-items-center justify-content-center border rounded bg-light" style="width: 40px; height: 40px; overflow: hidden;">
+                                                <c:choose>
+                                                    <c:when test="${not empty p.hinhAnh}">
+                                                        <img src="${pageContext.request.contextPath}/uploads/products/${p.hinhAnh}" alt="${p.tenSP}" style="width: 40px; height: 40px; object-fit: cover;">
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <i class="bi bi-image text-secondary fs-6"></i>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </div>
+                                        </td>
+                                        <td class="px-1">
                                             <span class="badge bg-secondary-subtle text-secondary fw-semibold">${p.maSP}</span>
                                         </td>
-                                        <td>
-                                            <div class="fw-semibold text-dark">${p.tenSP}</div>
+                                        <td class="px-1">
+                                            <div class="fw-semibold text-dark text-truncate" style="max-width: 155px;" title="${p.tenSP}">${p.tenSP}</div>
                                             <c:if test="${not empty p.moTa}">
-                                                <small class="text-muted text-truncate d-inline-block" style="max-width: 280px;">${p.moTa}</small>
+                                                <small class="text-muted text-truncate d-block" style="max-width: 155px;" title="${p.moTa}">${p.moTa}</small>
                                             </c:if>
                                         </td>
-                                        <td>
+                                        <td class="px-1">
                                             <span class="fw-medium">${p.thuongHieu.tenThuongHieu}</span>
                                         </td>
-                                        <td>
+                                        <td class="px-1">
                                             <span class="text-secondary">${p.chatLieu.tenChatLieu}</span>
                                         </td>
-                                        <td class="text-center">
+                                        <td class="text-center px-1">
+                                            <span class="badge ${p.tongSoLuongTon > 10 ? 'bg-success-subtle text-success' : (p.tongSoLuongTon > 0 ? 'bg-warning-subtle text-warning' : 'bg-danger-subtle text-danger')} px-2 py-1">
+                                                ${p.tongSoLuongTon}
+                                            </span>
+                                        </td>
+                                        <td class="px-1">
                                             <c:choose>
-                                                <c:when test="${p.trangThai}">
-                                                    <span class="badge bg-success-subtle text-success px-2 py-1">
-                                                        <i class="bi bi-check-circle me-1"></i>Đang kinh doanh
+                                                <c:when test="${not empty p.giaBanThapNhat}">
+                                                    <span class="text-primary fw-semibold small text-nowrap">
+                                                        <fmt:formatNumber value="${p.giaBanThapNhat}" type="number" maxFractionDigits="0"/> ₫
                                                     </span>
+                                                    <c:if test="${p.giaBanThapNhat != p.giaBanCaoNhat}">
+                                                        <div class="text-primary fw-semibold small text-nowrap">
+                                                            ~ <fmt:formatNumber value="${p.giaBanCaoNhat}" type="number" maxFractionDigits="0"/> ₫
+                                                        </div>
+                                                    </c:if>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <span class="badge bg-danger-subtle text-danger px-2 py-1">
-                                                        <i class="bi bi-x-circle me-1"></i>Ngừng kinh doanh
-                                                    </span>
+                                                    <span class="text-muted small">Chưa có giá</span>
                                                 </c:otherwise>
                                             </c:choose>
                                         </td>
-                                        <td class="text-center">
-                                            <a href="${pageContext.request.contextPath}/admin/products?action=detail&id=${p.sanPhamID}" 
-                                               class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 shadow-sm px-2 py-1"
+                                        <td class="text-center px-1">
+                                            <c:choose>
+                                                <c:when test="${p.trangThai}">
+                                                    <span class="badge bg-success-subtle text-success px-2 py-1 text-nowrap">Kinh doanh</span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="badge bg-danger-subtle text-danger px-2 py-1 text-nowrap">Ngừng bán</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+                                        <td class="text-center px-1">
+                                            <a href="${pageContext.request.contextPath}/admin/products?action=detail&id=${p.sanPhamID}"
+                                               class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 px-2 py-1 text-nowrap"
+                                               style="font-size: 11.5px;"
                                                title="Quản lý các biến thể kích cỡ, màu sắc, giá bán, tồn kho">
                                                 <i class="bi bi-boxes"></i>
-                                                <span>Quản lý biến thể</span>
-                                                <span class="badge bg-primary text-white rounded-pill ms-1">${p.danhSachChiTiet.size()}</span>
+                                                <span>Biến thể</span>
+                                                <span class="badge bg-primary text-white rounded-pill">${p.danhSachChiTiet.size()}</span>
                                             </a>
                                         </td>
                                         <td class="text-center text-nowrap py-2">
@@ -325,12 +488,12 @@
                             <i class="bi bi-info-circle me-1"></i> Thông tin sản phẩm
                         </h6>
                         <div class="row g-3">
-                            <div class="col-md-4">
+                            <div class="col-md-4" id="prodModalMaSPGroup">
                                 <label for="prodModalMaSP" class="form-label fw-semibold small">Mã sản phẩm <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="prodModalMaSP" name="maSP"
-                                       placeholder="VD: SP001" required style="text-transform: uppercase;">
+                                       placeholder="VD: SP001" style="text-transform: uppercase;">
                             </div>
-                            <div class="col-md-8">
+                            <div class="col-md-8" id="prodModalTenSPGroup">
                                 <label for="prodModalTenSP" class="form-label fw-semibold small">Tên sản phẩm <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="prodModalTenSP" name="tenSP"
                                        placeholder="VD: Nike Air Zoom Pegasus 41" required>
@@ -414,14 +577,95 @@
         toast.show();
     });
 
-    // 2. Kích hoạt DataTables phân trang 5 sản phẩm / trang
+    // 2. Kích hoạt DataTables phân trang 5 sản phẩm / trang + Lọc tức thì theo thanh kéo khoảng giá
+    const CATALOG_MAX_PRICE = Number('${sliderMax}') || 10000000;
+    let productsDt = null;
+
+    function formatVndNumber(val) {
+        return new Intl.NumberFormat('vi-VN').format(Math.round(val)) + ' ₫';
+    }
+
+    function updatePriceSliderUI(triggerFilter) {
+        const rangeMin = document.getElementById('priceRangeMin');
+        const rangeMax = document.getElementById('priceRangeMax');
+        const minInput = document.getElementById('minPriceInput');
+        const maxInput = document.getElementById('maxPriceInput');
+        const fill = document.getElementById('priceRangeFill');
+        const label = document.getElementById('priceRangeLabel');
+        if (!rangeMin || !rangeMax) return;
+
+        let minVal = Number(rangeMin.value) || 0;
+        let maxVal = Number(rangeMax.value) || CATALOG_MAX_PRICE;
+
+        if (minVal > maxVal) {
+            const tmp = minVal;
+            minVal = maxVal;
+            maxVal = tmp;
+        }
+
+        if (minInput) minInput.value = minVal;
+        if (maxInput) maxInput.value = maxVal;
+        if (label) label.textContent = formatVndNumber(minVal) + ' — ' + formatVndNumber(maxVal);
+
+        if (fill && CATALOG_MAX_PRICE > 0) {
+            const leftPct = Math.max(0, Math.min(100, (minVal / CATALOG_MAX_PRICE) * 100));
+            const rightPct = Math.max(0, Math.min(100, (maxVal / CATALOG_MAX_PRICE) * 100));
+            fill.style.left = leftPct + '%';
+            fill.style.width = Math.max(0, rightPct - leftPct) + '%';
+        }
+
+        if (triggerFilter && productsDt) {
+            productsDt.draw();
+        }
+    }
+
+    function applyPricePreset(minVal, maxVal, btnEl) {
+        const rangeMin = document.getElementById('priceRangeMin');
+        const rangeMax = document.getElementById('priceRangeMax');
+        const clampedMin = Math.max(0, Math.min(CATALOG_MAX_PRICE, minVal));
+        const clampedMax = Math.max(clampedMin, Math.min(CATALOG_MAX_PRICE, maxVal));
+        if (rangeMin) rangeMin.value = clampedMin;
+        if (rangeMax) rangeMax.value = clampedMax;
+        document.querySelectorAll('.price-chip-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        updatePriceSliderUI(true);
+    }
+
+    // Bộ lọc DataTables thời gian thực theo khoảng giá
+    $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+        if (settings.nTable.id !== 'productsTable') return true;
+        const minInput = document.getElementById('minPriceInput');
+        const maxInput = document.getElementById('maxPriceInput');
+        if (!minInput || !maxInput) return true;
+
+        const filterMin = Number(minInput.value) || 0;
+        const filterMax = Number(maxInput.value) || CATALOG_MAX_PRICE;
+
+        // Nếu đang để toàn dải mặc định -> hiển thị tất cả sản phẩm (gồm cả SP chưa có biến thể)
+        if (filterMin <= 0 && filterMax >= CATALOG_MAX_PRICE) {
+            return true;
+        }
+
+        const rowNode = settings.aoData[dataIndex]?.nTr;
+        if (!rowNode) return true;
+
+        const spMin = Number(rowNode.getAttribute('data-min-price'));
+        const spMax = Number(rowNode.getAttribute('data-max-price'));
+        if (isNaN(spMin) || isNaN(spMax) || spMin < 0 || spMax < 0) {
+            return false;
+        }
+
+        // Sản phẩm khớp nếu khoảng giá [spMin, spMax] giao với [filterMin, filterMax]
+        return spMax >= filterMin && spMin <= filterMax;
+    });
+
     $(document).ready(function() {
-        $('#productsTable').DataTable({
+        productsDt = $('#productsTable').DataTable({
             pageLength: 5,
             lengthMenu: [5, 10, 20, 50],
             language: {
                 lengthMenu: "Hiển thị _MENU_ sản phẩm / trang",
-                zeroRecords: "Không tìm thấy sản phẩm nào phù hợp",
+                zeroRecords: "Không tìm thấy sản phẩm nào trong khoảng giá này",
                 info: "Hiển thị trang _PAGE_ / _PAGES_ (tổng _TOTAL_ sản phẩm)",
                 infoEmpty: "Không có dữ liệu",
                 infoFiltered: "(lọc từ _MAX_ sản phẩm)",
@@ -435,10 +679,63 @@
             },
             order: [[0, 'asc']],
             columnDefs: [
-                { orderable: false, targets: [6, 7] },
-                { targets: [0, 5, 6, 7], className: "text-center" }
+                { orderable: false, targets: [1, 9, 10] },
+                { targets: [0, 1, 6, 8, 9, 10], className: "text-center" }
             ]
         });
+
+        productsDt.on('draw', function() {
+            const countEl = document.getElementById('filteredProductCount');
+            if (countEl) {
+                countEl.textContent = productsDt.rows({ filter: 'applied' }).count();
+            }
+        });
+
+        // Gắn sự kiện kéo slider 2 đầu
+        const rangeMin = document.getElementById('priceRangeMin');
+        const rangeMax = document.getElementById('priceRangeMax');
+        const minInput = document.getElementById('minPriceInput');
+        const maxInput = document.getElementById('maxPriceInput');
+
+        if (rangeMin && rangeMax) {
+            rangeMin.addEventListener('input', function() {
+                if (Number(rangeMin.value) > Number(rangeMax.value)) {
+                    rangeMin.value = rangeMax.value;
+                }
+                document.querySelectorAll('.price-chip-btn').forEach(b => b.classList.remove('active'));
+                updatePriceSliderUI(true);
+            });
+
+            rangeMax.addEventListener('input', function() {
+                if (Number(rangeMax.value) < Number(rangeMin.value)) {
+                    rangeMax.value = rangeMin.value;
+                }
+                document.querySelectorAll('.price-chip-btn').forEach(b => b.classList.remove('active'));
+                updatePriceSliderUI(true);
+            });
+        }
+
+        if (minInput && maxInput) {
+            const syncFromInputs = function() {
+                let vMin = Math.max(0, Math.min(CATALOG_MAX_PRICE, Number(minInput.value) || 0));
+                let vMax = Math.max(0, Math.min(CATALOG_MAX_PRICE, Number(maxInput.value) || CATALOG_MAX_PRICE));
+                if (vMin > vMax) vMin = vMax;
+                if (rangeMin) rangeMin.value = vMin;
+                if (rangeMax) rangeMax.value = vMax;
+                document.querySelectorAll('.price-chip-btn').forEach(b => b.classList.remove('active'));
+                updatePriceSliderUI(true);
+            };
+            minInput.addEventListener('change', syncFromInputs);
+            maxInput.addEventListener('change', syncFromInputs);
+            minInput.addEventListener('input', function() {
+                if (productsDt) productsDt.draw();
+            });
+            maxInput.addEventListener('input', function() {
+                if (productsDt) productsDt.draw();
+            });
+        }
+
+        updatePriceSliderUI(false);
     });
 
     // 3. Xử lý Modal Thêm / Sửa sản phẩm
@@ -459,6 +756,8 @@
 
         // Reset form
         document.getElementById('productForm').reset();
+        document.getElementById('prodModalMaSPGroup').style.display = 'none';
+        document.getElementById('prodModalTenSPGroup').className = 'col-12';
         document.getElementById('prodModalMaSP').readOnly = false;
         document.getElementById('prodModalTrangThai1').checked = true;
 
@@ -471,6 +770,8 @@
         document.getElementById('productModalLabel').innerHTML = '<i class="bi bi-pencil-square me-2"></i> Cập nhật sản phẩm: ' + maSP;
         document.getElementById('prodModalSubmitBtn').innerHTML = '<i class="bi bi-save me-1"></i> Lưu thay đổi';
 
+        document.getElementById('prodModalMaSPGroup').style.display = 'block';
+        document.getElementById('prodModalTenSPGroup').className = 'col-md-8';
         document.getElementById('prodModalMaSP').value = maSP;
         document.getElementById('prodModalMaSP').readOnly = true;
         document.getElementById('prodModalTenSP').value = tenSP;

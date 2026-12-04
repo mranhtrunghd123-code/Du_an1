@@ -1,29 +1,149 @@
-/* ========================================================
-   SHOE SHOP - SB ADMIN 2 INTEGRATED STYLESHEET
-   Combines StartBootstrap SB Admin 2 theme with project UX
-   ======================================================== */
+/* ============================================================================
+   SHOE SHOP - DROPX ADMIN v1.0.0 DESIGN SYSTEM (BOOTSTRAP INTEGRATED)
+   Chuẩn giao diện DropX Admin: Indigo Primary (#6366f1), Light/Dark Theme,
+   Clean White Sidebar, Glass Sticky Header, Elevated Cards & Modern Tables
+   ============================================================================ */
 
 @import url("sb-admin-2.min.css");
 @import url("../vendor/fontawesome-free/css/all.min.css");
-@import url("https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 
 :root {
-    --navbar-height: 70px;
-    --primary-blue: #4e73df;
-    --primary-dark: #224abe;
-}
+    --dx-primary: #dc2626;
+    --dx-primary-hover: #b91c1c;
+    --dx-primary-50: #fef2f2;
+    --dx-primary-100: #fee2e2;
+    --dx-primary-200: #fecaca;
+    --dx-primary-ring: rgba(220, 38, 38, 0.18);
 
-body {
-    font-family: Nunito, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    color: #5a5c69;
-    background-color: #f8f9fc;
-    overflow-x: clip;
+    --dx-bg: #ffffff;
+    --dx-fg: #111827;
+    --dx-muted: #f3f4f6;
+    --dx-muted-fg: #6b7280;
+    --dx-card: #ffffff;
+    --dx-border: #cbd5e1;
+
+    --dx-sidebar: #ffffff;
+    --dx-sidebar-fg: #374151;
+    --dx-sidebar-accent: #f3f4f6;
+    --dx-sidebar-border: #cbd5e1;
+
+    --dx-success: #10b981;
+    --dx-warning: #f59e0b;
+    --dx-danger: #dc2626;
+    --dx-info: #4b5563;
+
+    --dx-radius-md: 0.5rem;
+    --dx-radius-lg: 0.625rem;
+    --dx-radius-xl: 0.875rem;
+
+    --dx-shadow-card: 0 1px 3px 0 rgb(15 23 42 / 0.06), 0 1px 2px -1px rgb(15 23 42 / 0.04);
+    --dx-shadow-dropdown: 0 10px 28px -6px rgb(15 23 42 / 0.14);
+    --dx-shadow-modal: 0 24px 48px -12px rgb(15 23 42 / 0.22);
+
+    --navbar-height: 64px;
+    --primary-blue: #dc2626;
+    --primary-dark: #b91c1c;
+
+    /* Đồng bộ biến Bootstrap 5 sang tông Đỏ Crimson đồng nhất */
+    --bs-primary: #dc2626;
+    --bs-primary-rgb: 220, 38, 38;
+    --bs-success: #10b981;
+    --bs-success-rgb: 16, 185, 129;
+    --bs-warning: #f59e0b;
+    --bs-warning-rgb: 245, 158, 11;
+    --bs-danger: #dc2626;
+    --bs-danger-rgb: 220, 38, 38;
+    --bs-info: #4b5563;
+    --bs-info-rgb: 75, 85, 99;
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #111827;
+    --bs-border-color: #cbd5e1;
+    --bs-font-sans-serif: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* ========================================================
-   LAYOUT & WRAPPER
+   DARK MODE
    ======================================================== */
+html.dark {
+    --dx-bg: #0f172a;
+    --dx-fg: #f1f5f9;
+    --dx-muted: #1e293b;
+    --dx-muted-fg: #94a3b8;
+    --dx-card: #1e293b;
+    --dx-border: #334155;
 
+    --dx-sidebar: #1e293b;
+    --dx-sidebar-fg: #cbd5e1;
+    --dx-sidebar-accent: #334155;
+    --dx-sidebar-border: #334155;
+
+    --dx-primary-50: rgba(220, 38, 38, 0.16);
+    --dx-primary-100: rgba(220, 38, 38, 0.24);
+
+    --bs-body-bg: #0f172a;
+    --bs-body-color: #f1f5f9;
+    --bs-border-color: #334155;
+}
+
+/* ========================================================
+   BASE & TYPOGRAPHY
+   ======================================================== */
+body {
+    font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    color: var(--dx-fg);
+    background-color: var(--dx-bg) !important;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body.bg-light,
+#content-wrapper,
+#content,
+.flex-grow-1:has(main),
+body > .d-flex > .flex-grow-1,
+.admin-page > .d-flex > .flex-grow-1 {
+    background-color: var(--dx-bg) !important;
+    color: var(--dx-fg);
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    color: var(--dx-fg);
+    letter-spacing: -0.015em;
+}
+
+.text-muted, .text-secondary, .text-gray-600, .text-gray-500 {
+    color: var(--dx-muted-fg) !important;
+}
+
+.text-gray-800, .text-gray-900, .text-dark {
+    color: var(--dx-fg) !important;
+}
+
+.text-primary {
+    color: var(--dx-primary) !important;
+}
+
+/* Scrollbar mỏng tinh tế kiểu DropX */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--dx-border);
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--dx-muted-fg);
+}
+
+/* ========================================================
+   LAYOUT WRAPPER
+   ======================================================== */
 #wrapper,
 .d-flex:has(.sidebar) {
     display: flex;
@@ -37,285 +157,754 @@ body > .d-flex > .flex-grow-1,
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: #f8f9fc;
-    width: 100%;
+    min-width: 0 !important;
+    flex: 1 1 0% !important;
+    width: auto !important;
+    max-width: 100% !important;
     overflow-x: clip;
 }
 
 /* ========================================================
-   SB ADMIN 2 SIDEBAR OVERRIDES & ENHANCEMENTS (STICKY CỐ ĐỊNH)
+   DROPX SIDEBAR (TRẮNG SẠCH, VIỀN MỎNG, ACTIVE PILL INDIGO)
    ======================================================== */
-
-.sidebar {
-    width: 14rem !important;
+.sidebar,
+ul.sidebar.dx-sidebar,
+ul.navbar-nav.sidebar {
+    width: 252px !important;
+    min-width: 252px !important;
     height: 100vh !important;
     position: sticky !important;
     top: 0 !important;
     left: 0 !important;
     z-index: 1030 !important;
+    background: var(--dx-sidebar) !important;
+    background-image: none !important;
+    border-right: 1px solid var(--dx-sidebar-border) !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     flex-shrink: 0 !important;
-    transition: width 0.15s ease-in-out;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    padding: 0 !important;
+    transition: width 0.2s ease, min-width 0.2s ease;
+    box-shadow: none !important;
 }
 
-.sidebar::-webkit-scrollbar {
-    width: 4px;
-}
-.sidebar::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 4px;
-}
-.sidebar::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.4);
+.sidebar.toggled,
+.sidebar.dx-collapsed {
+    width: 68px !important;
+    min-width: 68px !important;
 }
 
-.sidebar.toggled {
-    width: 6.5rem !important;
-    overflow: inherit !important;
+.sidebar.toggled .dx-brand-text,
+.sidebar.toggled .sidebar-heading,
+.sidebar.toggled .nav-link span,
+.sidebar.toggled .dx-nav-badge,
+.sidebar.toggled .dx-chevron,
+.sidebar.toggled .collapse,
+.sidebar.dx-collapsed .dx-brand-text,
+.sidebar.dx-collapsed .sidebar-heading,
+.sidebar.dx-collapsed .nav-link span,
+.sidebar.dx-collapsed .dx-nav-badge,
+.sidebar.dx-collapsed .dx-chevron,
+.sidebar.dx-collapsed .collapse {
+    display: none !important;
 }
 
-@media (max-width: 768px) {
-    .sidebar {
-        width: 100% !important;
-        position: static !important;
-        height: auto !important;
-    }
+.sidebar.toggled .nav-link,
+.sidebar.dx-collapsed .nav-link {
+    justify-content: center !important;
+    padding: 10px 8px !important;
 }
 
+.sidebar.toggled .nav-link i,
+.sidebar.dx-collapsed .nav-link i {
+    margin-right: 0 !important;
+    font-size: 1.05rem !important;
+}
+
+/* Brand Header chuẩn LogoMark DropX */
 .sidebar .sidebar-brand {
-    height: 4.375rem;
-    text-decoration: none;
-    font-size: 1rem;
+    height: 68px !important;
+    padding: 0 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 11px;
+    border-bottom: 1px solid var(--dx-sidebar-border) !important;
+    text-decoration: none !important;
+    color: var(--dx-fg) !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    flex-shrink: 0;
+}
+
+.dx-logo-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #dc2626;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.26);
+    flex-shrink: 0;
+}
+
+.dx-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    text-align: left;
+}
+
+.dx-brand-title {
+    font-size: 15px;
     font-weight: 800;
-    padding: 1.5rem 1rem;
-    text-align: center;
+    line-height: 1.1;
+    color: var(--dx-fg);
+    letter-spacing: -0.02em;
+}
+
+.dx-brand-sub {
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: .05rem;
-    color: #fff;
+    letter-spacing: 0.14em;
+    color: var(--dx-muted-fg);
+}
+
+/* Khu vực cuộn menu trong sidebar */
+.dx-sidebar-nav {
+    padding: 12px 10px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+
+.sidebar .sidebar-heading {
+    color: #9ca3af !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    padding: 14px 12px 6px !important;
+    margin: 0 !important;
+    text-align: left !important;
+}
+
+.sidebar .sidebar-divider {
+    border-top: 1px solid var(--dx-sidebar-border) !important;
+    margin: 8px 10px !important;
+    opacity: 0.7;
+}
+
+.sidebar .nav-item {
+    list-style: none;
+    margin: 1px 0;
+    width: 100%;
 }
 
 .sidebar .nav-item .nav-link {
-    display: block;
-    width: 100%;
-    text-align: left;
-    padding: 0.85rem 1rem;
-    font-weight: 600;
-    font-size: 0.88rem;
-    color: rgba(255, 255, 255, .8);
-    transition: all 0.2s;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px;
+    width: 100% !important;
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--dx-sidebar-fg) !important;
+    background: transparent !important;
+    border-left: none !important;
+    transition: background-color 150ms ease, color 150ms ease !important;
+    text-decoration: none !important;
+    position: relative;
+}
+
+.sidebar .nav-item .nav-link::after {
+    display: none !important; /* Tắt mũi tên mặc định của SB Admin 2 */
+}
+
+.sidebar .nav-item .nav-link i {
+    width: 18px;
+    text-align: center;
+    font-size: 14px !important;
+    color: var(--dx-muted-fg) !important;
+    margin: 0 !important;
+    transition: color 150ms ease;
+    flex-shrink: 0;
 }
 
 .sidebar .nav-item .nav-link:hover {
-    color: #fff;
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--dx-primary-50) !important;
+    color: var(--dx-primary) !important;
 }
 
-.sidebar .nav-item.active .nav-link {
-    color: #fff;
+.sidebar .nav-item .nav-link:hover i {
+    color: var(--dx-primary) !important;
+}
+
+.sidebar .nav-item.active > .nav-link {
+    background-color: var(--dx-primary-50) !important;
+    color: var(--dx-primary) !important;
+    font-weight: 600 !important;
+}
+
+.sidebar .nav-item.active > .nav-link i {
+    color: var(--dx-primary) !important;
+}
+
+.sidebar .nav-item .nav-link:hover .dx-chevron {
+    color: var(--dx-primary) !important;
+}
+
+.dx-nav-badge {
+    margin-left: auto;
+    font-size: 10px;
     font-weight: 700;
-    background-color: rgba(255, 255, 255, 0.15);
-    border-left: 4px solid #f6c23e;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--dx-primary-50);
+    color: var(--dx-primary);
 }
 
-.sidebar-divider {
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-    margin: 0 1rem 1rem;
+.dx-chevron {
+    margin-left: auto;
+    font-size: 11px !important;
+    width: auto !important;
+    color: var(--dx-muted-fg) !important;
+    transition: transform 0.2s ease;
 }
 
-.sidebar-heading {
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 0.72rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.08rem;
-    padding: 0 1rem;
-    margin-top: 0.5rem;
-    margin-bottom: 0.25rem;
+.sidebar .nav-link[aria-expanded="true"] .dx-chevron {
+    transform: rotate(180deg);
 }
 
-.collapse-inner {
-    border-radius: 0.35rem;
-    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+/* Submenu dọc mảnh chuẩn DropX */
+.sidebar .collapse-inner,
+.dx-submenu {
+    margin: 4px 0 6px 20px !important;
+    padding: 2px 0 2px 12px !important;
+    border-left: 1.5px solid var(--dx-sidebar-border) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
 }
 
-.collapse-item {
-    padding: 0.5rem 1rem;
-    margin: 0 0.5rem;
-    display: block;
-    color: #3a3b45;
-    font-weight: 700;
-    font-size: 0.85rem;
-    border-radius: 0.25rem;
-    white-space: nowrap;
-    text-decoration: none;
-    transition: background-color 0.15s;
+.sidebar .collapse-item {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px !important;
+    margin: 2px 0 !important;
+    border-radius: 6px !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    color: var(--dx-muted-fg) !important;
+    background: transparent !important;
+    text-decoration: none !important;
+    transition: color 150ms ease, background-color 150ms ease;
 }
 
-.collapse-item:hover {
-    background-color: #eaecf4;
-    color: #224abe;
-    text-decoration: none;
+.sidebar .collapse-item i {
+    font-size: 11.5px;
+    width: 15px;
+    text-align: center;
+    opacity: 0.75;
 }
 
-.collapse-item.active {
-    color: #4e73df;
-    font-weight: 800;
-    background-color: #f1f3f9;
+.sidebar .collapse-item:hover {
+    color: var(--dx-primary) !important;
+    background-color: var(--dx-primary-50) !important;
+}
+
+.sidebar .collapse-item:hover i {
+    color: var(--dx-primary) !important;
+    opacity: 1;
+}
+
+.sidebar .collapse-item.active {
+    color: var(--dx-primary) !important;
+    background-color: var(--dx-primary-50) !important;
+    font-weight: 600 !important;
+}
+
+.sidebar .collapse-item.active i {
+    color: var(--dx-primary) !important;
+    opacity: 1;
 }
 
 /* ========================================================
-   TOPBAR
+   DROPX STICKY GLASS TOPBAR HEADER (68px)
    ======================================================== */
-
 .topbar,
 nav.topbar {
-    height: 4.375rem;
-    background-color: #ffffff !important;
-    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1) !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--dx-border) !important;
+    box-shadow: none !important;
     position: sticky !important;
     top: 0 !important;
     z-index: 1020 !important;
+    padding: 0 20px !important;
+    margin-bottom: 0 !important;
 }
 
-.topbar-divider {
-    width: 0;
-    border-right: 1px solid #e3e6f0;
-    height: calc(4.375rem - 2rem);
-    margin: auto 1rem;
+html.dark .topbar,
+html.dark nav.topbar {
+    background-color: rgba(30, 41, 59, 0.9) !important;
 }
 
-.img-profile {
-    height: 2rem;
-    width: 2rem;
-    object-fit: cover;
+.dx-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--dx-border);
+    background-color: var(--dx-card);
+    color: var(--dx-muted-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--dx-shadow-card);
+    transition: all 150ms ease;
+    padding: 0;
+}
+
+.dx-icon-btn:hover {
+    border-color: var(--dx-primary-200);
+    background-color: var(--dx-primary-50);
+    color: var(--dx-primary);
+}
+
+.dx-header-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 6px;
+    border: none;
+    background: transparent;
+    color: var(--dx-fg);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.dx-header-pos-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--dx-card) !important;
+    color: var(--dx-fg) !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid var(--dx-border);
+    text-decoration: none !important;
+    box-shadow: var(--dx-shadow-card);
+    transition: all 150ms ease;
+}
+
+.dx-header-pos-btn:hover {
+    border-color: var(--dx-primary-200);
+    background: var(--dx-primary-50) !important;
+    color: var(--dx-primary) !important;
+}
+
+.dx-pos-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+}
+
+/* User Menu Button dạng pill bo tròn như ảnh mẫu */
+.dx-user-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    padding: 4px 12px 4px 5px;
+    border-radius: 999px;
+    border: 1px solid var(--dx-border);
+    background-color: var(--dx-card);
+    color: var(--dx-fg);
+    cursor: pointer;
+    box-shadow: var(--dx-shadow-card);
+    transition: all 150ms ease;
+}
+
+.dx-user-trigger:hover {
+    border-color: var(--dx-primary-200);
+    background-color: var(--dx-primary-50);
+}
+
+.dx-user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+
+.dx-user-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 235px;
+    background: var(--dx-card);
+    border: 1px solid var(--dx-border);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: var(--dx-shadow-dropdown);
+    z-index: 1050;
+    display: none;
+}
+
+.dx-user-dropdown.show {
+    display: block;
+    animation: dxFadeDown 0.16s ease-out;
+}
+
+@keyframes dxFadeDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.dx-user-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--dx-fg);
+    text-decoration: none !important;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+}
+
+.dx-user-dropdown-item:hover {
+    background-color: var(--dx-muted);
+    color: var(--dx-fg);
+}
+
+.dx-user-dropdown-item.text-danger:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444 !important;
 }
 
 /* ========================================================
-   CARDS & STATS
+   CARDS, TABLES, BUTTONS, INPUTS, MODALS (DROPX STYLE)
    ======================================================== */
-
 .card {
-    border-radius: 0.35rem;
-    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
-    border: 1px solid #e3e6f0;
-    background-color: #fff;
-}
-
-.border-left-primary {
-    border-left: 0.25rem solid #4e73df !important;
-}
-
-.border-left-success {
-    border-left: 0.25rem solid #1cc88a !important;
-}
-
-.border-left-info {
-    border-left: 0.25rem solid #36b9cc !important;
-}
-
-.border-left-warning {
-    border-left: 0.25rem solid #f6c23e !important;
-}
-
-.border-left-danger {
-    border-left: 0.25rem solid #e74a3b !important;
-}
-
-.border-left-dark {
-    border-left: 0.25rem solid #5a5c69 !important;
+    border-radius: var(--dx-radius-xl) !important;
+    border: 1px solid var(--dx-border) !important;
+    background-color: var(--dx-card) !important;
+    box-shadow: var(--dx-shadow-card) !important;
 }
 
 .card-header {
-    background-color: #f8f9fc;
-    border-bottom: 1px solid #e3e6f0;
+    background-color: transparent !important;
+    border-bottom: 1px solid var(--dx-border) !important;
+    border-top-left-radius: var(--dx-radius-xl) !important;
+    border-top-right-radius: var(--dx-radius-xl) !important;
 }
 
-/* ========================================================
-   TABLES & BADGES
-   ======================================================== */
+.card-footer {
+    background-color: transparent !important;
+    border-top: 1px solid var(--dx-border) !important;
+}
 
-.table thead th {
-    background-color: #f8f9fc;
-    border-bottom: 2px solid #e3e6f0;
-    color: #4e73df;
-    font-weight: 700;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05rem;
+/* KPI Border Cards đồng nhất 1 tông Đỏ Crimson */
+.border-left-primary,
+.border-left-success,
+.border-left-info,
+.border-left-warning,
+.border-left-danger,
+.border-left-dark {
+    border-left: 3px solid #dc2626 !important;
+}
+
+/* Các badge & nút phụ đồng nhất nhẹ nhàng */
+.btn-success, .btn-info, .btn-warning {
+    border-radius: var(--dx-radius-lg);
+}
+
+.dx-btn-neutral {
+    background-color: var(--dx-card) !important;
+    border: 1px solid var(--dx-border) !important;
+    color: var(--dx-fg) !important;
+    font-weight: 500;
+    box-shadow: var(--dx-shadow-card);
+}
+.dx-btn-neutral:hover {
+    background-color: var(--dx-primary-50) !important;
+    border-color: var(--dx-primary-200) !important;
+    color: var(--dx-primary) !important;
+}
+
+.dx-kpi-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--dx-primary-50);
+    color: var(--dx-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+/* Tables chuẩn .data-table DropX */
+.table {
+    color: var(--dx-fg) !important;
+    border-color: var(--dx-border) !important;
+}
+
+.table thead th,
+.table-light th,
+table.dataTable thead th {
+    background-color: var(--dx-muted) !important;
+    border-bottom: 1px solid var(--dx-border) !important;
+    border-top: none !important;
+    color: var(--dx-muted-fg) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap;
+    padding-top: 11px !important;
+    padding-bottom: 11px !important;
+}
+
+.table tbody tr {
+    transition: background-color 150ms ease;
+    border-color: var(--dx-border) !important;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(220, 38, 38, 0.03) !important;
 }
 
 .table td {
     vertical-align: middle;
-    font-size: 0.9rem;
+    font-size: 13.5px;
+    border-color: var(--dx-border) !important;
 }
 
+/* Buttons đồng nhất tông Đỏ Crimson */
+.btn {
+    border-radius: var(--dx-radius-lg);
+    font-weight: 500;
+    transition: all 150ms ease;
+}
+
+.btn-primary {
+    background-color: var(--dx-primary) !important;
+    border-color: var(--dx-primary) !important;
+    color: #ffffff !important;
+}
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--dx-primary-hover) !important;
+    border-color: var(--dx-primary-hover) !important;
+}
+
+.btn-outline-primary {
+    color: var(--dx-primary) !important;
+    border-color: var(--dx-primary-200) !important;
+    background-color: var(--dx-primary-50);
+}
+.btn-outline-primary:hover {
+    background-color: var(--dx-primary) !important;
+    border-color: var(--dx-primary) !important;
+    color: #ffffff !important;
+}
+
+.btn-success {
+    background-color: var(--dx-success) !important;
+    border-color: var(--dx-success) !important;
+}
+.btn-success:hover {
+    background-color: #059669 !important;
+    border-color: #059669 !important;
+}
+
+/* Badges & Pills */
 .badge {
-    font-size: 80%;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 600;
     padding: 0.35em 0.65em;
-    border-radius: 0.25rem;
+    border-radius: 6px;
+}
+
+.badge-primary, .bg-primary {
+    background-color: var(--dx-primary) !important;
+}
+
+/* Inputs & Selects — sửa triệt để lỗi 2 mũi tên chồng nhau giữa Bootstrap 5 & SB Admin 2 */
+.form-control,
+.form-select,
+.input-group-text {
+    border-radius: var(--dx-radius-lg);
+    border-color: var(--dx-border);
+    font-size: 13.5px;
+}
+
+select.form-select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5 !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 0.7rem center !important;
+    background-size: 12px 9px !important;
+    padding-right: 2rem !important;
+}
+
+select.form-select::picker-icon {
+    display: none !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--dx-primary) !important;
+    box-shadow: 0 0 0 3px var(--dx-primary-ring) !important;
+}
+
+/* Pagination */
+.pagination .page-link {
+    border-radius: 8px !important;
+    margin: 0 2px;
+    border-color: var(--dx-border);
+    color: var(--dx-fg);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--dx-primary) !important;
+    border-color: var(--dx-primary) !important;
+    color: #ffffff !important;
+}
+
+/* Modals */
+.modal-content {
+    border-radius: 14px !important;
+    border: 1px solid var(--dx-border) !important;
+    box-shadow: var(--dx-shadow-modal) !important;
+    background-color: var(--dx-card);
+    overflow: hidden;
+}
+
+.modal-header.bg-primary {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+}
+
+/* Dark mode overrides cho các thành phần Bootstrap hay dùng bg-white / bg-light */
+html.dark .bg-white,
+html.dark .bg-light,
+html.dark .input-group-text,
+html.dark .form-control,
+html.dark .form-select,
+html.dark .dropdown-menu {
+    background-color: var(--dx-card) !important;
+    color: var(--dx-fg) !important;
+    border-color: var(--dx-border) !important;
+}
+
+html.dark .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #f1f5f9;
+    --bs-table-hover-color: #ffffff;
+}
+
+html.dark .price-filter-bar {
+    background: #172033 !important;
+    border-color: #334155 !important;
+}
+
+html.dark .price-chip-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
 }
 
 /* ========================================================
    STICKY UTILITIES FOR POS & TABLES
    ======================================================== */
-
 .table-sticky-head thead th {
-    position: -webkit-sticky;
     position: sticky;
     top: 0;
     z-index: 10;
 }
 
 .sticky-filter-bar {
-    position: -webkit-sticky;
     position: sticky;
-    top: var(--navbar-height, 70px);
+    top: var(--navbar-height, 68px);
     z-index: 1010;
-    background-color: #ffffff;
-    padding: 10px 15px;
-    margin-bottom: 15px;
-    border-radius: 0.35rem;
-    box-shadow: 0 0.15rem 1rem 0 rgba(58, 59, 69, 0.08);
+    background-color: var(--dx-card);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: var(--dx-radius-xl);
+    border: 1px solid var(--dx-border);
+    box-shadow: var(--dx-shadow-card);
 }
 
 /* ========================================================
-   RESPONSIVENESS
+   RESPONSIVE MOBILE SIDEBAR
    ======================================================== */
-
-@media (max-width: 768px) {
-    .sidebar {
-        width: 6.5rem !important;
+@media (max-width: 991.98px) {
+    .sidebar,
+    ul.sidebar.dx-sidebar,
+    ul.navbar-nav.sidebar {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
     }
-
-    .sidebar .sidebar-brand .sidebar-brand-text {
-        display: none;
+    .sidebar.dx-mobile-open {
+        transform: translateX(0) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25) !important;
     }
+}
 
-    .sidebar .nav-item .nav-link {
-        text-align: center;
-        padding: 0.75rem 0.5rem;
-    }
-
-    .sidebar .nav-item .nav-link span {
-        font-size: 0.65rem;
-        display: block;
-    }
-
-    .sidebar .nav-item .nav-link i {
-        font-size: 1.1rem;
-        margin-right: 0 !important;
-        display: block;
-        margin-bottom: 0.2rem;
-    }
-
-    .sidebar-heading {
-        text-align: center;
-        font-size: 0.6rem;
-    }
+.dx-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 1025;
+}
+.dx-sidebar-backdrop.show {
+    display: block;
 }
 
 /* ========================================================
@@ -342,9 +931,9 @@ div[class*="toast-container"] {
 .toast-container .toast,
 .toast {
     pointer-events: auto !important;
-    border-radius: 10px !important;
+    border-radius: 12px !important;
     border: none !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2) !important;
     width: 330px !important;
     max-width: 90vw !important;
     height: auto !important;
@@ -372,42 +961,24 @@ div[class*="toast-container"] {
 }
 
 @keyframes toastSlideUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px) scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* MÀU NỀN TOAST CHUẨN HIỆN ĐẠI, DỄ NHÌN */
-.toast.toast-custom-success,
-.toast.text-bg-success,
-.toast.bg-success {
+.toast.toast-custom-success, .toast.text-bg-success, .toast.bg-success {
     background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
     color: #ffffff !important;
 }
-
-.toast.toast-custom-danger,
-.toast.text-bg-danger,
-.toast.bg-danger {
-    background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%) !important;
+.toast.toast-custom-danger, .toast.text-bg-danger, .toast.bg-danger {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
     color: #ffffff !important;
 }
-
-.toast.toast-custom-warning,
-.toast.text-bg-warning,
-.toast.bg-warning {
+.toast.toast-custom-warning, .toast.text-bg-warning, .toast.bg-warning {
     background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
     color: #ffffff !important;
 }
-
-.toast.toast-custom-info,
-.toast.text-bg-info,
-.toast.bg-info {
-    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+.toast.toast-custom-info, .toast.text-bg-info, .toast.bg-info {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
     color: #ffffff !important;
 }
 
@@ -423,16 +994,9 @@ div[class*="toast-container"] {
     margin-right: 12px;
 }
 
-/* ========================================================
-   TOAST PROGRESS COUNTDOWN BAR (2s)
-   ======================================================== */
 @keyframes toastProgressCountdown {
-    0% {
-        width: 100%;
-    }
-    100% {
-        width: 0%;
-    }
+    0% { width: 100%; }
+    100% { width: 0%; }
 }
 
 .toast-progress-bar {
@@ -443,8 +1007,7 @@ div[class*="toast-container"] {
     width: 100%;
     background: rgba(255, 255, 255, 0.75);
     animation: toastProgressCountdown 2s linear forwards;
-    border-radius: 0 0 10px 10px;
+    border-radius: 0 0 12px 12px;
     pointer-events: none;
     z-index: 10;
 }
-

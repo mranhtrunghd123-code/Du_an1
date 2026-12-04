@@ -128,32 +128,42 @@ public class ProductServlet extends HttpServlet {
         if ("1".equals(statusStr)) status = true;
         else if ("0".equals(statusStr)) status = false;
 
+        BigDecimal rawMaxPrice = productService.getMaxSellingPrice();
+        long maxPriceLong = rawMaxPrice != null ? rawMaxPrice.longValue() : 10000000L;
+        // Làm tròn lên bội số 100.000đ (hoặc 1.000.000đ nếu >= 10 triệu) cho thanh kéo mượt
+        long stepUnit = (maxPriceLong >= 10000000L) ? 1000000L : 100000L;
+        long catalogMaxPrice = ((maxPriceLong + stepUnit - 1) / stepUnit) * stepUnit;
+        if (catalogMaxPrice < 5000000L) catalogMaxPrice = 5000000L;
+
         BigDecimal minPrice = null;
         BigDecimal maxPrice = null;
 
-        // Xử lý khoảng giá chọn sẵn hoặc nhập tay
+        // Xử lý khoảng giá chọn sẵn hoặc kéo thanh trượt
         if ("1".equals(priceRange)) {
-            // Dưới 1 triệu
             maxPrice = new BigDecimal("1000000");
         } else if ("2".equals(priceRange)) {
-            // 1 triệu - 2 triệu
             minPrice = new BigDecimal("1000000");
             maxPrice = new BigDecimal("2000000");
         } else if ("3".equals(priceRange)) {
-            // 2 triệu - 3 triệu
             minPrice = new BigDecimal("2000000");
             maxPrice = new BigDecimal("3000000");
         } else if ("4".equals(priceRange)) {
-            // Trên 3 triệu
             minPrice = new BigDecimal("3000000");
         } else {
-            // Tự nhập
-            if (minPriceStr != null && !minPriceStr.trim().isEmpty()) {
-                minPrice = new BigDecimal(minPriceStr.trim());
-            }
-            if (maxPriceStr != null && !maxPriceStr.trim().isEmpty()) {
-                maxPrice = new BigDecimal(maxPriceStr.trim());
-            }
+            try {
+                if (minPriceStr != null && !minPriceStr.trim().isEmpty()) {
+                    BigDecimal parsedMin = new BigDecimal(minPriceStr.trim());
+                    if (parsedMin.compareTo(BigDecimal.ZERO) > 0) {
+                        minPrice = parsedMin;
+                    }
+                }
+                if (maxPriceStr != null && !maxPriceStr.trim().isEmpty()) {
+                    BigDecimal parsedMax = new BigDecimal(maxPriceStr.trim());
+                    if (parsedMax.longValue() > 0 && parsedMax.longValue() < catalogMaxPrice) {
+                        maxPrice = parsedMax;
+                    }
+                }
+            } catch (NumberFormatException ignored) {}
         }
 
         List<Product> products = productService.getAllProducts(keyword, brandId, status, minPrice, maxPrice);
@@ -164,12 +174,13 @@ public class ProductServlet extends HttpServlet {
         request.setAttribute("products", products);
         request.setAttribute("brands", brands);
         request.setAttribute("stats", stats);
+        request.setAttribute("catalogMaxPrice", catalogMaxPrice);
         request.setAttribute("selectedKeyword", keyword);
         request.setAttribute("selectedBrandId", brandId);
         request.setAttribute("selectedStatus", statusStr);
         request.setAttribute("selectedPriceRange", priceRange);
-        request.setAttribute("selectedMinPrice", minPriceStr);
-        request.setAttribute("selectedMaxPrice", maxPriceStr);
+        request.setAttribute("selectedMinPrice", minPrice != null ? minPrice.longValue() : 0L);
+        request.setAttribute("selectedMaxPrice", maxPrice != null ? maxPrice.longValue() : catalogMaxPrice);
 
         request.getRequestDispatcher("/WEB-INF/views/admin/product/list.jsp").forward(request, response);
     }
@@ -226,6 +237,7 @@ public class ProductServlet extends HttpServlet {
     private void showAddForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         loadCategoryAttributes(request);
+        request.setAttribute("nextMaSP", productService.generateNextMaSP());
         request.setAttribute("isEdit", false);
         request.getRequestDispatcher("/WEB-INF/views/admin/product/form.jsp").forward(request, response);
     }
@@ -341,7 +353,12 @@ public class ProductServlet extends HttpServlet {
         String trangThaiStr = request.getParameter("trangThai");
 
         Product product = new Product();
-        product.setMaSP(maSP != null ? maSP.trim().toUpperCase() : "");
+        // Tự động sinh mã sản phẩm tăng dần để tránh trùng lặp
+        String autoMaSP = (maSP != null && !maSP.trim().isEmpty()) ? maSP.trim().toUpperCase() : productService.generateNextMaSP();
+        if (productService.getProductByMaSP(autoMaSP) != null) {
+            autoMaSP = productService.generateNextMaSP();
+        }
+        product.setMaSP(autoMaSP);
         product.setTenSP(tenSP != null ? tenSP.trim() : "");
         product.setMoTa(moTa != null ? moTa.trim() : "");
         product.setTrangThai("1".equals(trangThaiStr));
@@ -527,6 +544,15 @@ public class ProductServlet extends HttpServlet {
         detail.setSoLuongTon(soLuongTon);
         detail.setTrangThai(trangThai);
 
+        if (request.getContentType() != null && request.getContentType().toLowerCase().startsWith("multipart/")) {
+            Part filePart = request.getPart("detailImageFile");
+            if (filePart != null && filePart.getSize() > 0) {
+                String baseCode = (product.getMaSP() != null && !product.getMaSP().isEmpty()) ? product.getMaSP() + "_CT" : "SP_" + sanPhamId + "_CT";
+                String savedFileName = FileUploadUtil.saveProductImage(request, filePart, baseCode);
+                detail.setHinhAnh(savedFileName);
+            }
+        }
+
         productService.createProductDetail(detail);
 
         response.sendRedirect(request.getContextPath() + "/admin/products?action=detail&id=" + sanPhamId + "&success="
@@ -571,6 +597,14 @@ public class ProductServlet extends HttpServlet {
         detail.setGiaBan(giaBan);
         detail.setSoLuongTon(soLuongTon);
         detail.setTrangThai(trangThai);
+
+        if (request.getContentType() != null && request.getContentType().toLowerCase().startsWith("multipart/")) {
+            Part filePart = request.getPart("detailImageFile");
+            if (filePart != null && filePart.getSize() > 0) {
+                String savedFileName = FileUploadUtil.saveProductImage(request, filePart, "SPCT_" + spctId);
+                detail.setHinhAnh(savedFileName);
+            }
+        }
 
         productService.updateProductDetail(detail);
 

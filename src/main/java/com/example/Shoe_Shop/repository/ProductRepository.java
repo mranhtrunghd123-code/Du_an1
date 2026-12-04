@@ -40,10 +40,13 @@ public class ProductRepository {
             if (status != null) {
                 hql.append("AND p.trangThai = :status ");
             }
-            if (minPrice != null && minPrice.compareTo(java.math.BigDecimal.ZERO) > 0) {
+            boolean hasMin = (minPrice != null && minPrice.compareTo(java.math.BigDecimal.ZERO) > 0);
+            boolean hasMax = (maxPrice != null && maxPrice.compareTo(java.math.BigDecimal.ZERO) > 0);
+            if (hasMin && hasMax) {
+                hql.append("AND EXISTS (SELECT 1 FROM ProductDetail d WHERE d.sanPham = p AND d.giaBan >= :minPrice AND d.giaBan <= :maxPrice) ");
+            } else if (hasMin) {
                 hql.append("AND EXISTS (SELECT 1 FROM ProductDetail d WHERE d.sanPham = p AND d.giaBan >= :minPrice) ");
-            }
-            if (maxPrice != null && maxPrice.compareTo(new java.math.BigDecimal("10000000")) < 0) {
+            } else if (hasMax) {
                 hql.append("AND EXISTS (SELECT 1 FROM ProductDetail d WHERE d.sanPham = p AND d.giaBan <= :maxPrice) ");
             }
 
@@ -60,10 +63,10 @@ public class ProductRepository {
             if (status != null) {
                 query.setParameter("status", status);
             }
-            if (minPrice != null && minPrice.compareTo(java.math.BigDecimal.ZERO) > 0) {
+            if (hasMin) {
                 query.setParameter("minPrice", minPrice);
             }
-            if (maxPrice != null && maxPrice.compareTo(new java.math.BigDecimal("10000000")) < 0) {
+            if (hasMax) {
                 query.setParameter("maxPrice", maxPrice);
             }
 
@@ -76,6 +79,25 @@ public class ProductRepository {
 
     public List<Product> findAll(String keyword, Integer brandId, Boolean status) {
         return findAll(keyword, brandId, status, null, null);
+    }
+
+    /**
+     * Lấy giá bán cao nhất hiện có trong toàn bộ biến thể sản phẩm (dùng cho thanh kéo khoảng giá).
+     */
+    public java.math.BigDecimal getMaxSellingPrice() {
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            java.math.BigDecimal max = session.createQuery(
+                    "SELECT MAX(d.giaBan) FROM ProductDetail d",
+                    java.math.BigDecimal.class
+            ).uniqueResult();
+            if (max == null || max.compareTo(new java.math.BigDecimal("5000000")) < 0) {
+                return new java.math.BigDecimal("5000000");
+            }
+            return max;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new java.math.BigDecimal("10000000");
+        }
     }
 
     /**
@@ -123,6 +145,34 @@ public class ProductRepository {
         } catch (Exception e) {
             e.printStackTrace();
             return null;
+        }
+    }
+
+    /**
+     * Sinh mã sản phẩm tự động tăng dạng SP001, SP002, ...
+     */
+    public String generateNextMaSP() {
+        try (Session session = HibernateUtil.getFACTORY().openSession()) {
+            List<String> codes = session.createQuery(
+                    "SELECT p.maSP FROM Product p WHERE p.maSP LIKE 'SP%'",
+                    String.class
+            ).getResultList();
+            int maxNum = 0;
+            for (String code : codes) {
+                if (code != null && code.length() > 2) {
+                    try {
+                        int num = Integer.parseInt(code.substring(2).replaceAll("[^0-9]", ""));
+                        if (num > maxNum) {
+                            maxNum = num;
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+            return String.format("SP%03d", maxNum + 1);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "SP" + System.currentTimeMillis() % 10000;
         }
     }
 

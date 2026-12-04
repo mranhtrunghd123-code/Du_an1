@@ -87,6 +87,18 @@ public class StatisticDTO {
         private long soHoaDon;
         private BigDecimal tongDoanhThu = BigDecimal.ZERO;
         private double tyLeDongGop = 0.0; // %
+        private String maVaiTro;
+
+        public EmployeeRevenue(Integer nhanVienID, String maNhanVien, String hoTen,
+                               long soHoaDon, BigDecimal tongDoanhThu, double tyLeDongGop) {
+            this(nhanVienID, maNhanVien, hoTen, soHoaDon, tongDoanhThu, tyLeDongGop, null);
+        }
+
+        public boolean isAdminRole() {
+            if (maVaiTro == null) return false;
+            String role = maVaiTro.trim().toUpperCase();
+            return "QL".equals(role) || "ADMIN".equals(role);
+        }
     }
 
     @Getter

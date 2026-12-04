@@ -39,7 +39,14 @@ public class InvoiceService {
         return diff.compareTo(BigDecimal.ZERO) > 0 ? diff : BigDecimal.ZERO;
     }
 
-    public Invoice createPendingInvoice(Integer empId, Integer custId, String operator) {
+    public static final int MAX_PENDING_INVOICES = 5;
+
+    public synchronized Invoice createPendingInvoice(Integer empId, Integer custId, String operator) {
+        List<Invoice> existingPending = invoiceRepo.findPendingInvoices();
+        if (existingPending != null && existingPending.size() >= MAX_PENDING_INVOICES) {
+            throw new IllegalStateException("Vượt quá số lượng hóa đơn chờ (tối đa " + MAX_PENDING_INVOICES + " hóa đơn)! Vui lòng thanh toán hoặc hủy bớt hóa đơn chờ trước khi tạo mới.");
+        }
+
         Employee emp = employeeRepo.findById(empId);
         if (emp == null) throw new IllegalArgumentException("Nhân viên không tồn tại.");
 
@@ -92,7 +99,7 @@ public class InvoiceService {
             detailRepo.save(detail);
         }
 
-        calcTotals(inv);
+        applyBestVoucherAuto(inv.getHoaDonID());
         String tenSP = (spct != null && spct.getSanPham() != null) ? spct.getSanPham().getTenSP() : "Sản phẩm";
         logHistory(inv, operator, "Thêm " + qty + " sản phẩm [" + tenSP + "]");
     }
@@ -112,7 +119,7 @@ public class InvoiceService {
         detail.setThanhTien(detail.getDonGia().multiply(BigDecimal.valueOf(newQty)));
         detailRepo.update(detail);
 
-        calcTotals(inv);
+        applyBestVoucherAuto(inv.getHoaDonID());
         String tenSP = (spct != null && spct.getSanPham() != null) ? spct.getSanPham().getTenSP() : "Sản phẩm";
         logHistory(inv, operator, "Cập nhật SL [" + tenSP + "] = " + newQty);
     }
@@ -135,7 +142,7 @@ public class InvoiceService {
         }
 
         detailRepo.delete(detail);
-        calcTotals(inv);
+        applyBestVoucherAuto(inv.getHoaDonID());
         logHistory(inv, operator, "Xóa sản phẩm [" + tenSP + "]");
     }
 
@@ -169,12 +176,46 @@ public class InvoiceService {
     }
 
     /**
+     * Kiểm tra lại phiếu giảm giá đang gắn trên hóa đơn trước khi thanh toán.
+     * Nếu phiếu đã bị khóa, hết hạn, hết lượt hoặc không còn đủ điều kiện đơn tối thiểu
+     * thì tự động gỡ khỏi hóa đơn, tính lại tổng tiền và trả về thông báo lỗi.
+     */
+    public String validateAndCleanAppliedVoucher(Integer invId, String operator) {
+        Invoice inv = getPending(invId);
+        if (inv.getPhieuGiamGia() == null) {
+            return null;
+        }
+        DiscountVoucher v = voucherRepo.findById(inv.getPhieuGiamGia().getPhieuGiamGiaID());
+        LocalDateTime now = LocalDateTime.now();
+        boolean valid = v != null
+                && Boolean.TRUE.equals(v.getTrangThai())
+                && (v.getNgayBatDau() == null || !now.isBefore(v.getNgayBatDau()))
+                && (v.getNgayKetThuc() == null || !now.isAfter(v.getNgayKetThuc()))
+                && (v.getSoLuong() != null && v.getSoLuong() > 0)
+                && (v.getDonToiThieu() == null || inv.getTienHang().compareTo(v.getDonToiThieu()) >= 0);
+        if (!valid) {
+            String code = (v != null && v.getMaPhieu() != null) ? v.getMaPhieu() : "";
+            inv.setPhieuGiamGia(null);
+            calcTotals(inv);
+            logHistory(inv, operator, "Tự động gỡ phiếu giảm giá hết hạn/bị khóa " + code);
+            return "Phiếu giảm giá hết hạn" + (!code.isEmpty() ? " (" + code + " đã hết hạn hoặc bị khóa)" : "") + ". Vui lòng kiểm tra lại tổng tiền trước khi thanh toán!";
+        }
+        return null;
+    }
+
+    /**
      * Thanh toán nhanh toàn bộ số tiền còn thiếu của hóa đơn (Hỗ trợ cả 4 phương thức)
      */
     public synchronized Payment processPayment(Integer invId, Integer methodId, BigDecimal cashGiven, String txn, String note, String operator) {
         Invoice inv = getPending(invId);
         List<InvoiceDetail> details = detailRepo.findByInvoiceId(invId);
         if (details.isEmpty()) throw new IllegalStateException("Hóa đơn chưa có sản phẩm nào.");
+
+        String voucherError = validateAndCleanAppliedVoucher(invId, operator);
+        if (voucherError != null) {
+            throw new IllegalStateException(voucherError);
+        }
+        inv = getPending(invId);
 
         PaymentMethod method = (methodId != null) ? paymentMethodRepo.findById(methodId) : null;
         if (method == null) {
@@ -244,6 +285,12 @@ public class InvoiceService {
         Invoice inv = getPending(invId);
         List<InvoiceDetail> details = detailRepo.findByInvoiceId(invId);
         if (details.isEmpty()) throw new IllegalStateException("Hóa đơn chưa có sản phẩm nào.");
+
+        String voucherError = validateAndCleanAppliedVoucher(invId, operator);
+        if (voucherError != null) {
+            throw new IllegalStateException(voucherError);
+        }
+        inv = getPending(invId);
 
         if (payAmount == null || payAmount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Số tiền thanh toán phải lớn hơn 0.");
@@ -365,6 +412,60 @@ public class InvoiceService {
         if (inv == null || (!"Chờ thanh toán".equals(inv.getTrangThai()) && !"Thanh toán một phần".equals(inv.getTrangThai()))) {
             throw new IllegalStateException("Hóa đơn không tồn tại hoặc không ở trạng thái Chờ thanh toán.");
         }
+        return inv;
+    }
+
+    /**
+     * Tính số tiền giảm thực tế mà 1 voucher mang lại cho tổng tiền hàng.
+     */
+    public BigDecimal calculateDiscountForVoucher(DiscountVoucher v, BigDecimal total) {
+        if (v == null || total == null || total.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
+        if (v.getDonToiThieu() != null && total.compareTo(v.getDonToiThieu()) < 0) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal discount;
+        if ("PERCENT".equalsIgnoreCase(v.getLoaiGiam()) || "PHAN_TRAM".equalsIgnoreCase(v.getLoaiGiam())) {
+            discount = total.multiply(v.getGiaTriGiam()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+            if (v.getGiamToiDa() != null && v.getGiamToiDa().compareTo(BigDecimal.ZERO) > 0 && discount.compareTo(v.getGiamToiDa()) > 0) {
+                discount = v.getGiamToiDa();
+            }
+        } else {
+            discount = v.getGiaTriGiam().min(total);
+        }
+        return discount.max(BigDecimal.ZERO).min(total);
+    }
+
+    /**
+     * Tự động tìm và áp dụng voucher có lợi nhất (giảm nhiều tiền nhất) cho hóa đơn chờ.
+     */
+    public synchronized Invoice applyBestVoucherAuto(Integer invId) {
+        Invoice inv = getPending(invId);
+        BigDecimal total = BigDecimal.ZERO;
+        for (InvoiceDetail d : detailRepo.findByInvoiceId(inv.getHoaDonID())) {
+            total = total.add(d.getThanhTien());
+        }
+        inv.setTienHang(total);
+
+        DiscountVoucher bestVoucher = null;
+        BigDecimal bestDiscount = BigDecimal.ZERO;
+
+        if (total.compareTo(BigDecimal.ZERO) > 0) {
+            List<DiscountVoucher> available = voucherRepo.findAvailableVouchers(total);
+            for (DiscountVoucher v : available) {
+                BigDecimal disc = calculateDiscountForVoucher(v, total);
+                if (disc.compareTo(bestDiscount) > 0) {
+                    bestDiscount = disc;
+                    bestVoucher = v;
+                }
+            }
+        }
+
+        inv.setPhieuGiamGia(bestVoucher);
+        inv.setTienGiam(bestDiscount);
+        inv.setTongTien(total.subtract(bestDiscount).max(BigDecimal.ZERO));
+        invoiceRepo.update(inv);
         return inv;
     }
 

@@ -8,8 +8,8 @@
     <meta charset="UTF-8">
     <title>Hóa đơn bán hàng - ${invoice.maHoaDon}</title>
     <style>
-        body { font-family: 'Courier New', Courier, monospace; font-size: 13px; line-height: 1.4; color: #000; margin: 0; padding: 20px; }
-        .receipt { max-width: 400px; margin: 0 auto; border: 1px dashed #ccc; padding: 15px; }
+        body { font-family: 'Courier New', Courier, monospace; font-size: 13px; line-height: 1.4; color: #000; margin: 0; padding: ${param.modal == '1' ? '12px' : '20px'}; background: ${param.modal == '1' ? '#f8f9fa' : '#fff'}; }
+        .receipt { max-width: 400px; margin: 0 auto; border: 1px dashed #ccc; padding: 15px; background: #fff; border-radius: 6px; box-shadow: ${param.modal == '1' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none'}; }
         .text-center { text-align: center; }
         .text-right { text-align: right; }
         .font-bold { font-weight: bold; }
@@ -17,13 +17,15 @@
         .table { width: 100%; border-collapse: collapse; margin: 10px 0; }
         .table th, .table td { padding: 4px 0; }
         @media print {
-            .no-print { display: none; }
-            .receipt { border: none; padding: 0; width: 100%; }
+            body { background: #fff !important; padding: 0 !important; }
+            .no-print { display: none !important; }
+            .receipt { border: none !important; box-shadow: none !important; padding: 0 !important; width: 100% !important; max-width: none !important; }
         }
     </style>
 </head>
 <body>
 
+<c:if test="${param.modal != '1'}">
 <div class="no-print text-center" style="margin-bottom: 20px;">
     <button onclick="window.print()" style="padding: 8px 16px; font-weight: bold; cursor: pointer;">
         🖨️ In hóa đơn
@@ -32,6 +34,7 @@
         Đóng
     </button>
 </div>
+</c:if>
 
 <div class="receipt">
     <div class="text-center font-bold" style="font-size: 16px;">SHOE SHOP - RUNMAX</div>
